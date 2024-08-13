@@ -53,17 +53,21 @@ export class TimeSpan {
   }
 
   withTime(func_time) {
-    // Applies given function to both the begin and end time of the timespan"""
+    // Applies given function to both the begin and end time of the timespan
     return new TimeSpan(func_time(this.begin), func_time(this.end));
   }
 
   withBegin(func_time) {
-    // Applies given function to the begin time of the timespan"""
+    // Applies given function to the begin time of the timespan
     return new TimeSpan(func_time(this.begin), this.end);
   }
   withEnd(func_time) {
-    // Applies given function to the end time of the timespan"""
+    // Applies given function to the end time of the timespan
     return new TimeSpan(this.begin, func_time(this.end));
+  }
+  withDuration(func_time) {
+    // Applies given function to the duration of the timespan
+    return new TimeSpan(this.begin, this.begin.add(func_time(this.duration)))
   }
 
   withCycle(func_time) {
