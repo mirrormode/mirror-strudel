@@ -56,7 +56,8 @@ export async function renderPatternAudio(
   const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
   const contextLength = calculateContextLength(checkpoints, sampleRate);
 
-  audioContext = new OfflineAudioContext(2, contextLength, sampleRate);
+  let channels = multiChannelOrbits ? 32 : 2;
+  audioContext = new OfflineAudioContext(channels, contextLength, sampleRate);
   setAudioContext(audioContext);
   setSuperdoughAudioController(new SuperdoughAudioController(audioContext));
   await initAudio({
@@ -72,8 +73,7 @@ export async function renderPatternAudio(
       : renderPatternAudioInChunks(audioContext, pattern, checkpoints)
   )
     .then((renderedBuffer) => {
-      const wavBuffer = audioBufferToWav(renderedBuffer);
-      const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+      const blob = convertAudioBufferToBlob(renderedBuffer);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -216,6 +216,108 @@ async function scheduleHapsChunk(pattern, chunkStartTime, checkpointA, checkpoin
   return (checkpointB.cycle - checkpointA.cycle) / checkpointA.cps;
 }
 
+// Source - https://stackoverflow.com/a/62173861
+// Posted by anthumchris, modified by community. See post 'Timeline' for change history
+// Retrieved 2026-04-13, License - CC BY-SA 4.0
+
+// Returns Uint8Array of WAV bytes
+function getWavBytes(buffer, options) {
+  const type = options.isFloat ? Float32Array : Uint16Array;
+  const numFrames = buffer.byteLength / type.BYTES_PER_ELEMENT;
+
+  const headerBytes = getWavHeader(Object.assign({}, options, { numFrames }));
+  const wavBytes = new Uint8Array(headerBytes.length + buffer.byteLength);
+
+  // prepend header, then add pcmBytes
+  wavBytes.set(headerBytes, 0);
+  wavBytes.set(new Uint8Array(buffer), headerBytes.length);
+
+  return wavBytes;
+}
+
+// Source - https://stackoverflow.com/a/73184736
+// Posted by VV75
+// Retrieved 2026-04-13, License - CC BY-SA 4.0
+
+function getWavHeader(options) {
+  const numFrames = options.numFrames;
+  const numChannels = options.numChannels || 2;
+  const sampleRate = options.sampleRate || 44100;
+  const bytesPerSample = options.isFloat ? 4 : 2;
+  const format = options.isFloat ? 3 : 1;
+
+  const blockAlign = numChannels * bytesPerSample;
+  const byteRate = sampleRate * blockAlign;
+  const dataSize = numFrames * blockAlign;
+
+  const buffer = new ArrayBuffer(44);
+  const dv = new DataView(buffer);
+
+  let p = 0;
+
+  function writeString(s) {
+    for (let i = 0; i < s.length; i++) {
+      dv.setUint8(p + i, s.charCodeAt(i));
+    }
+    p += s.length;
+  }
+
+  function writeUint32(d) {
+    dv.setUint32(p, d, true);
+    p += 4;
+  }
+
+  function writeUint16(d) {
+    dv.setUint16(p, d, true);
+    p += 2;
+  }
+
+  writeString('RIFF'); // ChunkID
+  writeUint32(dataSize + 36); // ChunkSize
+  writeString('WAVE'); // Format
+  writeString('fmt '); // Subchunk1ID
+  writeUint32(16); // Subchunk1Size
+  writeUint16(format); // AudioFormat https://i.sstatic.net/BuSmb.png
+  writeUint16(numChannels); // NumChannels
+  writeUint32(sampleRate); // SampleRate
+  writeUint32(byteRate); // ByteRate
+  writeUint16(blockAlign); // BlockAlign
+  writeUint16(bytesPerSample * 8); // BitsPerSample
+  writeString('data'); // Subchunk2ID
+  writeUint32(dataSize); // Subchunk2Size
+
+  return new Uint8Array(buffer);
+}
+
+function convertAudioBufferToBlob(audioBuffer) {
+  let channelData = [],
+    totalLength = 0,
+    channelLength = 0;
+
+  for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
+    channelData.push(audioBuffer.getChannelData(i));
+    totalLength += channelData[i].length;
+    if (i == 0) channelLength = channelData[i].length;
+  }
+
+  const interleaved = new Float32Array(totalLength);
+
+  for (let src = 0, dst = 0; src < channelLength; src++, dst += audioBuffer.numberOfChannels) {
+    for (let j = 0; j < audioBuffer.numberOfChannels; j++) {
+      interleaved[dst + j] = channelData[j][src];
+    }
+  }
+
+  // get WAV file bytes and audio params of your audio source
+  const wavBytes = getWavBytes(interleaved.buffer, {
+    isFloat: true, // floating point or 16-bit integer
+    numChannels: audioBuffer.numberOfChannels,
+    sampleRate: 48000,
+  });
+  const wav = new Blob([wavBytes], { type: 'audio/wav' });
+  return wav;
+}
+
 export function webaudioRepl(options = {}) {
   const audioContext = options.audioContext ?? getAudioContext();
   setAudioContext(audioContext);
@@ -230,98 +332,3 @@ export function webaudioRepl(options = {}) {
 Pattern.prototype.rawdsp = function () {
   return this.onSchedule(rawdspOutput, 1);
 };
-
-function audioBufferToWav(buffer, opt) {
-  opt = opt || {};
-
-  let numChannels = buffer.numberOfChannels;
-  let sampleRate = buffer.sampleRate;
-  let format = opt.float32 ? 3 : 1;
-  let bitDepth = format === 3 ? 32 : 16;
-
-  let result;
-  if (numChannels === 2) {
-    result = interleave(buffer.getChannelData(0), buffer.getChannelData(1));
-  } else {
-    result = buffer.getChannelData(0);
-  }
-
-  return encodeWAV(result, format, sampleRate, numChannels, bitDepth);
-}
-
-function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
-  let bytesPerSample = bitDepth / 8;
-  let blockAlign = numChannels * bytesPerSample;
-
-  let buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
-  let view = new DataView(buffer);
-
-  /* RIFF identifier */
-  writeString(view, 0, 'RIFF');
-  /* RIFF chunk length */
-  view.setUint32(4, 36 + samples.length * bytesPerSample, true);
-  /* RIFF type */
-  writeString(view, 8, 'WAVE');
-  /* format chunk identifier */
-  writeString(view, 12, 'fmt ');
-  /* format chunk length */
-  view.setUint32(16, 16, true);
-  /* sample format (raw) */
-  view.setUint16(20, format, true);
-  /* channel count */
-  view.setUint16(22, numChannels, true);
-  /* sample rate */
-  view.setUint32(24, sampleRate, true);
-  /* byte rate (sample rate * block align) */
-  view.setUint32(28, sampleRate * blockAlign, true);
-  /* block align (channel count * bytes per sample) */
-  view.setUint16(32, blockAlign, true);
-  /* bits per sample */
-  view.setUint16(34, bitDepth, true);
-  /* data chunk identifier */
-  writeString(view, 36, 'data');
-  /* data chunk length */
-  view.setUint32(40, samples.length * bytesPerSample, true);
-  if (format === 1) {
-    // Raw PCM
-    floatTo16BitPCM(view, 44, samples);
-  } else {
-    writeFloat32(view, 44, samples);
-  }
-
-  return buffer;
-}
-
-function interleave(inputL, inputR) {
-  let length = inputL.length + inputR.length;
-  let result = new Float32Array(length);
-
-  let index = 0;
-  let inputIndex = 0;
-
-  while (index < length) {
-    result[index++] = inputL[inputIndex];
-    result[index++] = inputR[inputIndex];
-    inputIndex++;
-  }
-  return result;
-}
-
-function writeFloat32(output, offset, input) {
-  for (let i = 0; i < input.length; i++, offset += 4) {
-    output.setFloat32(offset, input[i], true);
-  }
-}
-
-function floatTo16BitPCM(output, offset, input) {
-  for (let i = 0; i < input.length; i++, offset += 2) {
-    let s = Math.max(-1, Math.min(1, input[i]));
-    output.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-  }
-}
-
-function writeString(view, offset, string) {
-  for (let i = 0; i < string.length; i++) {
-    view.setUint8(offset + i, string.charCodeAt(i));
-  }
-}
