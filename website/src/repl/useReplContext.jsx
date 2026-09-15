@@ -99,6 +99,8 @@ export function useReplContext() {
       onToggle: (playing) => {
         if (!playing) {
           clearHydra();
+          // send MIDI Stop
+          window.postMessage('strudel-stop');
         }
       },
       beforeEval: () => audioReady,
