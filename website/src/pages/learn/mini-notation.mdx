@@ -310,7 +310,18 @@ And then we can rewrite similarly to what we did earlier:
 
 <MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150 / 4} />
 
-## `,` for more things at once
+## `,` for simultaneous events
+
+To play multiple events simultaneously, use `,`.
+This is useful for chords:
+
+<MiniRepl client:idle tune={`note("<[g3,b3,e4] [a3,c3,e4] [b3,d3,f#4] [b3,e4,g4]>")`} cpm={150 / 4} />
+
+Notice that the chords are wrapped in `[]`. Otherwise, the sequence would be interpreted as `g3,b3,[e4 a3],c3,[e4 b3],...`
+
+`,` can also be useful for playing multiple drum hits at once:
+
+<MiniRepl client:idle tune={`sound("[bd - - rim - - - -],hh*4")`} cpm={150 / 4} />
 
 ## `:` for multiple values
 
@@ -331,7 +342,7 @@ The most general is `as`, which allows interpreting multi-value patterns as arbi
 
 <MiniRepl client:idle tune={`"<440 330:-10 220:-10 550:20>".as("freq:penv")`} cpm={150 / 4} />
 
-## (n,m) for Euclidian rhythms
+## (n,m,k) for Euclidian rhythms
 
 ## `?` to drop randomly
 
