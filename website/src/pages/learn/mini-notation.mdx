@@ -48,10 +48,6 @@ This also makes it easy to use unusual time signatures, here 5/4:
 
 <MiniRepl client:idle tune={`sound("bd hh sd hh hh")`} cpm={150 / 4} />
 
-## `:` for multiple properties
-
-TODO
-
 ## `-~` for rests
 
 You can use `-` or `~` to add a rest where nothing plays. The two are equivalent.
@@ -315,6 +311,25 @@ And then we can rewrite similarly to what we did earlier:
 <MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150 / 4} />
 
 ## `,` for more things at once
+
+## `:` for multiple values
+
+Certain functions accept patterns with multiple values in each event.
+These can be passed via `:`.
+`sound` takes events with up to three values: the sound, sample number (`n`), and gain.
+
+<MiniRepl client:idle tune={`sound("bd hh:1 hh:2 hh:3 hh:4:0.2 hh:4:0.4 hh:4:0.6 hh:4:0.8")`} cpm={150 / 4} />
+
+Of course, everything can be patterned:
+
+<MiniRepl client:idle tune={`sound("<bd*4 hh*4>:<1 2 3 4>:[0.2 0.4 0.8 1]")`} cpm={150 / 4} />
+
+Other functions that accept multiple values include `distort` (distortion:volume),
+`lpf` (cutoff:resonance:lpenv) and `vibrato` (vib:vibmod).
+
+The most general is `as`, which allows interpreting multi-value patterns as arbitrary properties:
+
+<MiniRepl client:idle tune={`"<440 330:-10 220:-10 550:20>".as("freq:penv")`} cpm={150 / 4} />
 
 ## (n,m) for Euclidian rhythms
 
