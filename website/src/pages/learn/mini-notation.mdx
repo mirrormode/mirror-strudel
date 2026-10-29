@@ -103,6 +103,47 @@ When the `<>` is reached in the pattern, it outputs what the counter is pointing
 
 ## `*` to multiply
 
+Use `*` to play something multiple times while keeping the original length:
+
+<MiniRepl client:idle tune={`sound("bd casio*3 sd casio*2").n("3")`} cpm={150/4} />
+
+The above is equivalent to:
+
+<MiniRepl client:idle tune={`sound("bd [casio casio casio] sd [casio casio]").n("3")`} cpm={150/4} />
+
+`*` can also be applied to patterns encosed in `[]`:
+
+<MiniRepl client:idle tune={`
+$: sound("[bd - - rim] [- casio]*3")
+$: sound("hh*4")
+`} cpm={150/4} />
+
+Or to patterns in `<>`:
+
+<MiniRepl client:idle tune={`
+$: note("<d5 g4 e4>*8")
+$: sound("bd hh hh hh")
+`} cpm={150/4} />
+
+Notice that here we created a [polymeter](https://en.wikipedia.org/wiki/Metre_(music)#Polymetre)!
+The first pattern consists of three notes that play eight times per cycle (3/4 time),
+and the drums are in 4/4 time.
+That means they do not repeat in sync - notice that when we start the pattern, the `bd` plays at the same time as `d5`,
+but the second time around, `bd` plays with the `e4` note.
+Writing this out without `*` would be tedious:
+
+<MiniRepl client:idle tune={`
+$: note(\`<
+[d5 g4 e4 d5 g4 e4 d5 g4]
+[e4 d5 g4 e4 d5 g4 e4 d5]
+[g4 e4 d5 g4 e4 d5 g4 e4]>\`)
+$: sound("bd hh hh hh")
+`} cpm={150/4} />
+
+In combination with some of the previous mini-notation features:
+
+<MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*4").n("4")`} cpm={150/4} />
+
 ## `/` to divide
 
 ## `@` to elongate
