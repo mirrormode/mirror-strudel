@@ -367,7 +367,6 @@ For instance, `rim(3,8,1)` is `[- rim - - rim - - rim]`
 
 <MiniRepl client:idle tune={`sound("bd,rim(3,8,<0 1 2 3>/4)")`} punchcard cpm={150 / 4} />
 
-
 {/* note("e5(2,8) b4(3,8) d5(2,8) c5(3,8)").slow(2) */}
 
 The name [Euclidean rhythms](https://en.wikipedia.org/wiki/Euclidean_rhythm) comes from the fact that the algorithm to determine what "as evenly spaced a possible" means resembles the [Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm) for computing greatest common divisors.
@@ -395,12 +394,7 @@ Alternatively, you can add more question marks - every one further halves the pr
 
 Due to a quirk with the random number generator, `?????` and onwards no longer produces any notes. This can be fixed with `useRNG('precise')`:
 
-<MiniRepl
-  client:idle
-  tune={`useRNG('precise')\nnote("[f4 f5 c5 a4]?????*16, [f2 -@7]")`}
-  punchcard
-  cpm={150 / 4}
-/>
+<MiniRepl client:idle tune={`useRNG('precise')\nnote("[f4 f5 c5 a4]?????*16, [f2 -@7]")`} punchcard cpm={150 / 4} />
 
 Note that `?` uses seeded randomness to guarantee that songs sound the same on every replay.
 The decision of whether to keep an event is a deterministic function of time and the position of the `?` in the pattern.
@@ -408,21 +402,11 @@ The decision of whether to keep an event is a deterministic function of time and
 A gotcha that follows from this is that across patterns, this randomness is correlated.
 In the following, notice that the `bd?` plays in exactly the same cycles as the `hh?`.
 
-<MiniRepl
-  client:idle
-  tune={`$: sound("bd?")\n$: sound("- hh? - oh?")`}
-  punchcard
-  cpm={150 / 4}
-/>
+<MiniRepl client:idle tune={`$: sound("bd?")\n$: sound("- hh? - oh?")`} cpm={150 / 4} />
 
-We can decorrelate the randomness by delaying one pattern by a large number of cycles:
+We can decorrelate the randomness by using `.seed()` for one of the patterns:
 
-<MiniRepl
-  client:idle
-  tune={`$: sound("bd?").late(3737)\n$: sound("- hh? - oh?")`}
-  punchcard
-  cpm={150 / 4}
-/>
+<MiniRepl client:idle tune={`$: sound("bd?").seed(37)\n$: sound("- hh? - oh?")`} cpm={150 / 4} />
 
 Question marks can be stacked up to `????`, leading to rarer and rarer events:
 
@@ -433,7 +417,31 @@ Question marks can be stacked up to `????`, leading to rarer and rarer events:
   cpm={150 / 4}
 />
 
-
 ## `|` to pick randomly
 
-Gotcha about being in sync, link to Signals page
+`|` can be used to randomly select between multiple options:
+
+<MiniRepl client:idle tune={`note("c4 e4 [[f4|e4], [a4|b4|[c5 b4]]]")`} punchcard cpm={150 / 4} />
+
+Note that `|` uses seeded randomness to guarantee that songs sound the same on every replay.
+The decision of which option to select a deterministic function of time and the position of the `|` in the pattern.
+
+A gotcha that follows from this is that across patterns, this randomness is correlated.
+In the following, notice that the `e3` is chosen in exactly the same cycles as `e4` in the other pattern,
+`f3` as `f4` and `g3` as `g4`:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("e3|f3|g3")
+$: note("- [e4|f4|g4]")`}
+  cpm={150 / 4}
+/>
+
+We can decorrelate the randomness by using `.seed()` for one of the patterns:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("e3|f3|g3").seed(40)
+$: note("- [e4|f4|g4]")`}
+  cpm={150 / 4}
+/>
