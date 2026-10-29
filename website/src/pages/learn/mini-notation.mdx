@@ -313,11 +313,15 @@ And then we can rewrite similarly to what we did earlier:
 
 We can apply `*` and `/` with arbitrary floats, abandoning the cycle grid altogether:
 
-<MiniRepl client:idle tune={`$: note("c*2.00").sound("gm_marimba")
+<MiniRepl
+  client:idle
+  tune={`$: note("c*2.00").sound("gm_marimba")
 $: note("a*2.05").sound("gm_marimba")
 $: note("f*2.10").sound("gm_marimba")
 $: note("e*2.15").sound("gm_marimba")
-`} cpm={150 / 4} />
+`}
+  cpm={150 / 4}
+/>
 
 ## `,` for simultaneous events
 
