@@ -101,7 +101,7 @@ Or even nested:
 The best way to think about `<>` is that it starts off with internal counter pointing at its first event.
 When the `<>` is reached in the pattern, it outputs what the counter is pointing at, then advances the counter, looping if necessary.
 
-## `*` to multiply
+## `*` and `/` to change speed
 
 Use `*` to play something multiple times while keeping the original length:
 
@@ -140,11 +140,57 @@ $: note(\`<
 $: sound("bd hh hh hh")
 `} cpm={150/4} />
 
-In combination with some of the previous mini-notation features:
+The right side of `*` can also be patterned:
 
-<MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*4").n("4")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*<1 2 1 3>").n("4")`} cpm={150/4} />
 
-## `/` to divide
+### `/` to divide
+
+`/` can be used to slow a pattern down.
+For instance, if you want a chord progression to advance once every two cycles:
+
+<MiniRepl client:idle tune={`
+$: chord("<F Eb Bb F>/2").voicing().sound("piano")
+
+$: sound("- clap")
+$: sound("oh*4")`} cpm={150/4} />
+
+### Advanced `*` and `/`
+
+In most cases, `*x` can be thought of as "play this `x` times within the same time window" and `/x` as "play this `x` times slower".
+But there are stranger cases. Consider `/` applied to a subpattern:
+
+<MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150/4} />
+
+In fact, what `*` and `/` do is change the flow of time of the pattern they are applied to, without changing how much time
+this pattern is assigned.
+
+{/* This is equivalent to the intuitive definitions above if we are using `*` with whole numbers */}
+To understand the example, let's add rests so that we can cleanly cut the pattern in half:
+
+<MiniRepl client:idle tune={`s("bd [sd - hh - hh -]/2")`} cpm={150/4} />
+
+The first part of `[sd - hh - hh -]` plays in the first cycle, and the other in the second cycle.
+So we can write this as follows:
+
+<MiniRepl client:idle tune={`s("bd <[sd - hh] [- hh -]>")`} cpm={150/4} />
+
+In some cases, the pattern cannot be as cleanly separated in half, like the `d` note in the following example.
+When that happens, notes are not cut. Instead, the note is kept intact and we get some overlap:
+
+<MiniRepl client:idle tune={`$: note("b [c d e]/2")`} punchcard cpm={150/4} />
+
+Multiplying with a non-integer value works similarly.
+
+<MiniRepl client:idle tune={`$: s("bd hh*1.5")`} cpm={150/4} />
+
+It helps to rewrite as `*3` followed by `/2` (yes, this works!)
+
+<MiniRepl client:idle tune={`$: s("bd hh*3/2")`} cpm={150/4} />
+
+And then we can rewrite similarly to what we did earlier:
+
+<MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150/4} />
 
 ## `@` to elongate
 
