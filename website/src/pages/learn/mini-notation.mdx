@@ -342,7 +342,35 @@ The most general is `as`, which allows interpreting multi-value patterns as arbi
 
 <MiniRepl client:idle tune={`"<440 330:-10 220:-10 550:20>".as("freq:penv")`} cpm={150 / 4} />
 
-## (n,m,k) for Euclidian rhythms
+## (n,m) for Euclidian rhythms
+
+`rim(3,8)` means "divide time into 8 beats and play `rim` in 3 of these, spaced as evenly as possible".
+This ends up being `[rim - - rim - - rim -]`.
+We can get instant reggaeton:
+
+<MiniRepl client:idle tune={`sound("bd(2,8),rim(3,8)")`} punchcard cpm={150 / 4} />
+
+Everything can be patterned:
+
+<MiniRepl
+  client:idle
+  tune={`n(\`
+  <-7 -5 -8 -9>(<7 5>,16),
+  <-3 -5 -3 -6>(9,16)\`)
+.scale("A4:minor").s("gm_violin:8")`}
+  punchcard
+  cpm={120 / 4}
+/>
+
+A third argument can be passed to rotate the rhythm.
+For instance, `rim(3,8,1)` is `[- rim - - rim - - rim]`
+
+<MiniRepl client:idle tune={`sound("bd,rim(3,8,<0 1 2 3>/4)")`} punchcard cpm={150 / 4} />
+
+
+{/* note("e5(2,8) b4(3,8) d5(2,8) c5(3,8)").slow(2) */}
+
+The name [Euclidean rhythms](https://en.wikipedia.org/wiki/Euclidean_rhythm) comes from the fact that the algorithm to determine what "as evenly spaced a possible" means resembles the [Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm) for computing greatest common divisors.
 
 ## `?` to drop randomly
 
