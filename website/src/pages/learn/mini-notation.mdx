@@ -17,12 +17,16 @@ After that, you can come back here if you want to understand every little detail
 The examples all here use patterns with `sound` or `note` for simplicity,
 but remember that the power of Strudel comes from the fact that any property can be patterned:
 
-<MiniRepl client:idle tune={`
+<MiniRepl
+  client:idle
+  tune={`
 n("[7 <6 5 4 <3 2>>]*4").scale("G:major")
 .scaleTranspose("<0 1 5!2>")
 .sound("piano@3 sine")
 .vib("<0 0 0 4>")
-.room("<0 0.3 0.6 1>/4")`} cpm={150/4} />
+.room("<0 0.3 0.6 1>/4")`}
+  cpm={150 / 4}
+/>
 
 ## Basics
 
@@ -33,22 +37,22 @@ Single quotes `'x'` are reserved for string literals, used for instance by the `
 
 To concatenate events, separate them with a space:
 
-<MiniRepl client:idle tune={`sound("bd sd")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd sd")`} cpm={150 / 4} />
 
 The pattern lasts one cycle no matter how many events it contains.
 That means adding more events makes them play faster:
 
-<MiniRepl client:idle tune={`sound("oh hh hh hh")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("oh hh hh hh")`} cpm={150 / 4} />
 
 This also makes it easy to use unusual time signatures, here 5/4:
 
-<MiniRepl client:idle tune={`sound("bd hh sd hh hh")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd hh sd hh hh")`} cpm={150 / 4} />
 
 ## `-~` for rests
 
 You can use `-` or `~` to add a rest where nothing plays. The two are equivalent.
 
-<MiniRepl client:idle tune={`sound("bd - - sd bd - sd -")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd - - sd bd - sd -")`} cpm={150 / 4} />
 
 ## `[]` to group
 
@@ -66,17 +70,21 @@ Brackets can be nested to subdivide further:
 Enclosing a sequence into angle brackets `<>` alternates between its events each time it's reached.
 In the simplest case, that means it plays one event every cycle:
 
-<MiniRepl client:idle tune={
-`$: sound("<bd sd>")
-$: sound("- hh - hh") // One-cycle pattern for reference`
-} cpm={150/4} />
+<MiniRepl
+  client:idle
+  tune={`$: sound("<bd sd>")
+$: sound("- hh - hh") // One-cycle pattern for reference`}
+  cpm={150 / 4}
+/>
 
 Sequences with more events will therefore also last longer, unlike without `<>` or with square brackets:
 
-<MiniRepl client:idle tune={
-`$: sound("<bd oh sd oh crow>")
-$: sound("- hh - hh") // One-cycle pattern for reference`
-} cpm={150/4} />
+<MiniRepl
+  client:idle
+  tune={`$: sound("<bd oh sd oh crow>")
+$: sound("- hh - hh") // One-cycle pattern for reference`}
+  cpm={150 / 4}
+/>
 
 You can use square brackets `[]` to group the sub-sequences within `<>`.
 This is useful for creating complex patterns that last longer than one cycle:
@@ -92,57 +100,73 @@ $: sound("- [hh] - [hh hh]") // One-cycle pattern for reference
 
 Angle brackets don't have to be the outermost wrapper. They can also be used as inside of other patterns:
 
-<MiniRepl client:idle tune={`note("[b3 c4] <b4 a4 g4 e4>")`} punchcard cpm={150/4} />
+<MiniRepl client:idle tune={`note("[b3 c4] <b4 a4 g4 e4>")`} punchcard cpm={150 / 4} />
 
 Or even nested:
 
-<MiniRepl client:idle tune={`note("g3 <c3 <a3 b3 c4 [c4 b3]>>").sound("piano")`} punchcard cpm={150/4} />
+<MiniRepl client:idle tune={`note("g3 <c3 <a3 b3 c4 [c4 b3]>>").sound("piano")`} punchcard cpm={150 / 4} />
 
 The best way to think about `<>` is that it starts off with internal counter pointing at its first event.
 When the `<>` is reached in the pattern, it outputs what the counter is pointing at, then advances the counter, looping if necessary.
+
+## `@` to stretch
+
+## `!` to replicate
 
 ## `*` and `/` to change speed
 
 Use `*` to play something multiple times while keeping the original length:
 
-<MiniRepl client:idle tune={`sound("bd casio*3 sd casio*2").n("3")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd casio*3 sd casio*2").n("3")`} cpm={150 / 4} />
 
 The above is equivalent to:
 
-<MiniRepl client:idle tune={`sound("bd [casio casio casio] sd [casio casio]").n("3")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd [casio casio casio] sd [casio casio]").n("3")`} cpm={150 / 4} />
 
 `*` can also be applied to patterns encosed in `[]`:
 
-<MiniRepl client:idle tune={`
+<MiniRepl
+  client:idle
+  tune={`
 $: sound("[bd - - rim] [- casio]*3")
 $: sound("hh*4")
-`} cpm={150/4} />
+`}
+  cpm={150 / 4}
+/>
 
 Or to patterns in `<>`:
 
-<MiniRepl client:idle tune={`
+<MiniRepl
+  client:idle
+  tune={`
 $: note("<d5 g4 e4>*8")
 $: sound("bd hh hh hh")
-`} cpm={150/4} />
+`}
+  cpm={150 / 4}
+/>
 
-Notice that here we created a [polymeter](https://en.wikipedia.org/wiki/Metre_(music)#Polymetre)!
+Notice that here we created a [polymeter](<https://en.wikipedia.org/wiki/Metre_(music)#Polymetre>)!
 The first pattern consists of three notes that play eight times per cycle (3/4 time),
 and the drums are in 4/4 time.
 That means they do not repeat in sync - notice that when we start the pattern, the `bd` plays at the same time as `d5`,
 but the second time around, `bd` plays with the `e4` note.
 Writing this out without `*` would be tedious:
 
-<MiniRepl client:idle tune={`
+<MiniRepl
+  client:idle
+  tune={`
 $: note(\`<
 [d5 g4 e4 d5 g4 e4 d5 g4]
 [e4 d5 g4 e4 d5 g4 e4 d5]
 [g4 e4 d5 g4 e4 d5 g4 e4]>\`)
 $: sound("bd hh hh hh")
-`} cpm={150/4} />
+`}
+  cpm={150 / 4}
+/>
 
 The right side of `*` can also be patterned:
 
-<MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*<1 2 1 3>").n("4")`} cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*<1 2 1 3>").n("4")`} cpm={150 / 4} />
 
 ### `/` to divide
 
@@ -153,14 +177,14 @@ For instance, if you want a chord progression to advance once every two cycles:
 $: chord("<F Eb Bb F>/2").voicing().sound("piano")
 
 $: sound("- clap")
-$: sound("oh*4")`} cpm={150/4} />
+$: sound("oh\*4")`} cpm={150/4} />
 
 ### Advanced `*` and `/`
 
 In most cases, `*x` can be thought of as "play this `x` times within the same time window" and `/x` as "play this `x` times slower".
 But there are stranger cases. Consider `/` applied to a subpattern:
 
-<MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150/4} />
+<MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150 / 4} />
 
 In fact, what `*` and `/` do is change the flow of time of the pattern they are applied to, without changing how much time
 this pattern is assigned.
@@ -168,33 +192,29 @@ this pattern is assigned.
 {/* This is equivalent to the intuitive definitions above if we are using `*` with whole numbers */}
 To understand the example, let's add rests so that we can cleanly cut the pattern in half:
 
-<MiniRepl client:idle tune={`s("bd [sd - hh - hh -]/2")`} cpm={150/4} />
+<MiniRepl client:idle tune={`s("bd [sd - hh - hh -]/2")`} cpm={150 / 4} />
 
 The first part of `[sd - hh - hh -]` plays in the first cycle, and the other in the second cycle.
 So we can write this as follows:
 
-<MiniRepl client:idle tune={`s("bd <[sd - hh] [- hh -]>")`} cpm={150/4} />
+<MiniRepl client:idle tune={`s("bd <[sd - hh] [- hh -]>")`} cpm={150 / 4} />
 
 In some cases, the pattern cannot be as cleanly separated in half, like the `d` note in the following example.
 When that happens, notes are not cut. Instead, the note is kept intact and we get some overlap:
 
-<MiniRepl client:idle tune={`$: note("b [c d e]/2")`} punchcard cpm={150/4} />
+<MiniRepl client:idle tune={`$: note("b [c d e]/2")`} punchcard cpm={150 / 4} />
 
 Multiplying with a non-integer value works similarly.
 
-<MiniRepl client:idle tune={`$: s("bd hh*1.5")`} cpm={150/4} />
+<MiniRepl client:idle tune={`$: s("bd hh*1.5")`} cpm={150 / 4} />
 
 It helps to rewrite as `*3` followed by `/2` (yes, this works!)
 
-<MiniRepl client:idle tune={`$: s("bd hh*3/2")`} cpm={150/4} />
+<MiniRepl client:idle tune={`$: s("bd hh*3/2")`} cpm={150 / 4} />
 
 And then we can rewrite similarly to what we did earlier:
 
-<MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150/4} />
-
-## `@` to elongate
-
-## `!` to replicate
+<MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150 / 4} />
 
 ## `,` for more things at once
 
@@ -203,7 +223,6 @@ And then we can rewrite similarly to what we did earlier:
 _Deprecated. You can do this with `<>` and `/`_
 
 ## (n,m) for Euclidian rhythms
-
 
 ## `?` to drop randomly
 
