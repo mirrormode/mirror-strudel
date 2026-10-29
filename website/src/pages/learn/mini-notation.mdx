@@ -12,15 +12,15 @@ Just like [Tidal Cycles](https://tidalcycles.org/), Strudel uses a so called "Mi
 
 This page is a reference explaining the entirety of the Mini-Notation syntax.
 If you are just getting started with Strudel, you can learn the basics of the Mini-Notation in a more practical manner in the [workshop](/workshop/first-sounds).
-After that, you can come back here if you want to understand every little detail.
+This page is meant to serve as a detailed "API reference" for deeply understanding Mini-Notation and its edge cases.
 
-The examples all here use patterns with `sound` or `note` for simplicity,
+The examples here mostly use patterns with `sound` or `note` for simplicity,
 but remember that the power of Strudel comes from the fact that any property can be patterned:
 
 <MiniRepl
   client:idle
   tune={`
-n("[7 <6 5 4 <3 2>>]*4").scale("G:major")
+n("[7 <6 5 4 <3 2>>]*4").scale("G:<major mixolydian>")
 .scaleTranspose("<0 1 5!2>")
 .sound("piano@3 sine")
 .vib("<0 0 0 4>")
@@ -374,7 +374,65 @@ The name [Euclidean rhythms](https://en.wikipedia.org/wiki/Euclidean_rhythm) com
 
 ## `?` to drop randomly
 
-Mention `??`, `???`, `????`
+Use `?` to drop any event in the pattern with a 50% probability.
+
+<MiniRepl
+  client:idle
+  tune={`note("[f4 f5 c5 a4]?*4, [f2 c2?]*2").sound("square").decay(0.3)`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+To change the probability, you can use e.g. `?0.6` to filter out 60% of events.
+Alternatively, you can add more question marks - every one further halves the probability of keeping an event.
+
+<MiniRepl
+  client:idle
+  tune={`note("[f4 f5 c5 a4]?0.2*4, [f2 c2???]*2").sound("square").decay(0.3)`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+Due to a quirk with the random number generator, `?????` and onwards no longer produces any notes. This can be fixed with `useRNG('precise')`:
+
+<MiniRepl
+  client:idle
+  tune={`useRNG('precise')\nnote("[f4 f5 c5 a4]?????*16, [f2 -@7]")`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+Note that `?` uses seeded randomness to guarantee that songs sound the same on every replay.
+The decision of whether to keep an event is a deterministic function of time and the position of the `?` in the pattern.
+
+A gotcha that follows from this is that across patterns, this randomness is correlated.
+In the following, notice that the `bd?` plays in exactly the same cycles as the `hh?`.
+
+<MiniRepl
+  client:idle
+  tune={`$: sound("bd?")\n$: sound("- hh? - oh?")`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+We can decorrelate the randomness by delaying one pattern by a large number of cycles:
+
+<MiniRepl
+  client:idle
+  tune={`$: sound("bd?").late(3737)\n$: sound("- hh? - oh?")`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+Question marks can be stacked up to `????`, leading to rarer and rarer events:
+
+<MiniRepl
+  client:idle
+  tune={`note("[f4 f5 c5 a4]?????*100, [f2 c2?]*2").sound("square").decay(0.3)`}
+  punchcard
+  cpm={150 / 4}
+/>
+
 
 ## `|` to pick randomly
 
