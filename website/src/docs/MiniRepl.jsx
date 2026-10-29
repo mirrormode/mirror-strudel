@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Icon } from './Icon';
-import { silence, noteToMidi, _mod } from '@strudel/core';
+import { silence, noteToMidi, _mod, s, stack } from '@strudel/core';
 import { getDrawContext, getPunchcardPainter } from '@strudel/draw';
 import { transpiler } from '@strudel/transpiler';
 import { getAudioContext, webaudioOutput, initAudioOnFirstClick } from '@strudel/webaudio';
@@ -22,7 +22,6 @@ export function MiniRepl({
   tunes,
   hideHeader = false,
   canvasHeight = 100,
-  onSchedule,
   punchcard,
   punchcardLabels = true,
   claviature,
@@ -31,6 +30,7 @@ export function MiniRepl({
   autodraw,
   drawTime,
   mondo = false,
+  cpm,
 }) {
   const code = tunes ? tunes[0] : tune;
   const id = useMemo(() => s4(), []);
@@ -58,9 +58,6 @@ export function MiniRepl({
       drawTime,
       drawContext,
       editPattern: (pat, id) => {
-        if (onSchedule) {
-          pat = pat.onSchedule(onSchedule, false);
-        }
         if (claviature) {
           pat = pat.onPaint((ctx, time, haps, drawTime) => {
             const active = haps
@@ -90,6 +87,9 @@ export function MiniRepl({
     });
     // init settings
     editor.setCode(code);
+    if (cpm) {
+      editor.repl.setCps(cpm / 60);
+    }
     editorRef.current = editor;
   }, []);
 
