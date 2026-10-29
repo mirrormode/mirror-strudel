@@ -111,7 +111,88 @@ When the `<>` is reached in the pattern, it outputs what the counter is pointing
 
 ## `@` to stretch
 
+Using `@` changes the relative time allocated to an event in a pattern:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("g1@3 g1@3 <bb1 f1>@2 <c2 gb1>@2")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
+
+Since this is relative timing, the above can be also written as
+
+<MiniRepl
+  client:idle
+  tune={`$: note("g1@1.5 g1@1.5 <bb1 f1> <c2 gb1>")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
+
+Or even
+
+<MiniRepl
+  client:idle
+  tune={`$: note("g1 g1 <[bb1 c2] [f1 gb1]>@1.4")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
+
+## `_` to continue
+
+Similar to `@` but with a different notation, `_` means "hold the previous event for one more length of time".
+Rewriting the example above using `_` we get:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("g1 _ _ g1 _ _ <bb1 f1> _ <c2 gb1> _")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
+
+Note that this is different than `-`, which means "play no sound at all":
+
+<MiniRepl
+  client:idle
+  tune={`$: note("g1 - - g1 - - <bb1 f1> - <c2 gb1> -")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
+
 ## `!` to replicate
+
+`e!3` is a shorthand for `e e e` - repeating three times without speeding up.
+
+<MiniRepl
+  client:idle
+  tune={`note("e!3 f").sound("gm_harmonica")\n// Equivalent to note("e e e f").sound("gm_harmonica")`}
+  cpm={150 / 4}
+/>
+
+Compare this to `*`, which squeezes the three repetitions:
+
+<MiniRepl client:idle tune={`note("e*3 f").sound("gm_harmonica")`} cpm={150 / 4} />
+
+This can save a lot of typing if you want to replicate a longer sequence:
+
+<MiniRepl
+  client:idle
+  tune={`$: note(\`
+<[d4      c4 f3 - [a3,f4] - [a3,f4] -]!2
+ [d4      c4 f3 - [a3,f4] - d3      -]
+ [[a3,f4] -  e3 - [g3,e4] - [g3,e4] -]>\`)`}
+  cpm={150 / 4}
+/>
+
+Or repeat many times:
+{/* Vaguely a cover of Self Tape by Quiet Light */}
+
+<MiniRepl
+  client:idle
+  tune={`$: note(\`<e2!5 a2@2 e2 d1!7 gb1!8 d1!9>*8\`)
+.sound("supersaw").spread(0.2).lpf(1000).lpd(0.4).room(0.3)`}
+  cpm={150 / 4}
+/>
 
 ## `*` and `/` to change speed
 
