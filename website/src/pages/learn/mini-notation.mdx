@@ -14,7 +14,7 @@ This page is a reference explaining the entirety of the Mini-Notation syntax.
 If you are just getting started with Strudel, you can learn the basics of the Mini-Notation in a more practical manner in the [workshop](/workshop/first-sounds).
 After that, you can come back here if you want to understand every little detail.
 
-The examples all here use patterns with `sound` for simplicity,
+The examples all here use patterns with `sound` or `note` for simplicity,
 but remember that the power of Strudel comes from the fact that any property can be patterned:
 
 <MiniRepl client:idle tune={`
@@ -22,58 +22,105 @@ n("[7 <6 5 4 <3 2>>]*4").scale("G:major")
 .scaleTranspose("<0 1 5!2>")
 .sound("piano@3 sine")
 .vib("<0 0 0 4>")
-.room("<0 0.3 0.6 1>/4")
-`} cpm={150/4} />
+.room("<0 0.3 0.6 1>/4")`} cpm={150/4} />
 
-## Basic sequencing
+## Basics
 
-Concatenate events with a space.
+Unlike in JavaScript, not all quotes are the same.
+Patterns are enclosed with either double quotes`"x"` or backticks <code>`x`</code>.
+Backticks allow you to write multi-line patterns.
+Single quotes `'x'` are reserved for string literals, used for instance by the `samples()` function.
 
-<MiniRepl client:idle tune={`sound("bd sd")`} punchcard cpm={150/4} />
+To concatenate events, separate them with a space:
+
+<MiniRepl client:idle tune={`sound("bd sd")`} cpm={150/4} />
 
 The pattern lasts one cycle no matter how many events it contains.
 That means adding more events makes them play faster:
 
-<MiniRepl client:idle tune={`sound("oh hh hh hh")`} punchcard cpm={150/4} />
+<MiniRepl client:idle tune={`sound("oh hh hh hh")`} cpm={150/4} />
 
-<MiniRepl client:idle tune={`note("bd hh sd hh hh")`} punchcard cpm={150/4} />
+This also makes it easy to use unusual time signatures, here 5/4:
+
+<MiniRepl client:idle tune={`sound("bd hh sd hh hh")`} cpm={150/4} />
 
 ## `-~` for rests
 
 You can use `-` or `~` to add a rest where nothing plays. The two are equivalent.
 
-<MiniRepl client:idle tune={`sound("bd - - sd bd - sd -")`} punchcard cpm={150/4} />
+<MiniRepl client:idle tune={`sound("bd - - sd bd - sd -")`} cpm={150/4} />
 
-## `[]` to subpattern
+## `[]` to group
 
-Enclosing events
+Enclosing a sequence into square brackets `[]` makes it play for the duration of a single event of the outer sequence.
+For instance:
+
+<MiniRepl client:idle tune={`note("e5 [b4 c5] d5 [c5 b4]")`} punchcard />
+
+Brackets can be nested to subdivide further:
+
+<MiniRepl client:idle tune={`note("e5 [b4 [c5 b4]] d5 [c5 [- b4]]")`} punchcard />
 
 ## `<>` to switch between cycles
 
-how nested `<>` interact
+Enclosing a sequence into angle brackets `<>` alternates between its events each time it's reached.
+In the simplest case, that means it plays one event every cycle:
+
+<MiniRepl client:idle tune={
+`$: sound("<bd sd>")
+$: sound("- hh - hh") // One-cycle pattern for reference`
+} cpm={150/4} />
+
+Sequences with more events will therefore also last longer, unlike without `<>` or with square brackets:
+
+<MiniRepl client:idle tune={
+`$: sound("<bd oh sd oh crow>")
+$: sound("- hh - hh") // One-cycle pattern for reference`
+} cpm={150/4} />
+
+You can use square brackets `[]` to group the sub-sequences within `<>`.
+This is useful for creating complex patterns that last longer than one cycle:
+
+<MiniRepl client:idle tune={`$: note(\`
+<[e5 [b4 c5] d5 [c5 b4]]
+[a4 [a4 c5] e5 [d5 c5]] 
+[b4 [- c5] d5 e5]
+[c5 a4 a4 -]>\`)
+
+$: sound("- [hh] - [hh hh]") // One-cycle pattern for reference
+.coarse(20).gain(0.3)`} punchcard />
+
+Angle brackets don't have to be the outermost wrapper. They can also be used as inside of other patterns:
+
+<MiniRepl client:idle tune={`note("[b3 c4] <b4 a4 g4 e4>")`} punchcard cpm={150/4} />
+
+Or even nested:
+
+<MiniRepl client:idle tune={`note("g3 <c3 <a3 b3 c4 [c4 b3]>>").sound("piano")`} punchcard cpm={150/4} />
+
+The best way to think about `<>` is that it starts off with internal counter pointing at its first event.
+When the `<>` is reached in the pattern, it outputs what the counter is pointing at, then advances the counter, looping if necessary.
+
+## `*` to multiply
+
+## `/` to divide
 
 ## `@` to elongate
 
 ## `!` to replicate
 
-
-```
-following
-bar
-```
-
-## `*/` to go faster or slower
-
 ## `,` for more things at once
 
-## `%` for polyrhythms
+## `{}%` for polyrhythms
 
 _Deprecated. You can do this with `<>` and `/`_
 
 ## (n,m) for Euclidian rhythms
 
 
-## `?`, `??`, `???`, `????` to drop randomly
+## `?` to drop randomly
+
+Mention `??`, `???`, `????`
 
 ## `|` to pick randomly
 
