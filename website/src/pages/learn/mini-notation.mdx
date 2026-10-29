@@ -6,7 +6,7 @@ layout: ../../layouts/MainLayout.astro
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
 
-# Mini-notation
+# Mini-Notation
 
 Just like [Tidal Cycles](https://tidalcycles.org/), Strudel uses a so called "Mini-Notation", which is a custom language that is designed for writing rhythmic patterns using little amounts of text.
 
@@ -30,10 +30,11 @@ n("[7 <6 5 4 <3 2>>]*4").scale("G:<major mixolydian>")
 
 ## Basics
 
-Unlike in JavaScript, not all quotes are the same.
-Patterns are enclosed with either double quotes`"x"` or backticks <code>`x`</code>.
-Backticks allow you to write multi-line patterns.
-Single quotes `'x'` are reserved for string literals, used for instance by the `samples()` function.
+Unlike in JavaScript, single quotes and double quotes mean different things.
+Double quotes `"x"` are used for patterns and single quotes `'x'` are reserved for string literals, used for instance by the `samples()` function.
+Backticks `\`x\`` allow you to write multi-line patterns.
+
+The distinction exists because Strudel works by pre-processing the patterns into regular JavaScript, and it needs to know which strings should be interpreted as patterns and converted, and which are just plain old strings.
 
 To concatenate events, separate them with a space:
 
@@ -77,7 +78,7 @@ $: sound("- hh - hh") // One-cycle pattern for reference`}
   cpm={150 / 4}
 />
 
-Sequences with more events will therefore also last longer, unlike without `<>` or with square brackets:
+Sequences with more events will therefore also last longer, with square brackets or without any brackets at all:
 
 <MiniRepl
   client:idle
@@ -96,11 +97,11 @@ This is useful for creating complex patterns that last longer than one cycle:
 [c5 a4 a4 -]>\`)
 
 $: sound("- [hh] - [hh hh]") // One-cycle pattern for reference
-.coarse(20).gain(0.3)`} punchcard />
+.coarse(20).gain(0.6)`} punchcard />
 
 Angle brackets don't have to be the outermost wrapper. They can also be used as inside of other patterns:
 
-<MiniRepl client:idle tune={`note("[b3 c4] <b4 a4 g4 e4>")`} punchcard cpm={150 / 4} />
+<MiniRepl client:idle tune={`note("[b3 c4] <b4 a4 g4 e4>").sound("piano")`} punchcard cpm={150 / 4} />
 
 Or even nested:
 
@@ -111,7 +112,8 @@ When the `<>` is reached in the pattern, it outputs what the counter is pointing
 
 ## `@` to stretch
 
-Using `@` changes the relative time allocated to an event in a pattern:
+Using `@` changes the relative time allocated to an event in a pattern.
+Here is a familiar bassline in 5/4 time:
 
 <MiniRepl
   client:idle
@@ -204,14 +206,13 @@ The above is equivalent to:
 
 <MiniRepl client:idle tune={`sound("bd [casio casio casio] sd [casio casio]").n("3")`} cpm={150 / 4} />
 
-`*` can also be applied to patterns encosed in `[]`:
+`*` can also be applied to patterns enclosed in `[]`:
 
 <MiniRepl
   client:idle
   tune={`
 $: sound("[bd - - rim] [- casio]*3")
-$: sound("hh*4")
-`}
+$: sound("hh*4")`}
   cpm={150 / 4}
 />
 
@@ -310,14 +311,20 @@ And then we can rewrite similarly to what we did earlier:
 
 <MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150 / 4} />
 
+We can apply `*` and `/` with arbitrary floats, abandoning the cycle grid altogether:
+
+<MiniRepl client:idle tune={`$: note("c*2.00").sound("gm_marimba")
+$: note("a*2.05").sound("gm_marimba")
+$: note("f*2.10").sound("gm_marimba")
+$: note("e*2.15").sound("gm_marimba")
+`} cpm={150 / 4} />
+
 ## `,` for simultaneous events
 
 To play multiple events simultaneously, use `,`.
 This is useful for chords:
 
 <MiniRepl client:idle tune={`note("<[g3,b3,e4] [a3,c3,e4] [b3,d3,f#4] [b3,e4,g4]>")`} cpm={150 / 4} />
-
-Notice that the chords are wrapped in `[]`. Otherwise, the sequence would be interpreted as `g3,b3,[e4 a3],c3,[e4 b3],...`
 
 `,` can also be useful for playing multiple drum hits at once:
 
@@ -327,7 +334,7 @@ Notice that the chords are wrapped in `[]`. Otherwise, the sequence would be int
 
 Certain functions accept patterns with multiple values in each event.
 These can be passed via `:`.
-`sound` takes events with up to three values: the sound, sample number (`n`), and gain.
+The most common is `sound`, which events with up to three values: the sound, sample number (`n`), and gain.
 
 <MiniRepl client:idle tune={`sound("bd hh:1 hh:2 hh:3 hh:4:0.2 hh:4:0.4 hh:4:0.6 hh:4:0.8")`} cpm={150 / 4} />
 
@@ -336,9 +343,9 @@ Of course, everything can be patterned:
 <MiniRepl client:idle tune={`sound("<bd*4 hh*4>:<1 2 3 4>:[0.2 0.4 0.8 1]")`} cpm={150 / 4} />
 
 Other functions that accept multiple values include `distort` (distortion:volume),
-`lpf` (cutoff:resonance:lpenv) and `vibrato` (vib:vibmod).
+`lpf` (cutoff:resonance:lpenv) and `vibrato` (vib:vibmod); there are several others.
 
-The most general is `as`, which allows interpreting multi-value patterns as arbitrary properties:
+The most general is `as`, which allows interpreting multi-value patterns as a combination of properties of our choosing:
 
 <MiniRepl client:idle tune={`"<440 330:-10 220:-10 550:20>".as("freq:penv")`} cpm={150 / 4} />
 
@@ -383,7 +390,7 @@ Use `?` to drop any event in the pattern with a 50% probability.
 />
 
 To change the probability, you can use e.g. `?0.6` to filter out 60% of events.
-Alternatively, you can add more question marks - every one further halves the probability of keeping an event.
+Alternatively, you can add more question marks - each one further halves the probability of keeping an event.
 
 <MiniRepl
   client:idle
@@ -407,15 +414,6 @@ In the following, notice that the `bd?` plays in exactly the same cycles as the 
 We can decorrelate the randomness by using `.seed()` for one of the patterns:
 
 <MiniRepl client:idle tune={`$: sound("bd?").seed(37)\n$: sound("- hh? - oh?")`} cpm={150 / 4} />
-
-Question marks can be stacked up to `????`, leading to rarer and rarer events:
-
-<MiniRepl
-  client:idle
-  tune={`note("[f4 f5 c5 a4]?????*100, [f2 c2?]*2").sound("square").decay(0.3)`}
-  punchcard
-  cpm={150 / 4}
-/>
 
 ## `|` to pick randomly
 
