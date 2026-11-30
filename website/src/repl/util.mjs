@@ -89,6 +89,7 @@ export function loadModules() {
     import('@strudel/mqtt'),
     import('@strudel/mondo'),
     import('@strudel/dough'),
+    import('@strudel/kabelsalat'),
   ];
   if (isTauri()) {
     modules = modules.concat([
@@ -97,7 +98,7 @@ export function loadModules() {
       import('@strudel/desktopbridge/oscbridge.mjs'),
     ]);
   } else {
-    modules = modules.concat([import('@strudel/midi'), import('@strudel/osc')]);
+    modules = modules.concat([import('@strudel/midi'), import('@strudel/osc'), import('@strudel/websocket')]);
   }
 
   return evalScope(settingPatterns, ...modules);

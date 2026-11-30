@@ -1,7 +1,9 @@
 import { NeoCyclist } from './neocyclist.mjs';
+import { evalScope } from './evaluate.mjs';
 import { Cyclist } from './cyclist.mjs';
+import { reset_state } from '@strudel/pattern';
 import { evaluate as _evaluate } from './evaluate.mjs';
-import { errorLogger, logger } from './logger.mjs';
+import { errorLogger, logger, register, Pattern, isPattern, silence, stack } from '@strudel/pattern';
 import {
   setCpsFunc,
   setIsStarted,
@@ -10,9 +12,6 @@ import {
   setScheduleFunc,
   setClockTime,
 } from './schedulerState.mjs';
-import { evalScope } from './evaluate.mjs';
-import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
-import { reset_state } from './impure.mjs';
 
 export function repl({
   onSchedule,
@@ -127,6 +126,7 @@ export function repl({
    * @tags temporal
    * @alias setCpm
    * @param {number} cpm cycles per minute
+   * @returns {pattern}
    * @example
    * setcpm(140/4) // =140 bpm in 4/4
    * $: s("bd*4,[- sd]*2").bank('tr707')
@@ -156,7 +156,8 @@ export function repl({
    * $: sound("hh*8")
    * all(x => x.pianoroll())
    * ```
-   *
+   * @param {function(Pattern):Pattern} transform
+   * @returns {Pattern}
    * @tags combiners
    */
   const all = function (transform) {
@@ -174,6 +175,8 @@ export function repl({
    * each(fast("<2 3>"))
    * ```
    * @tags combiners
+   * @param {function(Pattern):Pattern} transform
+   * @returns {pattern}
    */
   const each = function (transform) {
     eachTransform = transform;

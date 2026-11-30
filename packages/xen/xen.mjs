@@ -65,8 +65,8 @@ const trimFreq = (freq) => parseFloat(freq.toPrecision(10));
  * Assumes a numerical pattern of scale steps, and a scale. Scales accepted are all preset scale names of `tune`, arbitrary edos such as 31edo, or an array of frequency ratios. Assumes scales repeat at octave (2/1). Returns a new pattern with all values mapped to their associated frequency, assuming a base frequency of 220hz. See first 4 examples for the different ways you can input a scale into `xen`
  *
  * @name xen
- * @returns Pattern
- * @memberof Pattern
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @param {(string | number[] )} scaleNameOrRatios
  * @tags tonal
  * @example
@@ -200,16 +200,16 @@ export const xen = register(
  * but you can specify a different original base with the standard optional array syntax '`:`'
  * @name withBase
  * @param {number} base
- * @param {number} (optional) originalBase
+ * @param {number} [originalBase]
  * @tags tonal
- *
+ * @memberof Pattern.prototype
  * @example
  * i("[0 1 2 3] [3 4] [4 3 2 1]").xen("hexany23").withBase("<220 [300 200]>")
  * @example
  * mini([1 / 1, 16 / 15, 9 / 8, 6 / 5, 5 / 4].join(' ')).withBase("220:1")
  * // mini([1 / 1, 16 / 15, 9 / 8, 6 / 5, 5 / 4].join(' ')).mul(220).freq()
  *
- * @returns Pattern
+ * @returns {Pattern}
  */
 export const withBase = register('withBase', (b, pat) => {
   let base;
@@ -246,6 +246,7 @@ export const withBase = register('withBase', (b, pat) => {
  * @tags tonal
  * @param {number} amt
  * @param {number} edoSize (optional)
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  *
  * @example
