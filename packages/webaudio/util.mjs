@@ -1,3 +1,5 @@
+import { getCpsFromHap, sortHapsByOnsetAndCps } from '@strudel/core/cyclist.mjs';
+
 /**
  * @typedef {object} ExportCheckpoint
  * @property {number} cycle The point in time that the cps changes happens
@@ -22,25 +24,17 @@
  * @returns {ExportCheckpoint[]} A list of at least 2 checkpoints
  */
 export function getExportCheckpoints(pattern, cps, begin, end, maxCheckpointDuration = Number.MAX_VALUE) {
-  const cpsHaps = pattern
-    .queryArc(0, end, { _cps: cps })
-    .filter((hap) => hap.value.cps !== undefined)
-    .sort((a, b) => {
-      const aBegin = a.whole.begin.valueOf();
-      const bBegin = b.whole.begin.valueOf();
-      if (aBegin === bBegin) {
-        // With multiple simultaneous haps that set the cps,
-        // there must be an order for determinism.
-        return a.value.cps - b.value.cps;
-      }
-      return aBegin - bBegin;
-    })
-    .map((hap) => {
-      return {
-        cycle: hap.whole.begin.valueOf(),
-        cps: hap.value.cps,
-      };
-    });
+  const cpsHaps = sortHapsByOnsetAndCps(
+    pattern
+      .queryArc(0, end, { _cps: cps })
+      .filter((hap) => hap.hasOnset())
+      .filter((hap) => hap.value.cps !== undefined || hap.value.cpm !== undefined),
+  ).map((hap) => {
+    return {
+      cycle: hap.whole.begin.valueOf(),
+      cps: getCpsFromHap(hap),
+    };
+  });
 
   // Insert starting checkpoint with the default cps
   cpsHaps.splice(0, 0, { cycle: 0, cps: cps });

@@ -1,5 +1,5 @@
 import { calculateContextLength, getExportCheckpoints } from '../util.mjs';
-import { cps } from '@strudel/core';
+import { cps, cpm } from '@strudel/core';
 import { slowcat, silence, fastcat } from '@strudel/pattern';
 import { describe, expect, it } from 'vitest';
 
@@ -22,6 +22,19 @@ describe('getCheckpoints()', () => {
   });
   it('Should create checkpoints for cps changes', () => {
     expect(getExportCheckpoints(cps(fastcat(1, 2, 3, 4)), 0.5, 0, 2)).toStrictEqual([
+      { cycle: 0, cps: 1 },
+      { cycle: 0.25, cps: 2 },
+      { cycle: 0.5, cps: 3 },
+      { cycle: 0.75, cps: 4 },
+      { cycle: 1, cps: 1 },
+      { cycle: 1.25, cps: 2 },
+      { cycle: 1.5, cps: 3 },
+      { cycle: 1.75, cps: 4 },
+      { cycle: 2, cps: 0.5 },
+    ]);
+  });
+  it('Should create checkpoints for cpm changes', () => {
+    expect(getExportCheckpoints(cpm(fastcat(60, 120, 180, 240)), 0.5, 0, 2)).toStrictEqual([
       { cycle: 0, cps: 1 },
       { cycle: 0.25, cps: 2 },
       { cycle: 0.5, cps: 3 },

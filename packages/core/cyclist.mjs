@@ -7,6 +7,34 @@ This program is free software: you can redistribute it and/or modify it under th
 import createClock from './zyklus.mjs';
 import { errorLogger, logger } from '@strudel/pattern';
 
+// Sorts the haps based on their onset, so cps changes within the
+// tick duration happen in the correct order.
+export function sortHapsByOnsetAndCps(haps) {
+  return haps.sort((a, b) => {
+    const aBegin = a.part.begin;
+    const bBegin = b.part.begin;
+    // If haps happen at the same time, trigger the haps that cause
+    // cps changes first, so the durations of the simultaneous haps
+    // are adjusted accordingly.
+    if (aBegin.eq(bBegin)) {
+      if (a.value.cps !== undefined || a.value.cpm !== undefined) {
+        return b.value.cps !== undefined || b.value.cpm !== undefined ? 0 : -1;
+      }
+      if (b.value.cps !== undefined || b.value.cpm !== undefined) {
+        return 1;
+      }
+      return 0;
+    }
+    return aBegin.sub(bBegin);
+  });
+}
+
+export function getCpsFromHap(hap) {
+  let hapCps = hap.value.cps;
+  hapCps ??= hap.value.cpm != null ? hap.value.cpm / 60 : undefined;
+  return hapCps;
+}
+
 export class Cyclist {
   constructor({
     interval,
@@ -72,33 +100,15 @@ export class Cyclist {
             cpsChanged = false;
 
             // query the pattern for events
-            const haps = this.pattern
-              .queryArc(begin, end, { _cps: this.cps, cyclist: 'cyclist' })
-              .filter((hap) => hap.hasOnset() || hap.context.processParts)
-              // Sort the haps based on their onset, so cps changes within the
-              // tick duration happen in the correct order.
-              .sort((a, b) => {
-                const aBegin = a.part.begin;
-                const bBegin = b.part.begin;
-                // If haps happen at the same time, trigger the haps that cause
-                // cps changes first, so the durations of the simultaneous haps
-                // are adjusted accordingly.
-                if (aBegin.eq(bBegin)) {
-                  if (a.value.cps !== undefined || a.value.cpm !== undefined) {
-                    return b.value.cps !== undefined || b.value.cpm !== undefined ? 0 : -1;
-                  }
-                  if (b.value.cps !== undefined || b.value.cpm !== undefined) {
-                    return 1;
-                  }
-                  return 0;
-                }
-                return aBegin.sub(bBegin);
-              });
+            const haps = sortHapsByOnsetAndCps(
+              this.pattern
+                .queryArc(begin, end, { _cps: this.cps, cyclist: 'cyclist' })
+                .filter((hap) => hap.hasOnset() || hap.context.processParts),
+            );
 
             haps.forEach((hap) => {
               const targetTime = (hap.whole.begin - this.checkpoint.cycles) / this.cps + this.checkpoint.seconds;
-              let hapCps = hap.value.cps;
-              hapCps ??= hap.value.cpm != null ? hap.value.cpm / 60 : undefined;
+              const hapCps = getCpsFromHap(hap);
               if (tickEndTime < targetTime) {
                 // If the targetTime exceeds the tickEndTime, this means
                 // the cps has slowed down, and the latter haps from the query
