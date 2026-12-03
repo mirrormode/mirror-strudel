@@ -1,6 +1,6 @@
 {
   "name": "@strudel/gamepad",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Gamepad Inputs for strudel",
   "main": "index.mjs",
   "type": "module",
@@ -16,7 +16,7 @@
     "url": "git+https://codeberg.org/uzu/strudel.git"
   },
   "keywords": [
-    "titdalcycles",
+    "tidalcycles",
     "strudel",
     "pattern",
     "livecoding",
