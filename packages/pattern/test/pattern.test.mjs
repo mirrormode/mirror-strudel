@@ -52,13 +52,14 @@ import {
   stackLeft,
   stackRight,
   stackCentre,
+  stackCenter,
   stepcat,
   sometimes,
   expand,
   arp,
 } from '../index.mjs';
 
-import { reify, stackCenter } from '../pattern.mjs';
+import { reify } from '../pattern-atoms.mjs';
 
 import { steady } from '../signal.mjs';
 

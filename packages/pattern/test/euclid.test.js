@@ -1,6 +1,6 @@
 import { bjorklund } from '../euclid.mjs';
 import { describe, expect, it } from 'vitest';
-import { fastcat } from '../pattern.mjs';
+import { fastcat } from '../pattern-combiners.mjs';
 
 describe('bjorklund', () => {
   it('should apply bjorklundlund to ons and steps', () => {

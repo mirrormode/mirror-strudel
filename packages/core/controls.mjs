@@ -15,7 +15,7 @@ import {
   Fraction,
   sequence,
   lcm,
-  __steps,
+  getCalculateSteps,
 } from '@strudel/pattern';
 
 export function createParam(names) {
@@ -3756,7 +3756,7 @@ export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func,
   const left = pat.withValue((val) => Object.assign({}, val, { pan: elem_or(val, 'pan', 0.5) - by }));
   const right = func(pat.withValue((val) => Object.assign({}, val, { pan: elem_or(val, 'pan', 0.5) + by })));
 
-  return stack(left, right).setSteps(__steps ? lcm(left._steps, right._steps) : undefined);
+  return stack(left, right).setSteps(getCalculateSteps() ? lcm(left._steps, right._steps) : undefined);
 });
 
 /**
@@ -3888,7 +3888,7 @@ export const chop = register('chop', function (n, pat) {
   const func = function (o) {
     return sequence(slice_objects.map((slice_o) => merge(o, slice_o)));
   };
-  return pat.squeezeBind(func).setSteps(__steps ? Fraction(n).mulmaybe(pat._steps) : undefined);
+  return pat.squeezeBind(func).setSteps(getCalculateSteps() ? Fraction(n).mulmaybe(pat._steps) : undefined);
 });
 
 /**
@@ -3907,7 +3907,7 @@ export const striate = register('striate', function (n, pat) {
   return pat
     .set(slicePat)
     ._fast(n)
-    .setSteps(__steps ? Fraction(n).mulmaybe(pat._steps) : undefined);
+    .setSteps(getCalculateSteps() ? Fraction(n).mulmaybe(pat._steps) : undefined);
 });
 
 /**
