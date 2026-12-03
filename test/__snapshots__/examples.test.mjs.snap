@@ -8676,6 +8676,8 @@ exports[`runs examples > example "note" example index 3 1`] = `
 ]
 `;
 
+exports[`runs examples > example "nothing" example index 0 1`] = `[]`;
+
 exports[`runs examples > example "nrpnn" example index 0 1`] = `
 [
   "[ 0/1 → 1/1 | note:c4 nrpnn:[1 8] nrpv:123 midichan:1 ]",
