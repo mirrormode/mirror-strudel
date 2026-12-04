@@ -19,7 +19,7 @@ export * from './time-structure.mjs';
 export * from './values.mjs';
 export * from './pattern-atoms.mjs';
 export * from './pattern-misc.mjs';
-export * from './pattern-stepwise.mjs';
+export * from './stepwise.mjs';
 export * from './pattern-deprecated.mjs';
 export * from './pick.mjs';
 export * from './signal.mjs';

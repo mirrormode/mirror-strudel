@@ -20,7 +20,7 @@ import {
   take,
   pace,
   polymeter,
-} from './pattern-stepwise.mjs';
+} from './stepwise.mjs';
 
 /**
  * Plays the pattern at the given cycles per minute.

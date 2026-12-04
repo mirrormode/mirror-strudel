@@ -12,7 +12,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { silence } from './pattern-atoms.mjs';
 import { register } from './register.mjs';
-import { timeCat } from './pattern-stepwise.mjs';
+import { timeCat } from './stepwise.mjs';
 import { _morph } from './time-structure.mjs';
 import { rotate, flatten, splitAt, zipWith } from './util.mjs';
 import Fraction from './fraction.mjs';
