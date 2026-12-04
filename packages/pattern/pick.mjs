@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { Pattern } from './pattern.mjs';
-import { reify, silence } from './pattern-atoms.mjs';
+import { reify, silence } from './atoms.mjs';
 import { register } from './register.mjs';
 
 import { _mod, clamp, objectMap } from './util.mjs';

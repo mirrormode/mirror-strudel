@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import Fraction, { lcm } from './fraction.mjs';
 import { getCalculateSteps, Pattern } from './pattern.mjs';
-import { reify, silence, pure } from './pattern-atoms.mjs';
+import { reify, silence, pure } from './atoms.mjs';
 import { _mod, flatten, curry } from './util.mjs';
 import { errorLogger } from './logger.mjs';
 

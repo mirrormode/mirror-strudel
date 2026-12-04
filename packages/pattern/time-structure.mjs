@@ -8,7 +8,7 @@ import TimeSpan from './timespan.mjs';
 import Fraction from './fraction.mjs';
 import Hap from './hap.mjs';
 import { Pattern, getCalculateSteps } from './pattern.mjs';
-import { silence, nothing, pure, reify } from './pattern-atoms.mjs';
+import { silence, nothing, pure, reify } from './atoms.mjs';
 import { slowcatPrime, sequence, fastcat, slowcat, stack, seq, cat } from './composers.mjs';
 import { register } from './register.mjs';
 import { listRange, zipWith, _mod } from './util.mjs';

@@ -60,7 +60,7 @@ import {
   arp,
 } from '../index.mjs';
 
-import { reify } from '../pattern-atoms.mjs';
+import { reify } from '../atoms.mjs';
 
 let n = (value) => reify(value).fmap((v) => ({ n: v }));
 let s = (value) => reify(value).fmap((v) => ({ s: v }));

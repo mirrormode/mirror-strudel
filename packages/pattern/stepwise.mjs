@@ -9,7 +9,7 @@ import TimeSpan from './timespan.mjs';
 import Hap from './hap.mjs';
 import { flatten, uniqsortr, pairs, removeUndefineds } from './util.mjs';
 import { Pattern, getCalculateSteps } from './pattern.mjs';
-import { reify, gap, silence, nothing } from './pattern-atoms.mjs';
+import { reify, gap, silence, nothing } from './atoms.mjs';
 import { register } from './register.mjs';
 import { fastcat, slowcat, stack, sequence } from './composers.mjs';
 

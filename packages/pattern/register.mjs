@@ -1,5 +1,5 @@
 import { isPattern, Pattern } from './pattern.mjs';
-import { reify } from './pattern-atoms.mjs';
+import { reify } from './atoms.mjs';
 import { sequence } from './composers.mjs';
 import { curry } from './util.mjs';
 

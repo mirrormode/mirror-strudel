@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { Pattern } from './pattern.mjs';
-import { reify } from './pattern-atoms.mjs';
+import { reify } from './atoms.mjs';
 import { register } from './register.mjs';
 
 let timelines = {};
