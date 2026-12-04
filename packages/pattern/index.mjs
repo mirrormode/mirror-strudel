@@ -16,7 +16,7 @@ export * from './register.mjs';
 export * from './pattern-composers.mjs';
 export * from './pattern-combiners.mjs';
 export * from './pattern-structural-temporal.mjs';
-export * from './pattern-numerical.mjs';
+export * from './values.mjs';
 export * from './pattern-atoms.mjs';
 export * from './pattern-misc.mjs';
 export * from './pattern-stepwise.mjs';
