@@ -11,7 +11,7 @@ import { Pattern, getCalculateSteps } from './pattern.mjs';
 import { silence, nothing, pure, reify } from './pattern-atoms.mjs';
 import { slowcatPrime, sequence, fastcat, slowcat, stack, seq, cat } from './pattern-combiners.mjs';
 import { register } from './register.mjs';
-import { listRange, zipWith } from './util.mjs';
+import { listRange, zipWith, _mod } from './util.mjs';
 
 //////////////////////////////////////////////////////////////////////
 // Structural and temporal transformations
@@ -1096,3 +1096,63 @@ export const morph = (frompat, topat, bypat) => {
   bypat = reify(bypat);
   return frompat.innerBind((from) => topat.innerBind((to) => bypat.innerBind((by) => _morph(from, to, by))));
 };
+
+
+//////////////////////////////////////////////////////////////////////
+// functions relating to chords/patterns of lists/lists of patterns
+
+// returns Array<Hap[]> where each list of haps satisfies eq
+function groupHapsBy(eq, haps) {
+  let groups = [];
+  haps.forEach((hap) => {
+    const match = groups.findIndex(([other]) => eq(hap, other));
+    if (match === -1) {
+      groups.push([hap]);
+    } else {
+      groups[match].push(hap);
+    }
+  });
+  return groups;
+}
+
+// congruent haps = haps with equal spans
+const congruent = (a, b) => a.spanEquals(b);
+// Pattern<Hap<T>> -> Pattern<Hap<T[]>>
+// returned pattern contains arrays of congruent haps
+Pattern.prototype.collect = function () {
+  return this.withHaps((haps) =>
+    groupHapsBy(congruent, haps).map((_haps) => new Hap(_haps[0].whole, _haps[0].part, _haps, {})),
+  );
+};
+
+/**
+ * Selects indices in in stacked notes.
+ * @tags temporal
+ * @name arpWith
+ * @memberof Pattern.prototype
+ * @example
+ * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
+ * .arpWith(haps => haps[2])
+ * */
+export const arpWith = register('arpWith', (func, pat) => {
+  return pat
+    .collect()
+    .fmap((v) => reify(func(v)))
+    .innerJoin()
+    .withHap((h) => new Hap(h.whole, h.part, h.value.value, h.combineContext(h.value)));
+});
+
+/**
+ * Selects indices in in stacked notes.
+ * @tags temporal
+ * @name arp
+ * @memberof Pattern.prototype
+ * @example
+ * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
+ * .arp("0 [0,2] 1 [0,2]")
+ * */
+export const arp = register(
+  'arp',
+  (indices, pat) => pat.arpWith((haps) => reify(indices).fmap((i) => haps[_mod(i, haps.length)])),
+  false,
+);
