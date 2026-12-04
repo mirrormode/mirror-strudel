@@ -18,7 +18,7 @@ export * from './composers.mjs';
 export * from './time-structure.mjs';
 export * from './values.mjs';
 export * from './atoms.mjs';
-export * from './pattern-misc.mjs';
+export * from './misc.mjs';
 export * from './stepwise.mjs';
 export * from './deprecated.mjs';
 export * from './pick.mjs';
