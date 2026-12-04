@@ -231,6 +231,38 @@ export const { firstOf, every } = register(['firstOf', 'every'], function (n, fu
 });
 
 /**
+ * Layers the result of the given function(s). Like `superimpose`, but without the original pattern:
+ * @param {...any} funcs
+ * @name layer
+ * @tags combiners
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * "<0 2 4 6 ~ 4 ~ 2 0!3 ~!5>*8"
+ *   .layer(x=>x.add("0,2"))
+ *   .scale('C minor').note()
+ */
+Pattern.prototype.layer = function (...funcs) {
+  return stack(...funcs.map((func) => func(this)));
+};
+
+/**
+ * Superimposes the result of the given function(s) on top of the original pattern:
+ * @param {...any} funcs
+ * @name superimpose
+ * @tags combiners
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * "<0 2 4 6 ~ 4 ~ 2 0!3 ~!5>*8"
+ *   .superimpose(x=>x.add(2))
+ *   .scale('C minor').note()
+ */
+Pattern.prototype.superimpose = function (...funcs) {
+  return this.stack(...funcs.map((func) => func(this)));
+};
+
+/**
  * Applies the given function to the pattern. Like layer, but with a single function:
  * @tags combiners
  * @name apply
