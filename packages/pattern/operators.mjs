@@ -1,6 +1,6 @@
 /*
-pattern-composers.mjs - Pattern composer functions with multiple alignments
-Copyright (C) 2026 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/pattern-composers.mjs>
+operators.mjs - Pattern operator functions with multiple alignments
+Copyright (C) 2026 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/operators.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
@@ -71,8 +71,8 @@ export const setDefaultJoin = (alignment) => {
   }
 };
 
-// pattern composers
-const COMPOSERS = {
+// pattern operators
+const OPERATORS = {
   /**
    * When called on a pattern `a`, with a input pattern `b` (`a.set(b)`),
    * combines `a` and `b` such that anything defined in `b`
@@ -339,7 +339,7 @@ const COMPOSERS = {
 
 const setupAlignments = () => {
   // generate methods to do what and how
-  for (const [what, [op, preprocess]] of Object.entries(COMPOSERS)) {
+  for (const [what, [op, preprocess]] of Object.entries(OPERATORS)) {
     // make plain version, e.g. pat._add(value) adds that plain value
     // to all the values in pat
     Pattern.prototype['_' + what] = function (value) {
