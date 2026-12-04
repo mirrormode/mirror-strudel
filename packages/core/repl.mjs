@@ -13,6 +13,28 @@ import {
   setClockTime,
 } from './schedulerState.mjs';
 
+/**
+ * Creates a new Repl
+ * @global
+ * @param {object} options
+ * @param {*} options.onSchedule
+ * @param {*} options.defaultOutput
+ * @param {*} options.onEvalError
+ * @param {*} options.beforeEval
+ * @param {*} options.beforeStart
+ * @param {*} options.afterEval
+ * @param {*} options.getTime
+ * @param {*} options.transpiler
+ * @param {*} options.onToggle
+ * @param {*} options.editPattern
+ * @param {*} options.onUpdateState
+ * @param {*} options.sync = false
+ * @param {*} options.setInterval
+ * @param {*} options.clearInterval
+ * @param {*} options.id
+ * @param {*} options.mondo = false
+ * @returns {object}
+ */
 export function repl({
   onSchedule,
   defaultOutput,

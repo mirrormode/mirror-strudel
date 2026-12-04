@@ -32,9 +32,8 @@ export class Hap {
    *
    * @example
    * // Keep only haps whose full `whole` timespan is at least half a cycle long
-   * s("bd*8")
-   * .slow(2)
-   * .filterHaps((hap) => hap.whole !== undefined && hap.whole.span.duration() >= 0.5);
+   * s("bd, sd*2, hh*4")
+   * .filterHaps((hap) => hap.whole !== undefined && hap.whole.duration >= 0.5);
    *
    * @example
    * // Keep only haps that begin within the first half of a cycle

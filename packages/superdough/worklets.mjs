@@ -850,6 +850,8 @@ registerProcessor('pulse-oscillator', PulseOscillatorProcessor);
 
 /**  BYTE BEATS
  * @tags internals
+ * @global
+ * @typedef Chyx
  */
 const chyx = {
   /*bit*/ bitC: function (x, y, z) {
@@ -982,6 +984,49 @@ class ByteBeatProcessor extends AudioWorkletProcessor {
 }
 
 registerProcessor('byte-beat-processor', ByteBeatProcessor);
+
+class GoaBdFreqEnvProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      { name: 'begin', defaultValue: 0 },
+      { name: 'end', defaultValue: 0 },
+      { name: 'freq0', defaultValue: 55 * 64 },
+      { name: 'freq1', defaultValue: 55 },
+      { name: 'pcurve', defaultValue: 0.5 },
+    ];
+  }
+
+  constructor() {
+    super();
+    this.p0 = 0.006699687;
+    this.p1 = 0.00001884606;
+    this.time = 0;
+  }
+
+  process(_inputs, outputs, params) {
+    const begin = params['begin'][0];
+    const end = params['end'][0];
+    if (currentTime >= end) {
+      return false;
+    }
+    if (currentTime <= begin) {
+      return true;
+    }
+    const out = outputs[0][0];
+    const freq0 = params['freq0'][0];
+    const freq1 = params['freq1'][0];
+    const pcurve = params['pcurve'][0];
+    const p = (1 - pcurve) * this.p0 + pcurve * this.p1;
+    const dt = (INVSR * 1) / (end - begin);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = freq1 + (freq0 - freq1) / (1 + this.time / p);
+      this.time += dt;
+    }
+    return true;
+  }
+}
+
+registerProcessor('goabd-freq-env-processor', GoaBdFreqEnvProcessor);
 
 class EnvelopeProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {

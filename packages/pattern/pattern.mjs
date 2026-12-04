@@ -422,11 +422,17 @@ export class Pattern {
    * @noAutocomplete
    */
   queryArc(begin, end, controls = {}) {
-    try {
+    if (controls.propagateExceptions) {
+      // In tests, we want exceptions to propagate to actually catch problems
+      // and to see the proper stack trace in the test result.
       return this.query(new State(new TimeSpan(begin, end), controls));
-    } catch (err) {
-      errorLogger(err, 'query');
-      return [];
+    } else {
+      try {
+        return this.query(new State(new TimeSpan(begin, end), controls));
+      } catch (err) {
+        errorLogger(err, 'query');
+        return [];
+      }
     }
   }
 
@@ -1057,6 +1063,8 @@ Pattern.prototype.collect = function () {
 /**
  * Selects indices in in stacked notes.
  * @tags temporal
+ * @name arpWith
+ * @memberof Pattern.prototype
  * @example
  * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
  * .arpWith(haps => haps[2])
@@ -1072,6 +1080,8 @@ export const arpWith = register('arpWith', (func, pat) => {
 /**
  * Selects indices in in stacked notes.
  * @tags temporal
+ * @name arp
+ * @memberof Pattern.prototype
  * @example
  * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
  * .arp("0 [0,2] 1 [0,2]")
@@ -1483,7 +1493,6 @@ const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
    *
    * @param {...any} args
    * @tags temporal
-   * @memberof Pattern.prototype
    * @returns {Pattern}
    * @example
    * note("c [eb,g] d [eb,g]").mask("<1 [0 1]>")
@@ -1499,7 +1508,6 @@ const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
    *
    * @param {...any} args
    * @tags temporal
-   * @memberof Pattern.prototype
    * @returns {Pattern}
    * @example
    * s("[<bd lt> sd]*2, hh*8").reset("<x@3 x(5,8)>")
@@ -1516,7 +1524,6 @@ const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
    *
    * @param {...any} args
    * @tags temporal
-   * @memberof Pattern.prototype
    * @returns {Pattern}
    * @example
    * s("[<bd lt> sd]*2, hh*8").restart("<x@3 x(5,8)>")
@@ -1603,6 +1610,7 @@ export const nothing = gap(0);
 /**
  * A discrete value that repeats once per cycle.
  *
+ * @global
  * @param {number} value
  * @tags generators
  * @returns {Pattern}
@@ -1619,6 +1627,11 @@ export function pure(value) {
   return result;
 }
 
+/**
+ * checks if the given thing is an pattern
+ * @param {*} thing
+ * @returns {boolean}
+ */
 export function isPattern(thing) {
   // thing?.constructor?.name !== 'Pattern' // <- this will fail when code is mangled
   const is = thing instanceof Pattern || thing?._Pattern;
@@ -1635,6 +1648,11 @@ export function isPattern(thing) {
   return is;
 }
 
+/**
+ * Turns something into a pattern via pure(), unless it's already a pattern. If a string parser is set via   {@link setStringParser}, that is used to reify strings.
+ * @param {*} thing
+ * @returns {Pattern}
+ */
 export function reify(thing) {
   // Turns something into a pattern, unless it's already a pattern
   if (isPattern(thing)) {
@@ -1648,6 +1666,7 @@ export function reify(thing) {
 
 /**
  * Takes a list of patterns, and returns a pattern of lists.
+ * @global
  * @param {Pattern[]} pats
  * @returns {Pattern}
  * @tags temporal
@@ -1666,6 +1685,8 @@ export function sequenceP(pats) {
  * @param {...any} pats
  * @tags temporal
  * @returns {Pattern}
+ * @name stack
+ * @memberof Pattern.prototype
  * @synonyms polyrhythm, pr
  * @example
  * stack("g3", "b3", ["e4", "d4"]).note()
@@ -1683,13 +1704,19 @@ export function stack(...pats) {
   const query = (state) =>
     flatten(
       pats.map((pat) => {
-        try {
-          // An error occurring in one part of the stack should not break
-          // playback of the other parts of the stack.
+        if (state.controls.propagateExceptions) {
+          // In tests, we want exceptions to propagate to actually catch problems
+          // and to see the proper stack trace in the test result.
           return pat.query(state);
-        } catch (e) {
-          errorLogger(e);
-          return [];
+        } else {
+          try {
+            // An error occurring in one part of the stack should not break
+            // playback of the other parts of the stack.
+            return pat.query(state);
+          } catch (e) {
+            errorLogger(e);
+            return [];
+          }
         }
       }),
     );
@@ -1720,6 +1747,7 @@ function _stackWith(func, pats) {
  * @name stackLeft
  * @tags temporal, stepwise, combiners
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackLeft("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1740,6 +1768,7 @@ export function stackLeft(...pats) {
  * @name stackRight
  * @tags temporal, stepwise, combiners
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackRight("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1760,6 +1789,7 @@ export function stackRight(...pats) {
  * @tags temporal, stepwise, combiners
  * @synonyms stackCentre
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackCenter("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1790,6 +1820,7 @@ export function stackCentre(...pats) {
  * @name stackRepeat
  * @tags temporal, stepwise, combiners
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackRepeat("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1853,6 +1884,7 @@ export function slowcat(...pats) {
 }
 
 /** Concatenation: combines a list of patterns, switching between them successively, one per cycle. Unlike slowcat, this version will skip cycles.
+ * @global
  * @tags combiners
  * @param {...any} pats The items to concatenate
  * @returns {Pattern}
@@ -1894,6 +1926,7 @@ export function cat(...pats) {
  * Allows to arrange multiple patterns together over multiple cycles.
  * Takes a variable number of arrays with two elements specifying the number of cycles and the pattern to use.
  *
+ * @global
  * @param {...any} sections
  * @tags combiners
  * @returns {Pattern}
@@ -2196,6 +2229,7 @@ export const ceil = register('ceil', function (pat) {
  * @tags math
  * @returns {Pattern}
  * @noAutocomplete
+ * @memberof Pattern.prototype
  */
 export const toBipolar = register('toBipolar', function (pat) {
   return pat.fmap((x) => x * 2 - 1);
@@ -2207,6 +2241,7 @@ export const toBipolar = register('toBipolar', function (pat) {
  * @tags math
  * @returns {Pattern}
  * @noAutocomplete
+ * @memberof Pattern.prototype
  */
 export const fromBipolar = register('fromBipolar', function (pat) {
   return pat.fmap((x) => (x + 1) / 2);
@@ -2284,6 +2319,8 @@ export const ratio = register('ratio', (pat) =>
 
 /** Compress each cycle into the given timespan, leaving a gap
  * @tags temporal
+ * @name compress
+ * @memberof Pattern.prototype
  * @example
  * cat(
  *   s("bd sd").compress(.25,.75),
@@ -2308,6 +2345,7 @@ export const { compressSpan, compressspan } = register(['compressSpan', 'compres
  * @tags temporal
  * @name fastGap
  * @synonyms fastgap
+ * @memberof Pattern.prototype
  * @example
  * s("bd sd").fastGap(2)
  */
@@ -2344,6 +2382,7 @@ export const { fastGap, fastgap } = register(['fastGap', 'fastgap'], function (f
 /**
  * Similar to `compress`, but doesn't leave gaps, and the 'focus' can be bigger than a cycle
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * s("bd hh sd hh").focus(1/4, 3/4)
  */
@@ -2362,6 +2401,8 @@ export const { focusSpan, focusspan } = register(['focusSpan', 'focusspan'], fun
 
 /** The ply function repeats each event the given number of times.
  * @tags temporal
+ * @name ply
+ * @memberof Pattern.prototype
  * @example
  * s("bd ~ sd cp").ply("<1 2 3>")
  */
@@ -2421,6 +2462,8 @@ export const { slow, sparsity } = register(['slow', 'sparsity'], function (facto
 /**
  * Carries out an operation 'inside' a cycle.
  * @tags temporal
+ * @name inside
+ * @memberof Pattern.prototype
  * @example
  * "0 1 2 3 4 3 2 1".inside(4, rev).scale('C major').note()
  * // "0 1 2 3 4 3 2 1".slow(4).rev().fast(4).scale('C major').note()
@@ -2432,6 +2475,8 @@ export const inside = register('inside', function (factor, f, pat) {
 /**
  * Carries out an operation 'outside' a cycle.
  * @tags temporal
+ * @name outside
+ * @memberof Pattern.prototype
  * @example
  * "<[0 1] 2 [3 4] 5>".outside(4, rev).scale('C major').note()
  * // "<[0 1] 2 [3 4] 5>".fast(4).rev().slow(4).scale('C major').note()
@@ -2490,6 +2535,7 @@ export const { firstOf, every } = register(['firstOf', 'every'], function (n, fu
  * Applies the given function to the pattern. Like layer, but with a single function:
  * @tags combiners
  * @name apply
+ * @memberof Pattern.prototype
  * @example
  * "<c3 eb3 g3>".scale('C minor').apply(scaleTranspose("0,2,4")).note()
  */
@@ -2501,6 +2547,8 @@ export const apply = register('apply', function (func, pat) {
  * Plays the pattern at the given cycles per minute.
  * @tags temporal
  * @deprecated
+ * @name cpm
+ * @memberof Pattern.prototype
  * @example
  * s("<bd sd>,hh*2").cpm(90) // = 90 bpm
  */
@@ -2555,6 +2603,8 @@ export const late = register(
  * Plays a portion of a pattern, specified by the beginning and end of a time span. The new resulting pattern is played over the time period of the original pattern:
  *
  * @tags temporal
+ * @name zoom
+ * @memberof Pattern.prototype
  * @example
  * s("bd*2 hh*3 [sd bd]*2 perc").zoom(0.25, 0.75)
  * // s("hh*3 [sd bd]*2") // equivalent
@@ -2584,6 +2634,7 @@ export const { zoomArc, zoomarc } = register(['zoomArc', 'zoomarc'], function (a
  * @tags temporal
  * @param {number} number of slices
  * @param {number} slices to play
+ * @memberof Pattern.prototype
  * @example
  * note("0 1 2 3 4 5 6 7".scale('c:mixolydian'))
  * .bite(4, "3 2 1 0")
@@ -2679,6 +2730,8 @@ export const { isobite, cyclestruct, cycleStruct } = register(
  * Selects the given fraction of the pattern and repeats that part to fill the remainder of the cycle.
  * @tags temporal
  * @param {number} fraction fraction to select
+ * @name linger
+ * @memberof Pattern.prototype
  * @example
  * s("lt ht mt cp, [hh oh]*2").linger("<1 .5 .25 .125>")
  */
@@ -2702,6 +2755,7 @@ export const linger = register(
  * @name segment
  * @synonyms seg
  * @param {number} segments number of segments per cycle
+ * @memberof Pattern.prototype
  * @example
  * note(saw.range(40,52).segment(24))
  */
@@ -2714,6 +2768,8 @@ export const { segment, seg } = register(['segment', 'seg'], function (rate, pat
  * @tags temporal
  * @param {number} subdivision
  * @param {number} offset
+ * @name swingBy
+ * @memberof Pattern.prototype
  * @example
  * s("hh*8").swingBy(1/3, 4)
  */
@@ -2725,6 +2781,8 @@ export const swingBy = register('swingBy', (swing, n, pat) =>
  * Shorthand for swingBy with 1/3:
  * @tags temporal
  * @param {number} subdivision
+ * @name swing
+ * @memberof Pattern.prototype
  * @example
  * s("hh*8").swing(4)
  * // s("hh*8").swingBy(1/3, 4)
@@ -2736,6 +2794,7 @@ export const swing = register('swing', (n, pat) => pat.swingBy(1 / 3, n));
  * @tags temporal
  * @name invert
  * @synonyms inv
+ * @memberof Pattern.prototype
  * @example
  * s("bd").struct("1 0 0 1 0 0 1 0".lastOf(4, invert))
  */
@@ -2850,6 +2909,7 @@ export const revv = register('revv', function (pat) {
  * event is shifted. pressBy(0.5) is the same as press, while
  * pressBy(1/3) shifts each event by a third of its timespan.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * stack(s("hh*4"),
  *       s("bd mt sd ht").pressBy("<0 0.5 0.25>")
@@ -2862,6 +2922,7 @@ export const pressBy = register('pressBy', function (r, pat) {
 /**
  * Syncopates a rhythm, by shifting each event halfway into its timespan.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * stack(s("hh*4"),
  *       s("bd mt sd ht").every(4, press)
@@ -2874,7 +2935,6 @@ export const press = register('press', function (pat) {
 /**
  * Silences a pattern.
  * @tags temporal
- * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * stack(
@@ -2889,6 +2949,8 @@ Pattern.prototype.hush = function () {
 /**
  * Applies `rev` to a pattern every other cycle, so that the pattern alternates between forwards and backwards.
  * @tags temporal
+ * @name palindrome
+ * @memberof Pattern.prototype
  * @example
  * note("c d e g").palindrome()
  */
@@ -2909,6 +2971,7 @@ export const palindrome = register(
  * @param {number} times how many times to repeat
  * @param {number} time cycle offset between iterations
  * @param {Function} func function to apply, given the pattern and the iteration index
+ * @memberof Pattern.prototype
  * @example
  * "<0 [2 4]>"
  * .echoWith(4, 1/8, (p,n) => p.add(n*2))
@@ -2936,6 +2999,7 @@ export const applyN = register('applyN', function (n, func, p) {
  * @synonyms plywith
  * @param {number} factor how many times to repeat
  * @param {Function} func function to apply, given the pattern
+ * @memberof Pattern.prototype
  * @example
  * "<0 [2 4]>"
  * .plyWith(4, (p) => p.add(2))
@@ -2959,6 +3023,7 @@ export const plyWith = register(['plyWith', 'plywith'], function (factor, func, 
  * @synonyms plyforeach
  * @param {number} factor how many times to repeat
  * @param {Function} func function to apply, given the pattern and the iteration index
+ * @memberof Pattern.prototype
  * @example
  * "<0 [2 4]>"
  * .plyForEach(4, (p,n) => p.add(n*2))
@@ -3176,6 +3241,7 @@ export const bypass = register(
  * @synonyms rib
  * @param {number} offset start point of loop in cycles
  * @param {number} cycles loop length in cycles
+ * @memberof Pattern.prototype
  * @example
  * note("<c d e f>").ribbon(1, 2)
  * @example
@@ -3212,6 +3278,7 @@ Pattern.prototype.tag = function (tag) {
  * @name filter
  * @tags temporal, functional
  * @param {Function} test function to test Hap
+ * @memberof Pattern.prototype
  * @example
  * s("hh!7 oh").filter(hap => hap.value.s === 'hh')
  */
@@ -3222,6 +3289,7 @@ export const filter = register('filter', (test, pat) => pat.withHaps((haps) => h
  * @name filterWhen
  * @tags temporal, functional
  * @param {Function} test function to test Hap.whole.begin
+ * @memberof Pattern.prototype
  * @example
  * oneCycle: s("bd*4").filterWhen((t) => t < 1)
  */
@@ -3234,6 +3302,7 @@ export const filterWhen = register('filterWhen', (test, pat) => pat.filter((h) =
  * @param {number} start start within cycle (0 - 1)
  * @param {number} end end within cycle (0 - 1). Must be > start
  * @param {Function} func function to be applied to the sub-pattern
+ * @memberof Pattern.prototype
  */
 export const within = register('within', (a, b, fn, pat) =>
   stack(
@@ -3306,6 +3375,8 @@ export function _match(span, hap_p) {
  *
  * Speeds a pattern up or down, to fit to the given number of steps per cycle.
  * @tags stepwise
+ * @name pace
+ * @memberof Pattern.prototype
  * @example
  * sound("bd sd cp").pace(4)
  * // The same as sound("{bd sd cp}%4") or sound("<bd sd cp>*4")
@@ -3381,6 +3452,7 @@ export function polymeter(...args) {
 /** 'Concatenates' patterns like `fastcat`, but proportional to a number of steps per cycle.
  * The steps can either be inferred from the pattern, or provided as a [length, pattern] pair.
  * Has the alias `timecat`.
+ * @global
  * @param {...any} timepats
  * @name stepcat
  * @tags stepwise
@@ -3441,6 +3513,7 @@ export function stepcat(...timepats) {
  * Concatenates patterns stepwise, according to an inferred 'steps per cycle'.
  * Similar to `stepcat`, but if an argument is a list, the whole pattern will alternate between the elements in the list.
  *
+ * @global
  * @param {...any} groups
  * @tags stepwise
  * @returns {Pattern}
@@ -3470,6 +3543,8 @@ export function stepalt(...groups) {
  * Takes the given number of steps from a pattern (dropping the rest).
  * A positive number will take steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
+ * @name take
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * "bd cp ht mt".take("2").sound()
@@ -3514,8 +3589,10 @@ export const take = stepRegister('take', function (i, pat) {
  *
  * Drops the given number of steps from a pattern.
  * A positive number will drop steps from the start of a pattern, and a negative number from the end.
+ * @name drop
  * @tags stepwise
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".drop("1").sound().bank("mridangam")
  * @example
@@ -3543,7 +3620,9 @@ export const drop = stepRegister('drop', function (i, pat) {
  * `extend` is similar to `fast` in that it increases its density, but it also increases the step count
  * accordingly. So `stepcat("a b".extend(2), "c d")` would be the same as `"a b a b c d"`, whereas
  * `stepcat("a b".fast(2), "c d")` would be the same as `"[a b] [a b] c d"`.
+ * @name extend
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * stepcat(
  *   sound("bd bd - <cp hh>").extend(2),
@@ -3560,6 +3639,7 @@ export const extend = stepRegister('extend', function (factor, pat) {
  * `replicate` is similar to `extend`, except that `replicate` will "replicate" the thing being extended. This will only differ from `extend` when the input pattern differs from cycle to cycle.
  *
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * stepcat(
  *   sound("bd bd - <cp hh>").replicate(2),
@@ -3574,7 +3654,9 @@ export const replicate = stepRegister('replicate', function (factor, pat) {
  * *Experimental*
  *
  * Expands the step size of the pattern by the given factor.
+ * @name expand
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * sound("tha dhi thom nam").bank("mridangam").expand("3 2 1 1 2 3").pace(8)
  */
@@ -3587,6 +3669,8 @@ export const expand = stepRegister('expand', function (factor, pat) {
  *
  * Contracts the step size of the pattern by the given factor. See also `expand`.
  * @tags stepwise
+ * @name contract
+ * @memberof Pattern.prototype
  * @example
  * sound("tha dhi thom nam").bank("mridangam").contract("3 2 1 1 2 3").pace(8)
  */
@@ -3648,6 +3732,8 @@ export const growlist = (amount, pat) => pat.growlist(amount);
  * A positive number will progressively drop steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @name shrink
+ * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".shrink("1").sound()
  * .bank("mridangam")
@@ -3688,6 +3774,8 @@ export const shrink = register(
  * A positive number will progressively grow steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @name grow
+ * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".grow("1").sound()
  * .bank("mridangam")
@@ -3731,6 +3819,8 @@ export const grow = register(
  * @param {...any} many
  * @tags stepwise
  * @returns {Pattern}
+ * @name tour
+ * @memberof Pattern.prototype
  * @example
  * "[c g]".tour("e f", "e f g", "g f e c").note()
  * .sound("folkharp")
@@ -3757,6 +3847,7 @@ Pattern.prototype.tour = function (...many) {
  * Using `pace` to set the number of steps per cycle is therefore usually recommended.
  *
  * @param {...any} pats
+ * @global
  * @tags stepwise
  * @returns {Pattern}
  * @example
@@ -3771,7 +3862,7 @@ export const zip = function (...pats) {
   return zipped._fast(steps).setSteps(steps);
 };
 
-/** Aliases for `stepcat` */
+// Aliases for `stepcat`
 export const timecat = stepcat;
 export const timeCat = stepcat;
 
@@ -3815,18 +3906,6 @@ export const ref = (accessor) =>
     .withValue(() => reify(accessor()))
     .innerJoin();
 
-/**
- * creates a structure pattern from divisions of a cycle
- * especially useful for creating rhythms
- * @param {Function} join
- * @name beat
- * @tags temporal
- * @returns {Pattern}
- * @example
- * s("bd").beat("0,7,10", 16)
- * @example
- * s("sd").beat("4,12", 16)
- */
 const __beat = (join) => (t, div, pat) => {
   t = Fraction(t).mod(div);
   div = Fraction(div);
@@ -3835,6 +3914,23 @@ const __beat = (join) => (t, div, pat) => {
   return join(pat.fmap((x) => pure(x)._compress(b, e)));
 };
 
+/**
+ * Changes the structure of a pattern by dividing the cycle into equal segments (total number of beats) and allowing to specify at which segment (beat) the pattern is played.
+ * @param {number[] | Pattern} beat - sections of the beat that should play the sound. Multiple beats can be stacked in a pattern
+ * @param {number} number of total beats to divide the cycle into
+ * @name beat
+ * @tags temporal
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * s("bd").beat("0,7,10", 16)
+ * @example
+ * s("sd").beat("4,12", 16)
+ * @example
+ * s("sd").beat("0,3,6", 8)
+ * //same as
+ * s("sd - - sd - - sd -")
+ */
 export const { beat } = register(
   ['beat'],
   __beat((x) => x.innerJoin()),

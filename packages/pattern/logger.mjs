@@ -4,6 +4,12 @@ let debounce = 1000,
   lastMessage,
   lastTime;
 
+/**
+ * Logs an error to the system and/or Strudel REPL console.
+ * @global
+ * @param {*} e
+ * @param {string} origin
+ */
 export function errorLogger(e, origin = 'cyclist') {
   if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
     console.error(e);

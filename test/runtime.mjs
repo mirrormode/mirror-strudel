@@ -182,9 +182,9 @@ evalScope(
 );
 
 // TBD: use transpiler to support labeled statements
-export const queryCode = async (code, cycles = 1) => {
+export const queryCode = async (code, cycles = 1, propagateExceptions = false) => {
   const { pattern } = await evaluate(code);
-  const haps = pattern.sortHapsByPart().queryArc(0, cycles);
+  const haps = pattern.sortHapsByPart().queryArc(0, cycles, { propagateExceptions });
   return haps.map((h) => h.show(true));
 };
 

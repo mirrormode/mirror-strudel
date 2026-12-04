@@ -308,6 +308,7 @@ Pattern.prototype.punchcard = function (options) {
  * @name wordfall
  * @tags visualization
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  */
 Pattern.prototype.wordfall = function (options) {
   return this.punchcard({ vertical: 1, labels: 1, stroke: 0, fillActive: 1, active: 'white', ...options });

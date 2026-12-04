@@ -184,7 +184,7 @@ export function registerWaveTable(key, tables, params) {
 
 /**
  * Loads a collection of wavetables to use with `s`
- *
+ * @global
  * @param {string} url
  * @param {*} frameLen
  * @param {string} json
