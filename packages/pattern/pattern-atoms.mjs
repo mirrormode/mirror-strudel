@@ -57,6 +57,18 @@ export function pure(value) {
   return result;
 }
 
+/**
+ * A `signal` consisting of a constant value. Similar to `pure`, except that function
+ * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
+ * an discrete structure.
+ *
+ * @param {*} value The constant value of the resulting pattern
+ * @returns {Pattern}
+ */
+export function steady(value) {
+  return new Pattern((state) => [new Hap(undefined, state.span, value)]);
+}
+
 let stringParser;
 
 // parser is expected to turn a string into a pattern

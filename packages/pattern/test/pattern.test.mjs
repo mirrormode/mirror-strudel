@@ -54,14 +54,13 @@ import {
   stackCentre,
   stackCenter,
   stepcat,
+  steady,
   sometimes,
   expand,
   arp,
 } from '../index.mjs';
 
 import { reify } from '../pattern-atoms.mjs';
-
-import { steady } from '../signal.mjs';
 
 let n = (value) => reify(value).fmap((v) => ({ n: v }));
 let s = (value) => reify(value).fmap((v) => ({ s: v }));
