@@ -232,3 +232,21 @@ export const parray = (pats) => {
   for (const p of pats) acc = acc.appBoth(reify(p));
   return acc;
 };
+
+
+const multiPatternFunctions = {
+  stack,
+  sequence,
+  seq,
+  cat,
+  fastcat,
+  slowcat,
+  slowcatPrime,
+};
+
+for (const [name, func] of Object.entries(multiPatternFunctions)) {
+  Pattern.prototype[name] = function (...pats) {
+    return func(this, ...pats);
+  };
+}
+

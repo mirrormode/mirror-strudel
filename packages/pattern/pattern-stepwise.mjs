@@ -727,3 +727,18 @@ export const zip = function (...pats) {
   const steps = lcm(...pats.map((x) => x._steps));
   return zipped._fast(steps).setSteps(steps);
 };
+
+
+const multiPatternFunctions = {
+  stackLeft,
+  stackRight,
+  stackCenter,
+  stackCentre,
+  stackRepeat,
+};
+
+for (const [name, func] of Object.entries(multiPatternFunctions)) {
+  Pattern.prototype[name] = function (...pats) {
+    return func(this, ...pats);
+  };
+}

@@ -18,7 +18,6 @@ export * from './pattern-combiners.mjs';
 export * from './pattern-structural-temporal.mjs';
 export * from './pattern-numerical.mjs';
 export * from './pattern-atoms.mjs';
-export * from './pattern-multi.mjs';
 export * from './pattern-misc.mjs';
 export * from './pattern-stepwise.mjs';
 export * from './pattern-deprecated.mjs';
