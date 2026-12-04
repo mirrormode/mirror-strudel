@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { silence, pure } from '../pattern-atoms.mjs';
-import { slowcat, fastcat, stack } from '../pattern-combiners.mjs';
+import { slowcat, fastcat, stack } from '../composers.mjs';
 import { describe, it, expect } from 'vitest';
 import drawLine from '../drawLine.mjs';
 

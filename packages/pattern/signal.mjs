@@ -9,7 +9,7 @@ import TimeSpan from './timespan.mjs';
 import { Hap } from './hap.mjs';
 import { Pattern, isPattern } from './pattern.mjs';
 import { pure, reify, silence } from './pattern-atoms.mjs';
-import { fastcat, stack, sequence, sequenceP } from './pattern-combiners.mjs';
+import { fastcat, stack, sequence, sequenceP } from './composers.mjs';
 import { register } from './register.mjs';
 import { _mod, noteToMidi } from './util.mjs';
 

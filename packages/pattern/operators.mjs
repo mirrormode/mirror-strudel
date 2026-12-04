@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { isFraction } from './fraction.mjs';
 import { Pattern } from './pattern.mjs';
 import { reify } from './pattern-atoms.mjs';
-import { sequence } from './pattern-combiners.mjs';
+import { sequence } from './composers.mjs';
 import { numeralArgs, _mod, curry } from './util.mjs';
 import { unionWithObj } from './value.mjs';
 

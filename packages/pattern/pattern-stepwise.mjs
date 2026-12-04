@@ -11,7 +11,7 @@ import { flatten, uniqsortr, pairs, removeUndefineds } from './util.mjs';
 import { Pattern, getCalculateSteps } from './pattern.mjs';
 import { reify, gap, silence, nothing } from './pattern-atoms.mjs';
 import { register } from './register.mjs';
-import { fastcat, slowcat, stack, sequence } from './pattern-combiners.mjs';
+import { fastcat, slowcat, stack, sequence } from './composers.mjs';
 
 // Like register, but defaults to stepJoin
 export function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
