@@ -4,7 +4,7 @@ Copyright (C) 2026 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import Fraction, { lcm } from './fraction.mjs';
+import Fraction, { lcm } from './fraction.mts';
 import { Pattern } from './pattern.mjs';
 import { reify, silence, pure } from './atoms.mjs';
 import { _mod, flatten, curry } from './util.mjs';
@@ -79,8 +79,10 @@ export function sequence(...pats) {
 }
 
 /** Like **cat**, but the items are crammed into one cycle.
+ * @param {...any} pats
  * @tags combiners
  * @synonyms fastcat, sequence
+ * @returns {Pattern}
  * @example
  * seq("e5", "b4", ["d5", "c5"]).note()
  * // "e5 b4 [d5 c5]".note()
@@ -91,7 +93,6 @@ export function sequence(...pats) {
  *   note("c4(5,8)")
  * )
  */
-
 export function seq(...pats) {
   return fastcat(...pats);
 }
@@ -107,7 +108,6 @@ export function seq(...pats) {
  * slowcat("e5", "b4", ["d5", "c5"])
  *
  */
-
 export function slowcat(...pats) {
   // Array test here is to avoid infinite recursions..
   pats = pats.map((pat) => (Array.isArray(pat) ? fastcat(...pat) : reify(pat)));
@@ -166,10 +166,10 @@ export function slowcatPrime(...pats) {
  *    note("c4(5,8)")
  * )
  */
-
 export function cat(...pats) {
   return slowcat(...pats);
 }
+
 /**
  * Similarly to `arrange`, allows you to arrange multiple patterns together over multiple cycles.
  * Unlike `arrange`, you specify a start and stop time for each pattern rather than duration, which
@@ -183,7 +183,6 @@ export function cat(...pats) {
  * [1, 3, "cp(3,8)"]
  * ).sound()
  */
-
 export function seqPLoop(...parts) {
   let total = Fraction(0);
   const pats = [];
