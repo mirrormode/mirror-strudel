@@ -246,12 +246,12 @@
     "getCurrentKeyboardState",
     "stringifyValues"
   ],
-  "/packages/core/fraction.mjs": [
+  "/packages/core/fraction.mts": [
     "gcd",
     "lcm",
     "isFraction"
   ],
-  "/packages/core/timespan.mjs": [
+  "/packages/core/timespan.mts": [
     "TimeSpan"
   ],
   "/packages/core/hap.mjs": [

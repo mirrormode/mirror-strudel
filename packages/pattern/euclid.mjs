@@ -15,7 +15,7 @@ import { register } from './register.mjs';
 import { timeCat } from './stepwise.mjs';
 import { _morph } from './time-structure.mjs';
 import { rotate, flatten, splitAt, zipWith } from './util.mjs';
-import Fraction from './fraction.mjs';
+import Fraction from './fraction.mts';
 
 const left = function (n, x) {
   const [ons, offs] = n;
