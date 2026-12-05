@@ -342,7 +342,7 @@ export function stackBy(by, ...pats) {
     left: stackLeft,
     right: stackRight,
     expand: stack,
-    repeat: (...args) => polymeter(...args).steps(steps),
+    repeat: (...args) => polymeter(...args).pace(steps),
   };
   return by
     .inhabit(lookup)

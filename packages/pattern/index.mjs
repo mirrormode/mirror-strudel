@@ -20,7 +20,6 @@ export * from './values.mjs';
 export * from './atoms.mjs';
 export * from './misc.mjs';
 export * from './stepwise.mjs';
-export * from './deprecated.mjs';
 export * from './pick.mjs';
 export * from './signal.mjs';
 export * from './state.mjs';
