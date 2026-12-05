@@ -728,7 +728,6 @@ export const zip = function (...pats) {
   return zipped._fast(steps).setSteps(steps);
 };
 
-
 const multiPatternFunctions = {
   stackLeft,
   stackRight,

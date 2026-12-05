@@ -61,7 +61,6 @@ export function stack(...pats) {
 export const polyrhythm = stack;
 export const pr = stack;
 
-
 /**
  * Takes a list of patterns, and returns a pattern of lists.
  * @global
@@ -133,8 +132,7 @@ export function slowcat(...pats) {
   };
   const steps = getCalculateSteps() ? lcm(...pats.map((x) => x._steps)) : undefined;
   return new Pattern(query).splitQueries().setSteps(steps);
-} 
-
+}
 
 /** Concatenation: combines a list of patterns, switching between them successively, one per cycle. Unlike slowcat, this version will skip cycles.
  * @global
@@ -233,7 +231,6 @@ export const parray = (pats) => {
   return acc;
 };
 
-
 const multiPatternFunctions = {
   stack,
   sequence,
@@ -249,4 +246,3 @@ for (const [name, func] of Object.entries(multiPatternFunctions)) {
     return func(this, ...pats);
   };
 }
-

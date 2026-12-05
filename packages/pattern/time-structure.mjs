@@ -1129,7 +1129,6 @@ export const morph = (frompat, topat, bypat) => {
   return frompat.innerBind((from) => topat.innerBind((to) => bypat.innerBind((by) => _morph(from, to, by))));
 };
 
-
 //////////////////////////////////////////////////////////////////////
 // functions relating to chords/patterns of lists/lists of patterns
 
