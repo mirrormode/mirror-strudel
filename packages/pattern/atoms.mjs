@@ -39,6 +39,7 @@ export const nothing = gap(0);
 
 /**
  * A discrete value that repeats once per cycle.
+ * See also {@link steady}
  *
  * @global
  * @param {number} value
@@ -58,7 +59,7 @@ export function pure(value) {
 }
 
 /**
- * A `signal` consisting of a constant value. Similar to `pure`, except that function
+ * A `signal` consisting of a constant value. Similar to {@link pure}, except that function
  * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
  * a discrete structure.
  *
