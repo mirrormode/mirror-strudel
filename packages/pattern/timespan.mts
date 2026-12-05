@@ -1,19 +1,22 @@
 /*
-timespan.mjs - <short description TODO>
-Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/timespan.mjs>
+timespan.mts - <short description TODO>
+Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/timespan.mts>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import Fraction from './fraction.mjs';
+import fraction, { type Fraction, type FractionInput } from './fraction.mts';
 
 export class TimeSpan {
-  constructor(begin, end) {
-    this.begin = Fraction(begin);
-    this.end = Fraction(end);
+  begin: Fraction;
+  end: Fraction;
+
+  constructor(begin: FractionInput, end: FractionInput) {
+    this.begin = fraction(begin);
+    this.end = fraction(end);
   }
 
   get spanCycles() {
-    const spans = [];
+    const spans: TimeSpan[] = [];
     let begin = this.begin;
     const end = this.end;
     const end_sam = end.sam();
@@ -52,17 +55,17 @@ export class TimeSpan {
     return new TimeSpan(b, e);
   }
 
-  withTime(func_time) {
+  withTime(func_time: (f: Fraction) => Fraction) {
     // Applies given function to both the begin and end time of the timespan"""
     return new TimeSpan(func_time(this.begin), func_time(this.end));
   }
 
-  withEnd(func_time) {
+  withEnd(func_time: (f: Fraction) => Fraction) {
     // Applies given function to the end time of the timespan"""
     return new TimeSpan(this.begin, func_time(this.end));
   }
 
-  withCycle(func_time) {
+  withCycle(func_time: (f: Fraction) => Fraction) {
     // Like withTime, but time is relative to relative to the cycle (i.e. the
     // sam of the start of the timespan)
     const sam = this.begin.sam();
@@ -71,7 +74,7 @@ export class TimeSpan {
     return new TimeSpan(b, e);
   }
 
-  intersection(other) {
+  intersection(other: TimeSpan) {
     // Intersection of two timespans, returns undefined if they don't intersect.
     const intersect_begin = this.begin.max(other.begin);
     const intersect_end = this.end.min(other.end);
@@ -92,7 +95,7 @@ export class TimeSpan {
     return new TimeSpan(intersect_begin, intersect_end);
   }
 
-  intersection_e(other) {
+  intersection_e(other: TimeSpan) {
     // Like 'sect', but raises an exception if the timespans don't intersect.
     const result = this.intersection(other);
     if (result == undefined) {
@@ -102,15 +105,22 @@ export class TimeSpan {
   }
 
   midpoint() {
-    return this.begin.add(this.duration.div(Fraction(2)));
+    return this.begin.add(this.duration.div(fraction(2)));
   }
 
-  equals(other) {
+  equals(other: TimeSpan) {
     return this.begin.equals(other.begin) && this.end.equals(other.end);
   }
 
-  show() {
-    return this.begin.show() + ' → ' + this.end.show();
+  compare(other: TimeSpan | undefined) {
+    if (other === undefined) {
+      return fraction(1);
+    }
+    return this.begin.sub(other.begin).or(this.end.sub(other.end));
+  }
+
+  show(): `${number}/${number} → ${number}/${number}` {
+    return `${this.begin.show()} → ${this.end.show()}`;
   }
 }
 

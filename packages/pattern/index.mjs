@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 export * from './euclid.mjs';
-import Fraction, { lcm } from './fraction.mjs';
+import Fraction, { lcm } from './fraction.mts';
 import { logger } from './logger.mjs';
 export { Fraction, lcm };
 export * from './hap.mjs';
@@ -23,7 +23,7 @@ export * from './stepwise.mjs';
 export * from './pick.mjs';
 export * from './signal.mjs';
 export * from './state.mjs';
-export * from './timespan.mjs';
+export * from './timespan.mts';
 export * from './util.mjs';
 export { default as drawLine } from './drawLine.mjs';
 // below won't work with runtime.mjs (json import fails)
