@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import TimeSpan from './timespan.mjs';
 import Fraction from './fraction.mjs';
 import Hap from './hap.mjs';
-import { Pattern, getCalculateSteps } from './pattern.mjs';
+import { Pattern } from './pattern.mjs';
 import { silence, nothing, pure, reify } from './atoms.mjs';
 import { slowcatPrime, sequence, fastcat, slowcat, stack, seq, cat } from './composers.mjs';
 import { register } from './register.mjs';
@@ -107,9 +107,7 @@ export const { focusSpan, focusspan } = register(['focusSpan', 'focusspan'], fun
  */
 export const ply = register('ply', function (factor, pat) {
   const result = pat.fmap((x) => pure(x)._fast(factor)).squeezeJoin();
-  if (getCalculateSteps()) {
-    result._steps = Fraction(factor).mulmaybe(pat._steps);
-  }
+  result._steps = Fraction(factor).mulmaybe(pat._steps);
   return result;
 });
 
@@ -333,7 +331,7 @@ export const zoom = register('zoom', function (s, e, pat) {
     return nothing;
   }
   const d = e.sub(s);
-  const steps = getCalculateSteps() ? pat._steps?.mulmaybe(d) : undefined;
+  const steps = pat._steps?.mulmaybe(d);
   return pat
     .withQuerySpan((span) => span.withCycle((t) => t.mul(d).add(s)))
     .withHapSpan((span) => span.withCycle((t) => t.sub(s).div(d)))
@@ -726,9 +724,7 @@ export const plyWith = register(['plyWith', 'plywith'], function (factor, func, 
   const result = pat
     .fmap((x) => cat(...listRange(0, factor - 1).map((i) => applyN(i, func, x)))._fast(factor))
     .squeezeJoin();
-  if (getCalculateSteps()) {
-    result._steps = Fraction(factor).mulmaybe(pat._steps);
-  }
+  result._steps = Fraction(factor).mulmaybe(pat._steps);
   return result;
 });
 
@@ -750,9 +746,7 @@ export const plyForEach = register(['plyForEach', 'plyforeach'], function (facto
   const result = pat
     .fmap((x) => cat(cat(pure(x), ...listRange(1, factor - 1).map((i) => func(pure(x), i))))._fast(factor))
     .squeezeJoin();
-  if (getCalculateSteps()) {
-    result._steps = Fraction(factor).mulmaybe(pat._steps);
-  }
+  result._steps = Fraction(factor).mulmaybe(pat._steps);
   return result;
 });
 

@@ -8,7 +8,7 @@ import Fraction, { lcm } from './fraction.mjs';
 import TimeSpan from './timespan.mjs';
 import Hap from './hap.mjs';
 import { flatten, uniqsortr, pairs, removeUndefineds } from './util.mjs';
-import { Pattern, getCalculateSteps } from './pattern.mjs';
+import { Pattern } from './pattern.mjs';
 import { reify, gap, silence, nothing } from './atoms.mjs';
 import { register } from './register.mjs';
 import { fastcat, slowcat, stack, sequence } from './composers.mjs';
@@ -239,7 +239,7 @@ function _stackWith(func, pats) {
     return pats[0];
   }
   const [left, ...right] = pats.map((pat) => pat._steps);
-  const steps = getCalculateSteps() ? left.maximum(...right) : undefined;
+  const steps = left.maximum(...right);
   return stack(...func(steps, pats));
 }
 

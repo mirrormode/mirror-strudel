@@ -13,19 +13,6 @@ import { removeUndefineds, flatten, id, parseNumeral, stringifyValues } from './
 import drawLine from './drawLine.mjs';
 import { errorLogger, logger } from './logger.mjs';
 
-let __steps = true;
-
-// Set whether pattern steps should be calculated in relevant operations.
-// Only used in benchmarking.
-export function setCalculateSteps(x) {
-  __steps = x ? true : false;
-}
-
-// Get whether pattern steps should be calculated in relevant operations.
-export function getCalculateSteps() {
-  return __steps;
-}
-
 /**
  * checks if the given thing is an pattern
  * @param {*} thing
@@ -81,9 +68,6 @@ export class Pattern {
   }
 
   withSteps(f) {
-    if (!getCalculateSteps()) {
-      return this;
-    }
     return new Pattern(this.query, this._steps === undefined ? undefined : f(this._steps));
   }
 
@@ -177,9 +161,7 @@ export class Pattern {
       return span_a.intersection_e(span_b);
     };
     const result = pat_func.appWhole(whole_func, pat_val);
-    if (getCalculateSteps()) {
-      result._steps = lcm(pat_val._steps, pat_func._steps);
-    }
+    result._steps = lcm(pat_val._steps, pat_func._steps);
     return result;
   }
 

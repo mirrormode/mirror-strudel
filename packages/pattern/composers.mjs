@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import Fraction, { lcm } from './fraction.mjs';
-import { getCalculateSteps, Pattern } from './pattern.mjs';
+import { Pattern } from './pattern.mjs';
 import { reify, silence, pure } from './atoms.mjs';
 import { _mod, flatten, curry } from './util.mjs';
 import { errorLogger } from './logger.mjs';
@@ -52,9 +52,7 @@ export function stack(...pats) {
       }),
     );
   const result = new Pattern(query);
-  if (getCalculateSteps()) {
-    result._steps = lcm(...pats.map((pat) => pat._steps));
-  }
+  result._steps = lcm(...pats.map((pat) => pat._steps));
   return result;
 }
 // aliases
@@ -130,7 +128,7 @@ export function slowcat(...pats) {
     const offset = span.begin.floor().sub(span.begin.div(pats.length).floor());
     return pat.withHapTime((t) => t.add(offset)).query(state.setSpan(span.withTime((t) => t.sub(offset))));
   };
-  const steps = getCalculateSteps() ? lcm(...pats.map((x) => x._steps)) : undefined;
+  const steps = lcm(...pats.map((x) => x._steps));
   return new Pattern(query).splitQueries().setSteps(steps);
 }
 

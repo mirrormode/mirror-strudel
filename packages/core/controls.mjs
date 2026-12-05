@@ -4,19 +4,7 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  Pattern,
-  pure,
-  register,
-  reify,
-  logger,
-  stack,
-  slowcat,
-  Fraction,
-  sequence,
-  lcm,
-  getCalculateSteps,
-} from '@strudel/pattern';
+import { Pattern, pure, register, reify, logger, stack, slowcat, Fraction, sequence, lcm } from '@strudel/pattern';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -3756,7 +3744,7 @@ export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func,
   const left = pat.withValue((val) => Object.assign({}, val, { pan: elem_or(val, 'pan', 0.5) - by }));
   const right = func(pat.withValue((val) => Object.assign({}, val, { pan: elem_or(val, 'pan', 0.5) + by })));
 
-  return stack(left, right).setSteps(getCalculateSteps() ? lcm(left._steps, right._steps) : undefined);
+  return stack(left, right).setSteps(lcm(left._steps, right._steps));
 });
 
 /**
@@ -3888,7 +3876,7 @@ export const chop = register('chop', function (n, pat) {
   const func = function (o) {
     return sequence(slice_objects.map((slice_o) => merge(o, slice_o)));
   };
-  return pat.squeezeBind(func).setSteps(getCalculateSteps() ? Fraction(n).mulmaybe(pat._steps) : undefined);
+  return pat.squeezeBind(func).setSteps(Fraction(n).mulmaybe(pat._steps));
 });
 
 /**
@@ -3904,10 +3892,7 @@ export const striate = register('striate', function (n, pat) {
   const slices = Array.from({ length: n }, (x, i) => i);
   const slice_objects = slices.map((i) => ({ begin: i / n, end: (i + 1) / n }));
   const slicePat = slowcat(...slice_objects);
-  return pat
-    .set(slicePat)
-    ._fast(n)
-    .setSteps(getCalculateSteps() ? Fraction(n).mulmaybe(pat._steps) : undefined);
+  return pat.set(slicePat)._fast(n).setSteps(Fraction(n).mulmaybe(pat._steps));
 });
 
 /**
