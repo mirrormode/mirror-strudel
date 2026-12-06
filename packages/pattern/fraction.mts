@@ -4,7 +4,7 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import Fraction from 'fraction.js';
+import Fraction, { type FractionInput } from 'fraction.js';
 import { TimeSpan } from './timespan.mts';
 import { removeUndefineds } from './util.mjs';
 
@@ -14,29 +14,27 @@ declare module 'fraction.js' {
     nextSam(): Fraction;
     wholeCycle(): TimeSpan;
     cyclePos(): Fraction;
-    eq(other: FractionArg): boolean;
+    eq(other: FractionInput): boolean;
     ne(other: Fraction): boolean;
     max(other: Fraction): Fraction;
     maximum(...others: Fraction[]): Fraction;
     min(other: Fraction): Fraction;
-    mulmaybe(other: FractionArg): Fraction;
+    mulmaybe(other: FractionInput): Fraction;
     mulmaybe(other: undefined): undefined;
-    mulmaybe(other: FractionArg | undefined): Fraction | undefined;
-    divmaybe(other: FractionArg): Fraction;
+    mulmaybe(other: FractionInput | undefined): Fraction | undefined;
+    divmaybe(other: FractionInput): Fraction;
     divmaybe(other: undefined): undefined;
-    divmaybe(other: FractionArg | undefined): Fraction | undefined;
-    submaybe(other: FractionArg): Fraction;
+    divmaybe(other: FractionInput | undefined): Fraction | undefined;
+    submaybe(other: FractionInput): Fraction;
     submaybe(other: undefined): undefined;
-    submaybe(other: FractionArg | undefined): Fraction | undefined;
-    addmaybe(other: FractionArg): Fraction;
+    submaybe(other: FractionInput | undefined): Fraction | undefined;
+    addmaybe(other: FractionInput): Fraction;
     addmaybe(other: undefined): undefined;
-    addmaybe(other: FractionArg | undefined): Fraction | undefined;
+    addmaybe(other: FractionInput | undefined): Fraction | undefined;
     show(): `${number}/${number}`;
-    or(other: FractionArg): FractionArg;
+    or(other: FractionInput): Fraction;
   }
 }
-
-type FractionArg = Fraction | number | string;
 
 // Returns the start of the cycle.
 Fraction.prototype.sam = function () {
@@ -117,10 +115,10 @@ Fraction.prototype.show = function (this: Fraction /* excludeWhole = false */) {
 } as Fraction['show'];
 
 Fraction.prototype.or = function (other) {
-  return this.eq(0) ? other : this;
+  return this.eq(0) ? fraction(other) : this;
 };
 
-const fraction = (n: FractionArg) => {
+const fraction = (n: FractionInput) => {
   if (typeof n === 'number') {
     /*
     https://github.com/infusion/Fraction.js/#doubles
@@ -144,8 +142,8 @@ export const gcd = (...fractions: Fraction[]) => {
   return fractions.reduce((gcd, fraction) => gcd.gcd(fraction), fraction(1));
 };
 
-export const lcm = (...fractions: Fraction[]) => {
-  fractions = removeUndefineds(fractions);
+export const lcm = (...fractions: (Fraction | undefined)[]) => {
+  fractions = removeUndefineds<Fraction>(fractions);
   if (fractions.length === 0) {
     return undefined;
   }
@@ -160,7 +158,7 @@ export const isFraction = (x: any): x is Fraction => x instanceof Fraction;
 
 fraction._original = Fraction;
 
-export type { Fraction };
+export type { Fraction, FractionInput };
 
 export default fraction;
 
