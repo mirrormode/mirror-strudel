@@ -257,7 +257,7 @@
   "/packages/core/hap.mjs": [
     "Hap"
   ],
-  "/packages/core/state.mjs": [
+  "/packages/core/state.mts": [
     "State"
   ],
   "/packages/core/value.mjs": [

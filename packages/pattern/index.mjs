@@ -22,7 +22,7 @@ export * from './misc.mjs';
 export * from './stepwise.mjs';
 export * from './pick.mjs';
 export * from './signal.mjs';
-export * from './state.mjs';
+export * from './state.mts';
 export * from './timespan.mts';
 export * from './util.mjs';
 export { default as drawLine } from './drawLine.mjs';
