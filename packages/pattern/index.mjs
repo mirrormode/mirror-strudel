@@ -8,7 +8,7 @@ export * from './euclid.mjs';
 import Fraction, { lcm } from './fraction.mts';
 import { logger } from './logger.mjs';
 export { Fraction, lcm };
-export * from './hap.mjs';
+export * from './hap.mts';
 export * from './impure.mjs';
 export * from './logger.mjs';
 export * from './pattern.mjs';

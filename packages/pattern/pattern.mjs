@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import TimeSpan from './timespan.mts';
 import Fraction, { lcm } from './fraction.mts';
-import Hap from './hap.mjs';
+import Hap from './hap.mts';
 import State from './state.mts';
 
 import { removeUndefineds, flatten, id, parseNumeral, stringifyValues } from './util.mjs';
