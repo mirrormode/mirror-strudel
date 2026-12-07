@@ -8,7 +8,7 @@ import { isFraction } from './fraction.mts';
 import { Pattern } from './pattern.mjs';
 import { reify } from './atoms.mjs';
 import { sequence } from './composers.mjs';
-import { numeralArgs, _mod, curry } from './util.mjs';
+import { numeralArgs, _mod, curry } from './util.mts';
 import { unionWithObj } from './value.mjs';
 
 //////////////////////////////////////////////////////////////////////

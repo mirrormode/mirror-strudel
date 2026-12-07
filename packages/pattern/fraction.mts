@@ -6,7 +6,11 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import Fraction, { type FractionInput } from 'fraction.js';
 import { TimeSpan } from './timespan.mts';
-import { removeUndefineds } from './util.mjs';
+import { removeUndefineds } from './util.mts';
+
+type FractionInputMaybe = FractionInput | undefined;
+type FractionMaybe<T extends FractionInputMaybe> = T extends FractionInput ? Fraction : undefined;
+type FractionOpMaybe = <T extends FractionInputMaybe>(this: Fraction, other: T) => FractionMaybe<T>;
 
 declare module 'fraction.js' {
   export interface Fraction {
@@ -15,22 +19,14 @@ declare module 'fraction.js' {
     wholeCycle(): TimeSpan;
     cyclePos(): Fraction;
     eq(other: FractionInput): boolean;
-    ne(other: Fraction): boolean;
+    ne(other: FractionInput): boolean;
     max(other: Fraction): Fraction;
     maximum(...others: Fraction[]): Fraction;
     min(other: Fraction): Fraction;
-    mulmaybe(other: FractionInput): Fraction;
-    mulmaybe(other: undefined): undefined;
-    mulmaybe(other: FractionInput | undefined): Fraction | undefined;
-    divmaybe(other: FractionInput): Fraction;
-    divmaybe(other: undefined): undefined;
-    divmaybe(other: FractionInput | undefined): Fraction | undefined;
-    submaybe(other: FractionInput): Fraction;
-    submaybe(other: undefined): undefined;
-    submaybe(other: FractionInput | undefined): Fraction | undefined;
-    addmaybe(other: FractionInput): Fraction;
-    addmaybe(other: undefined): undefined;
-    addmaybe(other: FractionInput | undefined): Fraction | undefined;
+    mulmaybe: FractionOpMaybe;
+    divmaybe: FractionOpMaybe;
+    submaybe: FractionOpMaybe;
+    addmaybe: FractionOpMaybe;
     show(): `${number}/${number}`;
     or(other: FractionInput): Fraction;
   }
@@ -93,19 +89,19 @@ Fraction.prototype.min = function (other) {
   return this.lt(other) ? this : other;
 };
 
-Fraction.prototype.mulmaybe = function (this: Fraction, other) {
+Fraction.prototype.mulmaybe = function (other) {
   return other !== undefined ? this.mul(other) : undefined;
 } as Fraction['mulmaybe'];
 
-Fraction.prototype.divmaybe = function (this: Fraction, other) {
+Fraction.prototype.divmaybe = function (other) {
   return other !== undefined ? this.div(other) : undefined;
 } as Fraction['divmaybe'];
 
-Fraction.prototype.addmaybe = function (this: Fraction, other) {
+Fraction.prototype.addmaybe = function (other) {
   return other !== undefined ? this.add(other) : undefined;
 } as Fraction['addmaybe'];
 
-Fraction.prototype.submaybe = function (this: Fraction, other) {
+Fraction.prototype.submaybe = function (other) {
   return other !== undefined ? this.sub(other) : undefined;
 } as Fraction['submaybe'];
 
@@ -119,6 +115,9 @@ Fraction.prototype.or = function (other) {
 };
 
 const fraction = (n: FractionInput) => {
+  if (isFraction(n)) {
+    return n;
+  }
   if (typeof n === 'number') {
     /*
     https://github.com/infusion/Fraction.js/#doubles
@@ -133,8 +132,8 @@ const fraction = (n: FractionInput) => {
   return new Fraction(n);
 };
 
-export const gcd = (...fractions: Fraction[]) => {
-  fractions = removeUndefineds(fractions);
+export const gcd = (...fractionsMaybe: (Fraction | undefined)[]) => {
+  const fractions = removeUndefineds(fractionsMaybe);
   if (fractions.length === 0) {
     return undefined;
   }
@@ -142,16 +141,13 @@ export const gcd = (...fractions: Fraction[]) => {
   return fractions.reduce((gcd, fraction) => gcd.gcd(fraction), fraction(1));
 };
 
-export const lcm = (...fractions: (Fraction | undefined)[]) => {
-  fractions = removeUndefineds<Fraction>(fractions);
-  if (fractions.length === 0) {
+export const lcm = (...fractionsMaybe: (Fraction | undefined)[]) => {
+  const fractions = removeUndefineds(fractionsMaybe);
+  const x = fractions.pop();
+  if (x === undefined) {
     return undefined;
   }
-  const x = fractions.pop();
-  return fractions.reduce(
-    (lcm, fraction) => (lcm === undefined || fraction === undefined ? undefined : lcm.lcm(fraction)),
-    x,
-  );
+  return fractions.reduce((lcm, fraction) => lcm.lcm(fraction), x);
 };
 
 export const isFraction = (x: any): x is Fraction => x instanceof Fraction;

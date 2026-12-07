@@ -1,5 +1,5 @@
 /*test for issue 302 support alternative solmization types */
-import { sol2note } from '../util.mjs';
+import { sol2note } from '../util.mts';
 import { test } from 'vitest';
 import assert from 'assert';
 

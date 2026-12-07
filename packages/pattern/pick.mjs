@@ -8,7 +8,7 @@ import { Pattern } from './pattern.mjs';
 import { reify, silence } from './atoms.mjs';
 import { register } from './register.mjs';
 
-import { _mod, clamp, objectMap } from './util.mjs';
+import { _mod, clamp, objectMap } from './util.mts';
 
 const _pick = function (lookup, pat, modulo = true) {
   const array = Array.isArray(lookup);
