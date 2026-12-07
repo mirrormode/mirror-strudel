@@ -7,6 +7,12 @@ This program is free software: you can redistribute it and/or modify it under th
 import { curry } from './util.mjs';
 import { logger } from './logger.mjs';
 
+/** combine two objects into one
+ * @param {object} a
+ * @param {object} b
+ * @param {Function} func
+ * @returns {object}
+ */
 export function unionWithObj(a, b, func) {
   if (b?.value !== undefined && Object.keys(b).length === 1) {
     // https://codeberg.org/uzu/strudel/issues/1026

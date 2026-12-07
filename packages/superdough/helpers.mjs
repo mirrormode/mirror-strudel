@@ -442,7 +442,8 @@ export function applyFM(param, value, begin) {
       } else {
         control = `fmi${i}${j}`;
       }
-      const amt = value[control];
+      // If we can't find fm3/fm2/fm1/etc, fall back to fm32/fm21/fm10/etc
+      const amt = value[control] ?? (i === j + 1 ? value[`fmi${i}${j}`] : undefined);
       if (!amt) continue;
       let io = [];
       for (let [isMod, idx] of [

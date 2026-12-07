@@ -111,6 +111,7 @@ export function getCommonSampleInfo(hapValue, bank) {
 }
 
 /** Selects entries from `source` and renames them via `map`
+ * @global
  * @tags internals
  * @param {object} source
  * @param {*} map

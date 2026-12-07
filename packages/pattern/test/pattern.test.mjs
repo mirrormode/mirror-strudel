@@ -52,15 +52,15 @@ import {
   stackLeft,
   stackRight,
   stackCentre,
+  stackCenter,
   stepcat,
+  steady,
   sometimes,
   expand,
   arp,
 } from '../index.mjs';
 
-import { reify, stackCenter } from '../pattern.mjs';
-
-import { steady } from '../signal.mjs';
+import { reify } from '../atoms.mjs';
 
 let n = (value) => reify(value).fmap((v) => ({ n: v }));
 let s = (value) => reify(value).fmap((v) => ({ s: v }));

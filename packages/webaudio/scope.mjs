@@ -99,6 +99,7 @@ function clearScreen(smear = 0, smearRGB = `0,0,0`, ctx = getDrawContext()) {
  * Renders an oscilloscope for the frequency domain of the audio signal.
  * @name fscope
  * @tags visualization
+ * @memberof Pattern.prototype
  * @param {object} config object that may have the following arguments
  * @param {string} config.color line color as hex or color name. defaults to white.
  * @param {number} config.scale scales the y-axis. Defaults to 0.25
@@ -124,6 +125,7 @@ Pattern.prototype.fscope = function (config = {}) {
 /**
  * Renders an oscilloscope for the time domain of the audio signal.
  * @name scope
+ * @memberof Pattern.prototype
  * @synonyms tscope
  * @tags visualization
  * @param {object} config optional config with options:

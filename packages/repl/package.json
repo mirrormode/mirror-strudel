@@ -1,6 +1,6 @@
 {
   "name": "@strudel/repl",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Strudel REPL as a Web Component",
   "module": "index.mjs",
   "publishConfig": {

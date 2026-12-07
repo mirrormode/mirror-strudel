@@ -35,7 +35,7 @@ function humanFileSize(bytes, si) {
  * Has optional param `n` (for instance, the `2` in `s("casio:2")`)
  *
  * Note: `must` be called with await, otherwise you'll get a pending Promise object.
- *
+ * @global
  * @name getDuration
  * @synonyms getDur
  * @tags samples
@@ -260,6 +260,7 @@ export async function fetchSampleMap(url) {
 /**
  * Loads a collection of samples to use with `s`
  * @tags samples
+ * @global
  * @example
  * samples('github:tidalcycles/dirt-samples');
  * s("[bd ~]*2, [~ hh]*2, ~ sd")

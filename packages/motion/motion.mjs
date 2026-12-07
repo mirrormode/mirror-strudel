@@ -5,7 +5,7 @@ import { signal } from '@strudel/core';
 /**
  *  The accelerometer's x-axis value ranges from 0 to 1.
  * @name accelerationX
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms accX
  * @tags external_io
  * @example
@@ -16,7 +16,7 @@ import { signal } from '@strudel/core';
 /**
  *  The accelerometer's y-axis value ranges from 0 to 1.
  * @name accelerationY
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms accY
  * @tags external_io
  * @example
@@ -27,7 +27,7 @@ import { signal } from '@strudel/core';
 /**
  *  The accelerometer's z-axis value ranges from 0 to 1.
  * @name accelerationZ
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms accZ
  * @tags external_io
  * @example
@@ -38,7 +38,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's gravity x-axis value ranges from 0 to 1.
  * @name gravityX
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms gravX
  * @tags external_io
  * @example
@@ -49,7 +49,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's gravity y-axis value ranges from 0 to 1.
  * @name gravityY
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms gravY
  * @tags external_io
  * @example
@@ -60,7 +60,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's gravity z-axis value ranges from 0 to 1.
  * @name gravityZ
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms gravZ
  * @tags external_io
  * @example
@@ -71,7 +71,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's rotation around the alpha-axis value ranges from 0 to 1.
  * @name rotationAlpha
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms rotA, rotZ, rotationZ
  * @tags external_io
  * @example
@@ -82,7 +82,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's rotation around the beta-axis value ranges from 0 to 1.
  * @name rotationBeta
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms rotB, rotX, rotationX
  * @tags external_io
  * @example
@@ -93,7 +93,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's rotation around the gamma-axis value ranges from 0 to 1.
  * @name rotationGamma
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms rotG, rotY, rotationY
  * @tags external_io
  * @example
@@ -104,7 +104,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's orientation alpha value ranges from 0 to 1.
  * @name orientationAlpha
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms oriA, oriZ, orientationZ
  * @tags external_io
  * @example
@@ -115,7 +115,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's orientation beta value ranges from 0 to 1.
  * @name orientationBeta
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms oriB, oriX, orientationX
  * @tags external_io
  * @example
@@ -126,7 +126,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's orientation gamma value ranges from 0 to 1.
  * @name orientationGamma
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms oriG, oriY, orientationY
  * @tags external_io
  * @example
@@ -137,7 +137,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's absolute orientation alpha value ranges from 0 to 1.
  * @name absoluteOrientationAlpha
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms absOriA, absOriZ, absoluteOrientationZ
  * @tags external_io
  * @example
@@ -148,7 +148,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's absolute orientation beta value ranges from 0 to 1.
  * @name absoluteOrientationBeta
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms absOriB, absOriX, absoluteOrientationX
  * @tags external_io
  * @example
@@ -159,7 +159,7 @@ import { signal } from '@strudel/core';
 /**
  *  The device's absolute orientation gamma value ranges from 0 to 1.
  * @name absoluteOrientationGamma
- * @returns {Pattern}
+ * @type {Pattern}
  * @synonyms absOriG, absOriY, absoluteOrientationY
  * @tags external_io
  * @example

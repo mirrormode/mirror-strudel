@@ -1,5 +1,5 @@
 import { closeBrackets } from '@codemirror/autocomplete';
-import { indentWithTab } from '@codemirror/commands';
+import { indentWithTab, toggleLineComment, redo } from '@codemirror/commands';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
@@ -113,6 +113,10 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
             run: () => onEvaluate?.(),
           },
           {
+            key: 'Ctrl-Shift-z',
+            run: redo,
+          },
+          {
             key: 'Ctrl-.',
             run: () => onStop?.(),
           },
@@ -202,10 +206,10 @@ export class StrudelMirror {
           cleanupDraw(true, id);
         }
       },
-      beforeEval: async () => {
+      beforeEval: async (bag) => {
         cleanupDraw(true, id);
         await this.prebaked;
-        await replOptions?.beforeEval?.();
+        await replOptions?.beforeEval?.(bag);
       },
       afterEval: (options) => {
         // remember for when highlighting is toggled on
@@ -400,6 +404,7 @@ function s4() {
  * Overrides the css of highlighted events. Make sure to use single quotes!
  * @name markcss
  * @tags visualization
+ * @memberof Pattern.prototype
  * @example
  * note("c a f e")
  * .markcss('text-decoration:underline')

@@ -1,6 +1,6 @@
 {
   "name": "@strudel/edo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Equal division of the octave (EDO) scale functions for strudel",
   "main": "index.mjs",
   "publishConfig": {

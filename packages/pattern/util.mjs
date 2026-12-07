@@ -212,6 +212,11 @@ export function curry(func, overload, arity = func.length) {
   return fn;
 }
 
+/**
+ * parses a number. supports midi notes as strings
+ * @param {number | string} numOrString
+ * @returns {number}
+ */
 export function parseNumeral(numOrString) {
   const asNumber = Number(numOrString);
   if (!isNaN(asNumber)) {
@@ -223,10 +228,20 @@ export function parseNumeral(numOrString) {
   throw new Error(`cannot parse as numeral: "${numOrString}"`);
 }
 
+/**
+ * map over the arguments of a function
+ * @param {Function} fn
+ * @param {Function} mapFn
+ * @returns {Function}
+ */
 export function mapArgs(fn, mapFn) {
   return (...args) => fn(...args.map(mapFn));
 }
 
+/** converts the arguments of a function into numbers
+ * @param {Function} fn
+ * @returns {Function}
+ */
 export function numeralArgs(fn) {
   return mapArgs(fn, parseNumeral);
 }
@@ -328,7 +343,12 @@ export const sol2note = (n, notation = 'letters') => {
   return note + oct;
 };
 
-// Remove duplicates from list
+/**
+ * Remove duplicates from list
+ * @template T
+ * @param {T[]} a
+ * @returns {T[]}
+ */
 export function uniq(a) {
   var seen = {};
   return a.filter(function (item) {
@@ -336,14 +356,26 @@ export function uniq(a) {
   });
 }
 
-// Remove duplicates from list, sorting in the process. Mutates argument!
+/**
+ * Remove duplicate primitives from list, sorting in the process. Mutates argument!
+ * Use {@link uniqsortr} for objects instead.
+ * @template T
+ * @param {T[]} a (only primitives)
+ * @returns {T[]}
+ */
 export function uniqsort(a) {
   return a.sort().filter(function (item, pos, ary) {
     return !pos || item != ary[pos - 1];
   });
 }
 
-// rational version
+/**
+ * Remove duplicate objects from list, sorting in the process. Mutates argument!
+ * Use {@link uniqsort} for primitives instead.
+ * @template T
+ * @param {T[]} a (only objects)
+ * @returns {T[]}
+ */
 export function uniqsortr(a) {
   return a
     .sort((x, y) => x.compare(y))
@@ -375,22 +407,47 @@ export function base64ToUnicode(base64String) {
   return decodedText;
 }
 
+/**
+ * converts unicode text into a URL hash
+ * @ignore
+ * @param {string} code
+ * @returns {string}
+ */
 export function code2hash(code) {
   return encodeURIComponent(unicodeToBase64(code));
   //return '#' + encodeURIComponent(btoa(code));
 }
 
+/**
+ * converts the URL hash into unicode text
+ * @ignore
+ * @param {string} hash
+ * @returns {string}
+ */
 export function hash2code(hash) {
   return base64ToUnicode(decodeURIComponent(hash));
   //return atob(decodeURIComponent(codeParam || ''));
 }
 
+/**
+ * maps over the entries of an object
+ * @param {object} obj
+ * @param {Function} fn
+ * @returns {object}
+ */
 export function objectMap(obj, fn) {
   if (Array.isArray(obj)) {
     return obj.map(fn);
   }
   return Object.fromEntries(Object.entries(obj).map(([k, v], i) => [k, fn(v, k, i)]));
 }
+
+/**
+ * converts the cycle into seconds
+ * @param {number} cycle
+ * @param {number} cps
+ * @returns {number} `cycle / cps`
+ */
 export function cycleToSeconds(cycle, cps) {
   return cycle / cps;
 }
@@ -454,6 +511,10 @@ export class ClockCollator {
   }
 }
 
+/**
+ * The total time that strudel has been running
+ * @returns {number}
+ */
 export function getPerformanceTimeSeconds() {
   return performance.now() * 0.001;
 }
@@ -474,21 +535,24 @@ export const keyAlias = new Map([
 ]);
 let keyState;
 
+/**
+ * returns the all the keys currently being pressed or released
+ * @returns {object | void}
+ */
 export function getCurrentKeyboardState() {
   if (keyState == null) {
-    if (typeof window === 'undefined') {
-      return;
-    }
     keyState = {};
-    // Listen for the keydown event to mark the key as pressed
-    window.addEventListener('keydown', (event) => {
-      keyState[event.key] = true; // Mark the key as pressed
-    });
+    if (typeof window !== 'undefined') {
+      // Listen for the keydown event to mark the key as pressed
+      window.addEventListener('keydown', (event) => {
+        keyState[event.key] = true; // Mark the key as pressed
+      });
 
-    // Listen for the keyup event to mark the key as released
-    window.addEventListener('keyup', (event) => {
-      keyState[event.key] = false; // Mark the key as released
-    });
+      // Listen for the keyup event to mark the key as released
+      window.addEventListener('keyup', (event) => {
+        keyState[event.key] = false; // Mark the key as released
+      });
+    }
   }
 
   return { ...keyState }; // Return a shallow copy of the key state object
@@ -514,8 +578,13 @@ export function getCurrentKeyboardState() {
 //   return lcm((x * y) / gcd(x, y), ...z);
 // };
 
-// Takes values -- typically derived from events, i.e. `hap`s -- and renders them
-// into a readable format
+/**
+ * Takes values -- typically derived from events, i.e. `hap`s -- and renders them
+ * into a readable format
+ * @param {*} value
+ * @param {boolean} [compact=false] creates a compacter version
+ * @returns {boolean}
+ */
 export function stringifyValues(value, compact = false) {
   return typeof value === 'object'
     ? compact

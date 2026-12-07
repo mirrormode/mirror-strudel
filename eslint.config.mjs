@@ -95,6 +95,7 @@ export default [
     },
   },
   jsdoc({
+    files: ['packages/**/*.{js,mjs}'],
     config: 'flat/recommended-error',
     rules: {
       'jsdoc/no-undefined-types': [
@@ -111,13 +112,18 @@ export default [
               comment:
                 'JsdocBlock:has(JsdocTag[tag="memberof"]:not([name=/\\.prototype(?:\\s|$)/]):not([description=/\\.prototype(?:\\s|$)/]))',
               context: 'any',
-              message: "Use '@memberof <Name>.prototype'. Without, it's considered a static function.",
+              message: "Use '@memberof <Name>.prototype' instead.",
+            },
+            {
+              context: 'FunctionDeclaration',
+              comment: 'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
+              message: 'JSDoc block should be explicitly labeled as @global or @memberof.',
             },
           ],
         },
       ],
       'jsdoc/require-description': 'error',
-      'jsdoc/no-defaults': 0, //removes defaults with not alternative
+      'jsdoc/no-defaults': 0, //removes defaults with no alternative
       'jsdoc/require-jsdoc': 0,
       'jsdoc/tag-lines': 0,
       'jsdoc/require-returns-description': 0,
@@ -127,6 +133,12 @@ export default [
       'jsdoc/check-alignment': 0,
       'jsdoc/reject-any-type': 0,
       'jsdoc/reject-function-type': 0,
+    },
+  }),
+  jsdoc({
+    files: ['packages/core/**/*.{js,mjs}', 'packages/pattern/**/*.{js,mjs}'],
+    rules: {
+      'jsdoc/require-jsdoc': ['warn', { publicOnly: {}, enableFixer: false }],
     },
   }),
 ];

@@ -93,7 +93,7 @@ export async function renderPatternAudio(
 
 /**
  * Renders a whole pattern to an OfflineAudioContext in one go.
- *
+ * @global
  * @param {OfflineAudioContext} audioContext The OfflineAudioContext to render to
  * @param {Pattern} pattern The pattern to render
  * @param {ExportCheckpoint[]} checkpoints A list of checkpoints indicating the cps changes throughout the song
@@ -122,7 +122,7 @@ async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
  * overall audio graph smaller.
  *
  * Not suppoerted on Firefox
- *
+ * @global
  * @param {OfflineAudioContext} audioContext
  * @param {Pattern} pattern
  * @param {ExportCheckpoint[]} checkpoints
@@ -184,7 +184,7 @@ async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
 
 /**
  * Schedule all haps between 2 checkpoints
- *
+ * @global
  * @param {Pattern} pattern The pattern to render
  * @param {number} chunkStartTime The time in seconds where the chunk starts
  * @param {ExportCheckpoint} checkpointA The starting checkpoint of the chunk

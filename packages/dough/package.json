@@ -1,6 +1,7 @@
 {
   "name": "@strudel/dough",
-  "version": "1.3.2",
+  "version": "1.4.0",
+  "private": true,
   "description": "dough synth integration for strudel",
   "main": "dough.mjs",
   "type": "module",

@@ -4,26 +4,16 @@ Copyright (C) 2024 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Hap } from './hap.mjs';
-import { Pattern, fastcat, pure, register, reify, silence, stack, sequenceP, isPattern } from './pattern.mjs';
-import { _mod, noteToMidi } from './util.mjs';
 import Fraction from './fraction.mjs';
+import TimeSpan from './timespan.mjs';
+import { Hap } from './hap.mjs';
+import { Pattern, isPattern } from './pattern.mjs';
+import { pure, reify, silence } from './atoms.mjs';
+import { fastcat, stack, sequence, sequenceP } from './composers.mjs';
+import { register } from './register.mjs';
+import { _mod, noteToMidi } from './util.mjs';
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
-import TimeSpan from './timespan.mjs';
-
-/**
- * A `signal` consisting of a constant value. Similar to `pure`, except that function
- * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
- * an discrete structure.
- *
- * @param {*} value The constant value of the resulting pattern
- * @returns {Pattern}
- */
-export function steady(value) {
-  // A continuous value
-  return new Pattern((state) => [new Hap(undefined, state.span, value)]);
-}
 
 /**
  * Creates a "signal", an unstructured pattern consisting of a single value that changes over time.
@@ -213,27 +203,6 @@ export const itri2 = fastcat(isaw2, saw2);
  */
 export const time = signal(id);
 
-/**
- *  The mouse's x position value ranges from 0 to 1.
- * @name mousex
- * @synonyms mouseX
- * @returns {Pattern}
- * @tags external_io
- * @example
- * n(mousex.segment(4).range(0,7)).scale("C:minor")
- *
- */
-
-/**
- *  The mouse's y position value ranges from 0 to 1.
- * @name mousey
- * @synonyms mouseY
- * @returns {Pattern}
- * @tags external_io
- * @example
- * n(mousey.segment(4).range(0,7)).scale("C:minor")
- *
- */
 let _mouseY = 0,
   _mouseX = 0;
 if (typeof window !== 'undefined') {
@@ -244,8 +213,29 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/**
+ *  The mouse's y position value ranges from 0 to 1.
+ * @name mousey
+ * @synonyms mouseY
+ * @type {Pattern}
+ * @tags external_io
+ * @example
+ * n(mousey.segment(4).range(0,7)).scale("C:minor")
+ *
+ */
 export const mousey = signal(() => _mouseY);
 export const mouseY = signal(() => _mouseY);
+
+/**
+ *  The mouse's x position value ranges from 0 to 1.
+ * @name mousex
+ * @synonyms mouseX
+ * @type {Pattern}
+ * @tags external_io
+ * @example
+ * n(mousex.segment(4).range(0,7)).scale("C:minor")
+ *
+ */
 export const mousex = signal(() => _mouseX);
 export const mouseX = signal(() => _mouseX);
 
@@ -514,6 +504,7 @@ export const withSeed = (func, pat) => {
  * @name seed
  * @tags math
  * @param {number} n A new seed. Can be any number.
+ * @memberof Pattern.prototype
  * @example
  * $: s("hh*4").degrade();
  * $: s("bd*4").degrade().seed(1); // Will degrade different events from the hi-hat
@@ -648,6 +639,7 @@ export const chooseIn = (...xs) => chooseInWith(rand, xs);
  * Chooses from the given list of values (or patterns of values), according
  * to the pattern that the method is called on. The pattern should be in
  * the range 0 .. 1.
+ * @name choose
  * @tags temporal
  * @param  {...any} xs
  * @memberof Pattern.prototype
@@ -660,6 +652,7 @@ Pattern.prototype.choose = function (...xs) {
 /**
  * As with choose, but the pattern that this method is called on should be
  * in the range -1 .. 1
+ * @name choose2
  * @tags temporal
  * @param  {...any} xs
  * @memberof Pattern.prototype
@@ -1060,7 +1053,6 @@ export const never = register('never', function (_, pat) {
 });
 
 /**
- *
  * Shorthand for `.sometimesBy(1, fn)` (always calls fn)
  *
  * @tags temporal
@@ -1074,13 +1066,19 @@ export const always = register('always', function (func, pat) {
   return func(pat);
 });
 
-//keyname: string | Array<string>
-//keyname reference: https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values
+/**
+ * checks if a key is down
+ * @param {string | Array<string>} keyname reference: https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values
+ * @returns {boolean}
+ */
 export function _keyDown(keyname) {
   if (Array.isArray(keyname) === false) {
     keyname = [keyname];
   }
   const keyState = getCurrentKeyboardState();
+  if (keyState === undefined) {
+    return false;
+  }
   return keyname.every((x) => {
     const keyName = keyAlias.get(x) ?? x;
     return keyState[keyName];
@@ -1116,7 +1114,6 @@ export const whenKey = register('whenKey', function (input, func, pat) {
  * @example
  * keyDown("Control:j").pick([s("bd(5,8)"), s("cp(3,8)")])
  */
-
 export const keyDown = register('keyDown', function (pat) {
   return pat.fmap(_keyDown);
 });
@@ -1129,6 +1126,7 @@ export const keyDown = register('keyDown', function (pat) {
  * See also its reciprocal, `per`, also known as `perCycle`.
  *
  * @tags temporal
+ * @type {Pattern}
  * @example
  * // Shorter events are lower in pitch
  * sound("saw saw [saw saw] saw")
@@ -1142,13 +1140,33 @@ export const cyclesPer = new Pattern(function (state) {
 });
 
 /**
+ * A pattern measuring the duration of events, in seconds per event.
+ * `secondsPer` doesn't have structure itself, but takes structue, and therefore
+ * event durations, from the pattern that it is combined with.
+ * For example `secondsPer.struct("1 1 [1 1] 1")` with `cps = 1` would give the same as `"0.25 0.25 [0.125 0.125] 0.25"`.
+ *
+ * @tags temporal
+ * @synonyms sper
+ * @example
+ * note("f a [c d] e")
+ *   .dec(secondsPer.mul(1))
+ */
+export const secondsPer = new Pattern(function (state) {
+  return [new Hap(undefined, state.span, state.span.duration.div(state.controls?._cps ?? 0.5))];
+});
+
+export const sper = secondsPer;
+
+/**
  * A pattern measuring the 'shortness' of events, or in other words, the duration of pattern events,
  * in events per cycle. `per` doesn't have structure itself, but takes structure, and therefore
  * event durations, from the pattern that it is combined with.
  * For example `per.struct("1 1 [1 1] 1")` would give the same as `"4 4 [8 8] 4"`.
  * See also its reciprocal, `cyclesPer`.
+ * @global
  * @tags temporal
  * @synonyms perCycle
+ * @type {Pattern}
  * @example
  * // Shorter events are more distorted
  * n("0 0*2 0 0*2 0 [0 0 0]@2").sound("bd")
@@ -1166,6 +1184,7 @@ export const perCycle = per;
  * returned value increases by one. `perx.struct("1 1 [1 [1 1]] 1")` would therefore be
  * the same as `"3 3 [4 [5 5]] 3"`.
  * @tags temporal
+ * @type {Pattern}
  */
 export const perx = new Pattern(function (state) {
   const n = Fraction(1).div(state.span.duration);
@@ -1177,6 +1196,7 @@ export const perx = new Pattern(function (state) {
  * Mainly useful in combination with other functions that reset the cycle. See also
  * `close`.
  * @tags temporal
+ * @type {Pattern}
  * @example
  * sound("bd sd [- bd] sd".fast(2))
  *   .lpf(open.slow(4).range(300,3000)) // close envelope over 4 cycles
@@ -1188,6 +1208,7 @@ export const open = signal((t) => t.min(1));
  * The same as `open`, but goes from `1` to `0` over one cycle, and then
  * stays on `0` forever.
  * @tags temporal
+ * @type {Pattern}
  * @example
  * sound("bd sd [- bd] sd".fast(2))
  *   .lpf(close.slow(4).range(300,3000)) // close envelope over 4 cycles
@@ -1284,3 +1305,60 @@ function __smoothHap(time, hapA, hapB) {
   const progress = time.sub(hapA.whole.begin).div(hapA.whole.end.sub(hapA.whole.begin));
   return new Hap(hapA.whole, hapA.part, a + (b - a) * (progress.lt(0) ? 0 : progress), context);
 }
+
+/**
+ * Creates a pattern of numbers in base b from a number or pattern of numbers
+ * limited to d digits long from the right
+ *
+ * @name base
+ * @tags generators
+ * @param {number | Pattern | number[]} n - number to convert
+ * @param {number | Pattern} b - base to convert to (defaults to 10)
+ * @param {number | Pattern} d - max number of digits to produce for each n (defaults to 0 for all)
+ * @returns {number | Pattern}
+ * @example
+ * $: note(base("7175 543", 10, 3)).scale("c:major").s("saw")
+ * // $: note("1 7 5 5 4 3").scale("c:major").s("saw")
+ */
+export const base = (n, b = 10, d = 0) => {
+  if (Array.isArray(n)) {
+    n = sequence(n);
+  }
+  n = reify(n);
+  b = reify(b);
+  d = reify(d);
+
+  return d
+    .withValue((e) => {
+      return b
+        .withValue((c) => {
+          return n
+            .withValue((v) => {
+              let digits = [];
+              let value = v;
+              while (value > 0) {
+                digits.unshift(value % c);
+                value = Math.floor(value / c);
+              }
+              if (e) {
+                const l = digits.length;
+                if (l > e) {
+                  digits = digits.slice(-1 * e);
+                }
+                /* 
+          if (l < e){
+            for (let i = l; i < e; i++) {
+              digits.unshift("~");//0); //Would like to be padding this but ~- doesn't work
+            }
+            console.log("digits", digits);
+          }
+          */
+              }
+              return sequence(digits);
+            })
+            .squeezeJoin();
+        })
+        .squeezeJoin();
+    })
+    .squeezeJoin();
+};
