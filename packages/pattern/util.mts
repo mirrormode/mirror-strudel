@@ -1,15 +1,17 @@
 /*
-util.mjs - <short description TODO>
-Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/util.mjs>
+util.mts - <short description TODO>
+Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/util.mts>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type Hap from './hap.mts';
 import { logger } from './logger.mts';
+import { type Fraction } from './fraction.mts';
 
 // returns true if the given string is a note
-export const isNoteWithOctave = (name) => /^[a-gA-G][#bsf]*[0-9]*$/.test(name);
-export const isNote = (name) => /^[a-gA-G][#bsf]*-?[0-9]*$/.test(name);
-export const tokenizeNote = (note) => {
+export const isNoteWithOctave = (name: string) => /^[a-gA-G][#bsf]*[0-9]*$/.test(name);
+export const isNote = (name: string) => /^[a-gA-G][#bsf]*-?[0-9]*$/.test(name);
+export const tokenizeNote = (note: any): [] | [note, string, number | undefined] => {
   if (typeof note !== 'string') {
     return [];
   }
@@ -17,35 +19,42 @@ export const tokenizeNote = (note) => {
   if (!pc) {
     return [];
   }
-  return [pc, acc, oct ? Number(oct) : undefined];
+  return [pc.toLowerCase() as note, acc, oct ? Number(oct) : undefined];
 };
 
-const chromas = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
-const accs = { '#': 1, b: -1, s: 1, f: -1 };
+type note = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g';
+type acc = '#' | 'b' | 's' | 'f';
 
-export const getAccidentalsOffset = (accidentals) => {
-  return accidentals?.split('').reduce((o, char) => o + accs[char], 0) || 0;
+const chromas: Record<note, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+const accs: Record<acc, number> = { '#': 1, b: -1, s: 1, f: -1 };
+
+export const getAccidentalsOffset = (accidentals: string | undefined) => {
+  const chars = accidentals?.split('') as acc[];
+  return chars.reduce((o, char) => o + accs[char], 0);
 };
 
 // turns the given note into its midi number representation
-export const noteToMidi = (note, defaultOctave = 3) => {
+export const noteToMidi = (note: any, defaultOctave = 3) => {
   const [pc, acc, oct = defaultOctave] = tokenizeNote(note);
   if (!pc) {
     throw new Error('not a note: "' + note + '"');
   }
-  const chroma = chromas[pc.toLowerCase()];
+  const chroma = chromas[pc];
   const offset = getAccidentalsOffset(acc);
   return (Number(oct) + 1) * 12 + chroma + offset;
 };
-export const midiToFreq = (n) => {
+export const midiToFreq = (n: number) => {
   return Math.pow(2, (n - 69) / 12) * 440;
 };
 
-export const freqToMidi = (freq) => {
+export const freqToMidi = (freq: number) => {
   return (12 * Math.log(freq / 440)) / Math.LN2 + 69;
 };
 
-export const valueToMidi = (value, fallbackValue) => {
+export const valueToMidi = (
+  value: { freq: number | undefined; note: number | string | undefined },
+  fallbackValue: number | undefined,
+) => {
   if (typeof value !== 'object') {
     throw new Error('valueToMidi: expected object value');
   }
@@ -66,7 +75,7 @@ export const valueToMidi = (value, fallbackValue) => {
 };
 
 // used to schedule external event like midi and osc out
-export const getEventOffsetMs = (targetTimeSeconds, currentTimeSeconds) => {
+export const getEventOffsetMs = (targetTimeSeconds: number, currentTimeSeconds: number) => {
   return (targetTimeSeconds - currentTimeSeconds) * 1000;
 };
 
@@ -78,31 +87,32 @@ const pcs = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
  * @noAutocomplete
  * @returns {string}
  */
-export const midi2note = (n) => {
+export const midi2note = (n: number) => {
   const oct = Math.floor(n / 12) - 1;
   const pc = pcs[n % 12];
   return pc + oct;
 };
 
 // modulo that works with negative numbers e.g. _mod(-1, 3) = 2. Works on numbers (rather than patterns of numbers, as @mod@ from pattern.mjs does)
-export const _mod = (n, m) => ((n % m) + m) % m;
+export const _mod = (n: number, m: number) => ((n % m) + m) % m;
 
 // average numbers in an array
-export const averageArray = (arr) => arr.reduce((a, b) => a + b) / arr.length;
+export const averageArray = (arr: number[]) => arr.reduce((a, b) => a + b) / arr.length;
 
-export function nanFallback(value, fallback = 0) {
-  if (isNaN(Number(value))) {
+export function nanFallback(value: any, fallback: number = 0) {
+  const num = Number(value);
+  if (isNaN(num)) {
     logger(`"${value}" is not a number, falling back to ${fallback}`, 'warning');
     return fallback;
   }
-  return value;
+  return num;
 }
 // round to nearest int, negative numbers will output a subtracted index
-export const getSoundIndex = (n, numSounds) => {
+export const getSoundIndex = (n: number | undefined, numSounds: number) => {
   return _mod(Math.round(nanFallback(n ?? 0, 0)), numSounds);
 };
 
-export const getPlayableNoteValue = (hap) => {
+export function getPlayableNoteValue(hap: Hap<any>): number {
   let { value, context } = hap;
   let note = value;
   if (typeof note === 'object' && !Array.isArray(note)) {
@@ -120,7 +130,7 @@ export const getPlayableNoteValue = (hap) => {
     throw new Error('not a note: ' + JSON.stringify(note));
   }
   return note;
-};
+}
 
 /**
  * Given a hap, returns the frequency of the note or freq, if defined
@@ -141,7 +151,7 @@ export const getPlayableNoteValue = (hap) => {
  * .mul(getFreq('c3'))
  * .freq().clip(.5).room(1)
  */
-export const getFrequency = (hap) => {
+export const getFrequency = (hap: Hap | number): number => {
   let { value, context } =
     typeof hap == 'object'
       ? hap
@@ -164,28 +174,28 @@ export const getFrequency = (hap) => {
   return value;
 };
 
-export const getFreq = (hap) => getFrequency(hap);
+export const getFreq = (hap: Hap | number) => getFrequency(hap);
 
 // rotate array by n steps (to the left)
-export const rotate = (arr, n) => arr.slice(n).concat(arr.slice(0, n));
+export const rotate = <T,>(arr: T[], n: number) => arr.slice(n).concat(arr.slice(0, n));
 
 // Removes 'None' values from given list
-export const removeUndefineds = (xs) => xs.filter((x) => x != undefined);
+export const removeUndefineds = <T,>(xs: (T | undefined)[]): T[] => xs.filter((x) => x !== undefined);
 
 // flattens by one level
-export const flatten = (arr) => [].concat(...arr);
+export const flatten = <T,>(arr: T[][]) => ([] as T[]).concat(...arr);
 
-export const id = (a) => a;
-export const constant = (a, b) => a;
+export const id = <T,>(a: T) => a;
+export const constant = <T,>(a: T, b: any) => a;
 
-export const listRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => i + min);
+export const listRange = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, i) => i + min);
 
-export function curry(func, arity = func.length) {
-  const fn = function curried(...args) {
+export function curry(func: (...args: any[]) => any, arity: number = func.length) {
+  const fn = function curried(this: any, ...args: any[]): any {
     if (args.length >= arity) {
       return func.apply(this, args);
     } else {
-      const partial = function (...args2) {
+      const partial = function (this: any, ...args2: any[]) {
         return curried.apply(this, args.concat(args2));
       };
       return partial;
@@ -199,12 +209,12 @@ export function curry(func, arity = func.length) {
  * @param {number | string} numOrString
  * @returns {number}
  */
-export function parseNumeral(numOrString) {
+export function parseNumeral(numOrString: number | string) {
   const asNumber = Number(numOrString);
   if (!isNaN(asNumber)) {
     return asNumber;
   }
-  if (isNote(numOrString)) {
+  if (isNote(numOrString as string)) {
     return noteToMidi(numOrString);
   }
   throw new Error(`cannot parse as numeral: "${numOrString}"`);
@@ -216,34 +226,37 @@ export function parseNumeral(numOrString) {
  * @param {Function} mapFn
  * @returns {Function}
  */
-export function mapArgs(fn, mapFn) {
-  return (...args) => fn(...args.map(mapFn));
+export function mapArgs<Args, Intermediate, Result>(
+  fn: (...args: Intermediate[]) => Result,
+  mapFn: (arg: Args) => Intermediate,
+): (...args: Args[]) => Result {
+  return (...args: Args[]) => fn(...args.map(mapFn));
 }
 
 /** converts the arguments of a function into numbers
  * @param {Function} fn
  * @returns {Function}
  */
-export function numeralArgs(fn) {
+export function numeralArgs<Result>(fn: (...args: number[]) => Result) {
   return mapArgs(fn, parseNumeral);
 }
 
-export const splitAt = function (index, value) {
+export const splitAt = function <T>(index: number, value: T[]) {
   return [value.slice(0, index), value.slice(index)];
 };
 
 // Uses the function f to combine the arrays xs, ys element-wise
-export const zipWith = (f, xs, ys) => xs.map((n, i) => f(n, ys[i]));
+export const zipWith = <X, Y, R>(f: (x: X, y: Y) => R, xs: X[], ys: Y[]) => xs.map((n, i) => f(n, ys[i]));
 
-export const pairs = function (xs) {
-  const result = [];
+export const pairs = function <T>(xs: T[]) {
+  const result: [T, T][] = [];
   for (let i = 0; i < xs.length - 1; ++i) {
     result.push([xs[i], xs[i + 1]]);
   }
   return result;
 };
 
-export const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
+export const clamp = (num: number, min: number, max: number) => Math.min(Math.max(num, min), max);
 
 /* solmization, not used yet */
 const solfeggio = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si']; /*solffegio notes*/
@@ -283,7 +296,9 @@ const japanese = [
 
 const english = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-export const sol2note = (n, notation = 'letters') => {
+type notations = 'letters' | 'solfeggio' | 'indian' | 'german' | 'byzantine' | 'japanese' | 'english';
+
+export const sol2note = (n: number, notation: notations = 'letters') => {
   const pc =
     notation === 'solfeggio'
       ? solfeggio /*check if its is any of the following*/
@@ -307,11 +322,9 @@ export const sol2note = (n, notation = 'letters') => {
  * @param {T[]} a
  * @returns {T[]}
  */
-export function uniq(a) {
-  let seen = {};
-  return a.filter(function (item) {
-    return seen.hasOwn(item) ? false : (seen[item] = true);
-  });
+export function uniq<T>(a: T[]) {
+  let seen: Set<T> = new Set();
+  return a.filter((item) => (seen.has(item) ? false : seen.add(item)));
 }
 
 /**
@@ -321,7 +334,7 @@ export function uniq(a) {
  * @param {T[]} a (only primitives)
  * @returns {T[]}
  */
-export function uniqsort(a) {
+export function uniqsort<T>(a: T[]) {
   return a.sort().filter(function (item, pos, ary) {
     return !pos || item != ary[pos - 1];
   });
@@ -331,10 +344,10 @@ export function uniqsort(a) {
  * Remove duplicate objects from list, sorting in the process. Mutates argument!
  * Use {@link uniqsort} for primitives instead.
  * @template T
- * @param {T[]} a (only objects)
- * @returns {T[]}
+ * @param {Fraction[]} a (only objects)
+ * @returns {Fraction[]}
  */
-export function uniqsortr(a) {
+export function uniqsortr(a: Fraction[]) {
   return a
     .sort((x, y) => x.compare(y))
     .filter(function (item, pos, ary) {
@@ -344,18 +357,18 @@ export function uniqsortr(a) {
 
 // code hashing helpers
 
-export function unicodeToBase64(text) {
+export function unicodeToBase64(text: string) {
   const utf8Bytes = new TextEncoder().encode(text);
   let binaryString = '';
   const chunkSize = 0x8000;
   for (let i = 0; i < utf8Bytes.length; i += chunkSize) {
     const chunk = utf8Bytes.subarray(i, i + chunkSize);
-    binaryString += String.fromCharCode.apply(null, chunk);
+    binaryString += String.fromCharCode(...chunk);
   }
   return btoa(binaryString);
 }
 
-export function base64ToUnicode(base64String) {
+export function base64ToUnicode(base64String: string) {
   const utf8Bytes = new Uint8Array(
     atob(base64String)
       .split('')
@@ -371,7 +384,7 @@ export function base64ToUnicode(base64String) {
  * @param {string} code
  * @returns {string}
  */
-export function code2hash(code) {
+export function code2hash(code: string) {
   return encodeURIComponent(unicodeToBase64(code));
   //return '#' + encodeURIComponent(btoa(code));
 }
@@ -382,7 +395,7 @@ export function code2hash(code) {
  * @param {string} hash
  * @returns {string}
  */
-export function hash2code(hash) {
+export function hash2code(hash: string) {
   return base64ToUnicode(decodeURIComponent(hash));
   //return atob(decodeURIComponent(codeParam || ''));
 }
@@ -393,7 +406,12 @@ export function hash2code(hash) {
  * @param {Function} fn
  * @returns {object}
  */
-export function objectMap(obj, fn) {
+export function objectMap<T, R>(obj: T[], fn: (value: T, key: number, index: number) => R): R[];
+export function objectMap<T extends Record<string, any>, R>(
+  obj: T,
+  fn: (value: T[keyof T], key: keyof T, index: number) => R,
+): { [K in keyof T]: R };
+export function objectMap(obj: any, fn: (..._: any) => any): any {
   if (Array.isArray(obj)) {
     return obj.map(fn);
   }
@@ -406,12 +424,22 @@ export function objectMap(obj, fn) {
  * @param {number} cps
  * @returns {number} `cycle / cps`
  */
-export function cycleToSeconds(cycle, cps) {
+export function cycleToSeconds(cycle: number, cps: number) {
   return cycle / cps;
 }
 
 // utility for averaging two clocks together to account for drift
 export class ClockCollator {
+  offsetTime: number | undefined | null;
+  timeAtPrevOffsetSample: number | undefined | null;
+  prevOffsetTimes: number[];
+  getTargetClockTime: () => number;
+  weight: number;
+  offsetDelta: number;
+  checkAfterTime: number;
+  resetAfterTime: number;
+  reset: () => void;
+
   constructor({
     getTargetClockTime = getUnixTimeSeconds,
     weight = 16,
@@ -420,7 +448,7 @@ export class ClockCollator {
     resetAfterTime = 8,
   }) {
     this.offsetTime;
-    this.timeAtPrevOffsetSample;
+    this.timeAtPrevOffsetSample = 0;
     this.prevOffsetTimes = [];
     this.getTargetClockTime = getTargetClockTime;
     this.weight = weight;
@@ -433,9 +461,9 @@ export class ClockCollator {
       this.timeAtPrevOffsetSample = null;
     };
   }
-  calculateOffset(currentTime) {
+  calculateOffset(currentTime: number) {
     const targetClockTime = this.getTargetClockTime();
-    const diffBetweenTimeSamples = targetClockTime - this.timeAtPrevOffsetSample;
+    const diffBetweenTimeSamples = targetClockTime - (this.timeAtPrevOffsetSample ?? 0);
     const newOffsetTime = targetClockTime - currentTime;
     // recalcuate the diff from scratch if the clock has been paused for some time.
     if (diffBetweenTimeSamples > this.resetAfterTime) {
@@ -464,7 +492,7 @@ export class ClockCollator {
     return this.offsetTime;
   }
 
-  calculateTimestamp(currentTime, targetTime) {
+  calculateTimestamp(currentTime: number, targetTime: number) {
     return this.calculateOffset(currentTime) + targetTime;
   }
 }
@@ -491,7 +519,7 @@ export const keyAlias = new Map([
   ['left', 'ArrowLeft'],
   ['right', 'ArrowRight'],
 ]);
-let keyState;
+let keyState: Record<string, boolean>;
 
 /**
  * returns the all the keys currently being pressed or released
@@ -543,7 +571,7 @@ export function getCurrentKeyboardState() {
  * @param {boolean} [compact=false] creates a compacter version
  * @returns {boolean}
  */
-export function stringifyValues(value, compact = false) {
+export function stringifyValues(value: any, compact = false): string {
   return typeof value === 'object'
     ? compact
       ? JSON.stringify(value).slice(1, -1).replaceAll('"', '').replaceAll(',', ' ')

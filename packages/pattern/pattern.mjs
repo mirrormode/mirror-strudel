@@ -9,7 +9,7 @@ import Fraction, { lcm } from './fraction.mts';
 import Hap from './hap.mts';
 import State from './state.mts';
 
-import { removeUndefineds, flatten, id, parseNumeral, stringifyValues } from './util.mjs';
+import { removeUndefineds, flatten, id, parseNumeral, stringifyValues } from './util.mts';
 import drawLine from './drawLine.mjs';
 import { errorLogger, logger } from './logger.mts';
 

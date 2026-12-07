@@ -11,9 +11,7 @@ import { Pattern, isPattern } from './pattern.mjs';
 import { pure, reify, silence } from './atoms.mjs';
 import { fastcat, stack, sequence, sequenceP } from './composers.mjs';
 import { register } from './register.mjs';
-import { _mod, noteToMidi } from './util.mjs';
-
-import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
+import { _mod, noteToMidi, id, keyAlias, getCurrentKeyboardState } from './util.mts';
 
 /**
  * Creates a "signal", an unstructured pattern consisting of a single value that changes over time.

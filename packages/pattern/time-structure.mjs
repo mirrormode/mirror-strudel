@@ -11,7 +11,7 @@ import { Pattern } from './pattern.mjs';
 import { silence, nothing, pure, reify } from './atoms.mjs';
 import { slowcatPrime, sequence, fastcat, slowcat, stack, seq, cat } from './composers.mjs';
 import { register } from './register.mjs';
-import { listRange, zipWith, _mod } from './util.mjs';
+import { listRange, zipWith, _mod } from './util.mts';
 
 //////////////////////////////////////////////////////////////////////
 // Structural and temporal transformations

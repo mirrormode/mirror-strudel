@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { Pattern } from './pattern.mjs';
 import { pure, reify } from './atoms.mjs';
 import { parray } from './composers.mjs';
-import { curry } from './util.mjs';
+import { curry } from './util.mts';
 
 // These functions are related to superdough / kabelsalat / or general IO (e.g. sliders)
 // This entire file should probably not live in the Pattern package,

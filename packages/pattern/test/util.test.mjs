@@ -20,7 +20,7 @@ import {
   splitAt,
   tokenizeNote,
   zipWith,
-} from '../util.mjs';
+} from '../util.mts';
 import { describe, expect, it } from 'vitest';
 
 describe('isNote', () => {
@@ -47,28 +47,28 @@ describe('isNote', () => {
 
 describe('isNote', () => {
   it('should tokenize notes without accidentals', () => {
-    expect(tokenizeNote('C3')).toStrictEqual(['C', '', 3]);
-    expect(tokenizeNote('D3')).toStrictEqual(['D', '', 3]);
-    expect(tokenizeNote('E3')).toStrictEqual(['E', '', 3]);
-    expect(tokenizeNote('F3')).toStrictEqual(['F', '', 3]);
-    expect(tokenizeNote('G3')).toStrictEqual(['G', '', 3]);
-    expect(tokenizeNote('A3')).toStrictEqual(['A', '', 3]);
-    expect(tokenizeNote('B3')).toStrictEqual(['B', '', 3]);
-    expect(tokenizeNote('C4')).toStrictEqual(['C', '', 4]);
-    expect(tokenizeNote('D5')).toStrictEqual(['D', '', 5]);
+    expect(tokenizeNote('C3')).toStrictEqual(['c', '', 3]);
+    expect(tokenizeNote('D3')).toStrictEqual(['d', '', 3]);
+    expect(tokenizeNote('E3')).toStrictEqual(['e', '', 3]);
+    expect(tokenizeNote('F3')).toStrictEqual(['f', '', 3]);
+    expect(tokenizeNote('G3')).toStrictEqual(['g', '', 3]);
+    expect(tokenizeNote('A3')).toStrictEqual(['a', '', 3]);
+    expect(tokenizeNote('B3')).toStrictEqual(['b', '', 3]);
+    expect(tokenizeNote('C4')).toStrictEqual(['c', '', 4]);
+    expect(tokenizeNote('D5')).toStrictEqual(['d', '', 5]);
   });
   it('should tokenize notes with accidentals', () => {
-    expect(tokenizeNote('C#3')).toStrictEqual(['C', '#', 3]);
-    expect(tokenizeNote('D##3')).toStrictEqual(['D', '##', 3]);
-    expect(tokenizeNote('Eb3')).toStrictEqual(['E', 'b', 3]);
-    expect(tokenizeNote('Fbb3')).toStrictEqual(['F', 'bb', 3]);
-    expect(tokenizeNote('Bb5')).toStrictEqual(['B', 'b', 5]);
+    expect(tokenizeNote('C#3')).toStrictEqual(['c', '#', 3]);
+    expect(tokenizeNote('D##3')).toStrictEqual(['d', '##', 3]);
+    expect(tokenizeNote('Eb3')).toStrictEqual(['e', 'b', 3]);
+    expect(tokenizeNote('Fbb3')).toStrictEqual(['f', 'bb', 3]);
+    expect(tokenizeNote('Bb5')).toStrictEqual(['b', 'b', 5]);
   });
   it('should tokenize notes without octave', () => {
-    expect(tokenizeNote('C')).toStrictEqual(['C', '', undefined]);
-    expect(tokenizeNote('C#')).toStrictEqual(['C', '#', undefined]);
-    expect(tokenizeNote('Bb')).toStrictEqual(['B', 'b', undefined]);
-    expect(tokenizeNote('Bbb')).toStrictEqual(['B', 'bb', undefined]);
+    expect(tokenizeNote('C')).toStrictEqual(['c', '', undefined]);
+    expect(tokenizeNote('C#')).toStrictEqual(['c', '#', undefined]);
+    expect(tokenizeNote('Bb')).toStrictEqual(['b', 'b', undefined]);
+    expect(tokenizeNote('Bbb')).toStrictEqual(['b', 'bb', undefined]);
   });
   it('should not tokenize invalid notes', () => {
     expect(tokenizeNote('X')).toStrictEqual([]);

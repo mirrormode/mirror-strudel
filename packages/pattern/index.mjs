@@ -24,7 +24,7 @@ export * from './pick.mjs';
 export * from './signal.mjs';
 export * from './state.mts';
 export * from './timespan.mts';
-export * from './util.mjs';
+export * from './util.mts';
 export { default as drawLine } from './drawLine.mjs';
 // below won't work with runtime.mjs (json import fails)
 /* import * as p from './package.json';

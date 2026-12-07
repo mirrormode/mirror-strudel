@@ -14,7 +14,7 @@ import { silence } from './atoms.mjs';
 import { register } from './register.mjs';
 import { timeCat } from './stepwise.mjs';
 import { _morph } from './time-structure.mjs';
-import { rotate, flatten, splitAt, zipWith } from './util.mjs';
+import { rotate, flatten, splitAt, zipWith } from './util.mts';
 import Fraction from './fraction.mts';
 
 const left = function (n, x) {

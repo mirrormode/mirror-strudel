@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import Fraction, { type FractionInput } from 'fraction.js';
 import { TimeSpan } from './timespan.mts';
-import { removeUndefineds } from './util.mjs';
+import { removeUndefineds } from './util.mts';
 
 declare module 'fraction.js' {
   export interface Fraction {
