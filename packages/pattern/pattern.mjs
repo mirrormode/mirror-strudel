@@ -11,7 +11,7 @@ import State from './state.mts';
 
 import { removeUndefineds, flatten, id, parseNumeral, stringifyValues } from './util.mjs';
 import drawLine from './drawLine.mjs';
-import { errorLogger, logger } from './logger.mjs';
+import { errorLogger, logger } from './logger.mts';
 
 /**
  * checks if the given thing is an pattern

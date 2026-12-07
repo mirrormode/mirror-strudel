@@ -8,7 +8,7 @@ import Fraction, { lcm } from './fraction.mts';
 import { Pattern } from './pattern.mjs';
 import { reify, silence, pure } from './atoms.mjs';
 import { _mod, flatten, curry } from './util.mjs';
-import { errorLogger } from './logger.mjs';
+import { errorLogger } from './logger.mts';
 
 /**
  * The given items are played at the same time at the same length.

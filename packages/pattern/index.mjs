@@ -6,11 +6,11 @@ This program is free software: you can redistribute it and/or modify it under th
 
 export * from './euclid.mjs';
 import Fraction, { lcm } from './fraction.mts';
-import { logger } from './logger.mjs';
+import { logger } from './logger.mts';
 export { Fraction, lcm };
 export * from './hap.mts';
 export * from './impure.mjs';
-export * from './logger.mjs';
+export * from './logger.mts';
 export * from './pattern.mjs';
 export * from './register.mjs';
 export * from './operators.mjs';

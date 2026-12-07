@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { curry } from './util.mjs';
-import { logger } from './logger.mjs';
+import { logger } from './logger.mts';
 
 /** combine two objects into one
  * @param {object} a
