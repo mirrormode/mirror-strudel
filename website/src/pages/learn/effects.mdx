@@ -5,6 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Audio Effects
 
@@ -33,7 +34,7 @@ The signal chain in Strudel is as follows:
     - This is where the main (volume) ADSR happens
   - A lowpass filter (`lpf`)
   - A highpass filter (`hpf`)
-  - A bandpass filter (`bandpass`)
+  - A bandpass filter (`bpf`)
   - A vowel filter (`vowel`)
   - Sample rate reduction (`coarse`)
   - Bit crushing (`crush`)
@@ -150,63 +151,63 @@ Each filter has 2 parameters:
 
 ## lpf
 
-<JsDoc client:idle name="lpf" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lpf']} h={0} />
 
 ## lpq
 
-<JsDoc client:idle name="lpq" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lpq']} h={0} />
 
 ## hpf
 
-<JsDoc client:idle name="hpf" h={0} />
+<JsDoc client:idle entity={docs['Pattern#hpf']} h={0} />
 
 ## hpq
 
-<JsDoc client:idle name="hpq" h={0} />
+<JsDoc client:idle entity={docs['Pattern#hpq']} h={0} />
 
 ## bpf
 
-<JsDoc client:idle name="bpf" h={0} />
+<JsDoc client:idle entity={docs['Pattern#bpf']} h={0} />
 
 ## bpq
 
-<JsDoc client:idle name="bpq" h={0} />
+<JsDoc client:idle entity={docs['Pattern#bpq']} h={0} />
 
 ## ftype
 
-<JsDoc client:idle name="ftype" h={0} />
+<JsDoc client:idle entity={docs['Pattern#ftype']} h={0} />
 
 ## vowel
 
-<JsDoc client:idle name="vowel" h={0} />
+<JsDoc client:idle entity={docs['Pattern#vowel']} h={0} />
 
 # Amplitude Modulation
 
 Amplitude modulation changes the amplitude (gain) periodically over time.
 
-## am
+## tremolo
 
-<JsDoc client:idle name="am" h={0} />
+<JsDoc client:idle entity={docs['Pattern#tremolo']} h={0} />
 
 ## tremolosync
 
-<JsDoc client:idle name="tremolosync" h={0} />
+<JsDoc client:idle entity={docs['Pattern#tremolosync']} h={0} />
 
 ## tremolodepth
 
-<JsDoc client:idle name="tremolodepth" h={0} />
+<JsDoc client:idle entity={docs['Pattern#tremolodepth']} h={0} />
 
 ## tremoloskew
 
-<JsDoc client:idle name="tremoloskew" h={0} />
+<JsDoc client:idle entity={docs['Pattern#tremoloskew']} h={0} />
 
 ## tremolophase
 
-<JsDoc client:idle name="tremolophase" h={0} />
+<JsDoc client:idle entity={docs['Pattern#tremolophase']} h={0} />
 
 ## tremoloshape
 
-<JsDoc client:idle name="tremoloshape" h={0} />
+<JsDoc client:idle entity={docs['Pattern#tremoloshape']} h={0} />
 
 # Amplitude Envelope
 
@@ -219,23 +220,23 @@ Strudel uses ADSR envelopes, which are probably the most common way to describe 
 
 ## attack
 
-<JsDoc client:idle name="attack" h={0} />
+<JsDoc client:idle entity={docs['Pattern#attack']} h={0} />
 
 ## decay
 
-<JsDoc client:idle name="decay" h={0} />
+<JsDoc client:idle entity={docs['Pattern#decay']} h={0} />
 
 ## sustain
 
-<JsDoc client:idle name="sustain" h={0} />
+<JsDoc client:idle entity={docs['Pattern#sustain']} h={0} />
 
 ## release
 
-<JsDoc client:idle name="release" h={0} />
+<JsDoc client:idle entity={docs['Pattern#release']} h={0} />
 
 ## adsr
 
-<JsDoc client:idle name="adsr" h={0} />
+<JsDoc client:idle entity={docs['Pattern#adsr']} h={0} />
 
 # Filter Envelope
 
@@ -271,23 +272,23 @@ There is one filter envelope for each filter type and thus one set of envelope f
 
 ## lpattack
 
-<JsDoc client:idle name="lpattack" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lpattack']} h={0} />
 
 ## lpdecay
 
-<JsDoc client:idle name="lpdecay" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lpdecay']} h={0} />
 
 ## lpsustain
 
-<JsDoc client:idle name="lpsustain" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lpsustain']} h={0} />
 
 ## lprelease
 
-<JsDoc client:idle name="lprelease" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lprelease']} h={0} />
 
 ## lpenv
 
-<JsDoc client:idle name="lpenv" h={0} />
+<JsDoc client:idle entity={docs['Pattern#lpenv']} h={0} />
 
 # Pitch Envelope
 
@@ -321,77 +322,77 @@ Let's break down all pitch envelope controls:
 
 ## pattack
 
-<JsDoc client:idle name="pattack" h={0} />
+<JsDoc client:idle entity={docs['Pattern#pattack']} h={0} />
 
 ## pdecay
 
-<JsDoc client:idle name="pdecay" h={0} />
+<JsDoc client:idle entity={docs['Pattern#pdecay']} h={0} />
 
 ## prelease
 
-<JsDoc client:idle name="prelease" h={0} />
+<JsDoc client:idle entity={docs['Pattern#prelease']} h={0} />
 
 ## penv
 
-<JsDoc client:idle name="penv" h={0} />
+<JsDoc client:idle entity={docs['Pattern#penv']} h={0} />
 
 ## pcurve
 
-<JsDoc client:idle name="pcurve" h={0} />
+<JsDoc client:idle entity={docs['Pattern#pcurve']} h={0} />
 
 ## panchor
 
-<JsDoc client:idle name="panchor" h={0} />
+<JsDoc client:idle entity={docs['Pattern#panchor']} h={0} />
 
 # Dynamics
 
 ## gain
 
-<JsDoc client:idle name="gain" h={0} />
+<JsDoc client:idle entity={docs['Pattern#gain']} h={0} />
 
 ## velocity
 
-<JsDoc client:idle name="velocity" h={0} />
+<JsDoc client:idle entity={docs['Pattern#velocity']} h={0} />
 
 ## compressor
 
-<JsDoc client:idle name="compressor" h={0} />
+<JsDoc client:idle entity={docs['Pattern#compressor']} h={0} />
 
 ## postgain
 
-<JsDoc client:idle name="postgain" h={0} />
+<JsDoc client:idle entity={docs['Pattern#postgain']} h={0} />
 
 ## xfade
 
-<JsDoc client:idle name="xfade" h={0} />
+<JsDoc client:idle entity={docs['xfade']} h={0} />
 
 # Panning
 
 ## jux
 
-<JsDoc client:idle name="jux" h={0} />
+<JsDoc client:idle entity={docs['jux']} h={0} />
 
 ## juxBy
 
-<JsDoc client:idle name="juxBy" h={0} />
+<JsDoc client:idle entity={docs['juxBy']} h={0} />
 
 ## pan
 
-<JsDoc client:idle name="pan" h={0} />
+<JsDoc client:idle entity={docs['Pattern#pan']} h={0} />
 
 # Waveshaping
 
 ## coarse
 
-<JsDoc client:idle name="coarse" h={0} />
+<JsDoc client:idle entity={docs['Pattern#coarse']} h={0} />
 
 ## crush
 
-<JsDoc client:idle name="crush" h={0} />
+<JsDoc client:idle entity={docs['Pattern#crush']} h={0} />
 
 ## distort
 
-<JsDoc client:idle name="distort" h={0} />
+<JsDoc client:idle entity={docs['Pattern#distort']} h={0} />
 
 # Global Effects
 
@@ -402,78 +403,78 @@ global effects use the same chain for all events of the same orbit:
 
 ## orbit
 
-<JsDoc client:idle name="orbit" h={0} />
+<JsDoc client:idle entity={docs['Pattern#orbit']} h={0} />
 
 ## Delay
 
 ### delay
 
-<JsDoc client:idle name="delay" h={0} />
+<JsDoc client:idle entity={docs['Pattern#delay']} h={0} />
 
 ### delaytime
 
-<JsDoc client:idle name="delaytime" h={0} />
+<JsDoc client:idle entity={docs['Pattern#delaytime']} h={0} />
 
 ### delayfeedback
 
-<JsDoc client:idle name="delayfeedback" h={0} />
+<JsDoc client:idle entity={docs['Pattern#delayfeedback']} h={0} />
 
 ## Reverb
 
 ### room
 
-<JsDoc client:idle name="room" h={0} />
+<JsDoc client:idle entity={docs['Pattern#room']} h={0} />
 
 ### roomsize
 
-<JsDoc client:idle name="roomsize" h={0} />
+<JsDoc client:idle entity={docs['Pattern#roomsize']} h={0} />
 
 ### roomfade
 
-<JsDoc client:idle name="roomfade" h={0} />
+<JsDoc client:idle entity={docs['Pattern#roomfade']} h={0} />
 
 ### roomlp
 
-<JsDoc client:idle name="roomlp" h={0} />
+<JsDoc client:idle entity={docs['Pattern#roomlp']} h={0} />
 
 ### roomdim
 
-<JsDoc client:idle name="roomdim" h={0} />
+<JsDoc client:idle entity={docs['Pattern#roomdim']} h={0} />
 
 ### iresponse
 
-<JsDoc client:idle name="iresponse" h={0} />
+<JsDoc client:idle entity={docs['Pattern#iresponse']} h={0} />
 
 ## Phaser
 
 ### phaser
 
-<JsDoc client:idle name="phaser" h={0} />
+<JsDoc client:idle entity={docs['Pattern#phaser']} h={0} />
 
 ### phaserdepth
 
-<JsDoc client:idle name="phaserdepth" h={0} />
+<JsDoc client:idle entity={docs['Pattern#phaserdepth']} h={0} />
 
 ### phasercenter
 
-<JsDoc client:idle name="phasercenter" h={0} />
+<JsDoc client:idle entity={docs['Pattern#phasercenter']} h={0} />
 
 ### phasersweep
 
-<JsDoc client:idle name="phasersweep" h={0} />
+<JsDoc client:idle entity={docs['Pattern#phasersweep']} h={0} />
 
 ## Duck
 
 ### duckorbit
 
-<JsDoc client:idle name="duckorbit" h={0} />
+<JsDoc client:idle entity={docs['Pattern#duckorbit']} h={0} />
 
 ### duckattack
 
-<JsDoc client:idle name="duckattack" h={0} />
+<JsDoc client:idle entity={docs['Pattern#duckattack']} h={0} />
 
 ### duckdepth
 
-<JsDoc client:idle name="duckdepth" h={0} />
+<JsDoc client:idle entity={docs['Pattern#duckdepth']} h={0} />
 
 Next, we'll look at input / output via [MIDI, OSC and other methods](/learn/input-output).

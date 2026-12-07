@@ -4,15 +4,30 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { logger } from './logger.mjs';
-import { Pattern, pure, register, reify } from './pattern.mjs';
+import { Pattern, pure, register, reify, logger, stack, slowcat, Fraction, sequence, lcm } from '@strudel/pattern';
 
+/**
+ * Creates the implementation for control functions
+ *
+ * The resulting function  either accepts {@link Pattern} as the first argument, or any value plus a {@link Pattern} as the second argument. Will return said pattern with controls added to the {@link Hap}s.
+ *
+ * @param {string | string[]} names
+ * @returns {function(*,Pattern):Pattern}
+ */
 export function createParam(names) {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
   const name = names[0];
 
-  // todo: make this less confusing
+  /**
+   * Normalises a map of key-value pairs.
+   *
+   * sets name = xs.value if xs is an object, or name = xs if a string
+   * then removes xs.value from the key-value pair and returns it.
+   *
+   * @param {string | object} xs key value paars
+   * @returns {object}
+   */
   const withVal = (xs) => {
     let bag;
     // check if we have an object with an unnamed control (.value)
@@ -37,7 +52,13 @@ export function createParam(names) {
     }
   };
 
-  // todo: make this less confusing
+  /**
+   * Returns a {@link Pattern} with name: value set as meta data in the value of each {@link Hap}
+   *
+   * @param {*} value
+   * @param {Pattern} [pat] pattern
+   * @returns {Pattern}
+   */
   const func = function (value, pat) {
     if (!pat) {
       return reify(value).withValue(withVal);
@@ -56,10 +77,27 @@ export function createParam(names) {
 // maps control alias names to the "main" control name
 const controlAlias = new Map();
 
+/**
+ * checks if a given control is registered
+ * @global
+ * @param {string} name of the control
+ * @returns {boolean}
+ */
 export function isControlName(name) {
   return controlAlias.has(name);
 }
 
+/**
+ * registers a control.
+ *
+ * Calls {@link createParam} to create a function that adds all `names` to the {@link Hap} of a {@link Pattern}.
+ *
+ * Then registers it along with all its aliases as a method of {@link Pattern}
+ *
+ * @param {string | string[]} names
+ * @param  {...string[]} aliases
+ * @returns {object} key-value pairs with all `aliases` asigned to the newly created function.
+ */
 export function registerControl(names, ...aliases) {
   const name = Array.isArray(names) ? names[0] : names;
   let bag = {};
@@ -73,6 +111,28 @@ export function registerControl(names, ...aliases) {
   return bag;
 }
 
+// Constructs a superdirt effect bus control
+const sdbus = register('sdbus', function (busid, control_name, busval, pat) {
+  return pat[control_name]('c' + busid).withValue((val) => {
+    const newval = { ...val };
+    newval['^' + control_name] = [busid, busval];
+    return newval;
+  });
+});
+
+/**
+ * Constructs a matrix of new controls by `aliases x maxControls`.
+ *
+ * Calls {@link registerControl} to register these new functions.
+ *
+ * @param {string | string[]} names
+ * @param {number} maxControls
+ * @param {...string[]} aliases
+ * @returns {object}
+ *
+ * @example
+ * //const const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2, fm3, fm4, fm5, fm6, fm7, fm8 } = registerMultiControl(['fmi', 'fmh'], 8, 'fm');
+ */
 export function registerMultiControl(names, maxControls, ...aliases) {
   names = Array.isArray(names) ? names : [names];
   let bag = {};
@@ -82,7 +142,7 @@ export function registerMultiControl(names, maxControls, ...aliases) {
     if (i === 1) {
       // adds e.g. fm1 as an alias for fm
       const aliases1 = theseAliases.map((a) => `${a}1`);
-      const names1 = theseNames.map((n) => `${n}1`);
+      const names1 = [`${theseNames[0]}1`];
       theseAliases = theseAliases.concat(aliases1).concat(names1);
     } else {
       theseAliases = theseAliases.map((a) => `${a}${i}`);
@@ -99,9 +159,11 @@ export function registerMultiControl(names, maxControls, ...aliases) {
  * separated by ':'.
  *
  * @name s
- * @tags samples
+ * @tags superdough, samples
  * @param {string | Pattern} sound The sound / pattern of sounds to pick
  * @synonyms sound
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd hh")
  * @example
@@ -114,11 +176,13 @@ export const { s, sound } = registerControl(['s', 'n', 'gain'], 'sound');
  * Position in the wavetable of the wavetable oscillator
  *
  * @name wt
- * @tags fx
+ * @tags wavetable, superdough
  * @param {number | Pattern} position Position in the wavetable from 0 to 1
  * @synonyms wavetablePosition
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
- * s("squelch").bank("wt_digital").seg(8).note("F1").wt("0 0.25 0.5 0.75 1")
+ * s("wt_digital").seg(8).note("F1").wt("0 0.25 0.5 0.75 1")
  */
 export const { wt, wavetablePosition } = registerControl('wt', 'wavetablePosition');
 
@@ -126,7 +190,9 @@ export const { wt, wavetablePosition } = registerControl('wt', 'wavetablePositio
  * Amount of envelope applied wavetable oscillator's position envelope
  *
  * @name wtenv
- * @tags fx
+ * @tags wavetable, envelope, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} amount between 0 and 1
  */
 export const { wtenv } = registerControl('wtenv');
@@ -134,8 +200,10 @@ export const { wtenv } = registerControl('wtenv');
  * Attack time of the wavetable oscillator's position envelope
  *
  * @name wtattack
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms wtatt
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} time attack time in seconds
  */
 export const { wtattack, wtatt } = registerControl('wtattack', 'wtatt');
@@ -144,9 +212,12 @@ export const { wtattack, wtatt } = registerControl('wtattack', 'wtatt');
  * Decay time of the wavetable oscillator's position envelope
  *
  * @name wtdecay
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms wtdec
  * @param {number | Pattern} time decay time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
  */
 export const { wtdecay, wtdec } = registerControl('wtdecay', 'wtdec');
 
@@ -154,9 +225,11 @@ export const { wtdecay, wtdec } = registerControl('wtdecay', 'wtdec');
  * Sustain time of the wavetable oscillator's position envelope
  *
  * @name wtsustain
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms wtsus
  * @param {number | Pattern} gain sustain level (0 to 1)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtsustain, wtsus } = registerControl('wtsustain', 'wtsus');
 
@@ -164,9 +237,11 @@ export const { wtsustain, wtsus } = registerControl('wtsustain', 'wtsus');
  * Release time of the wavetable oscillator's position envelope
  *
  * @name wtrelease
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms wtrel
  * @param {number | Pattern} time release time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtrelease, wtrel } = registerControl('wtrelease', 'wtrel');
 
@@ -174,16 +249,20 @@ export const { wtrelease, wtrel } = registerControl('wtrelease', 'wtrel');
  * Rate of the LFO for the wavetable oscillator's position
  *
  * @name wtrate
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} rate rate in hertz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtrate } = registerControl('wtrate');
 /**
  * cycle synced rate of the LFO for the wavetable oscillator's position
  *
  * @name wtsync
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} rate rate in cycles
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtsync } = registerControl('wtsync');
 
@@ -191,8 +270,10 @@ export const { wtsync } = registerControl('wtsync');
  * Depth of the LFO for the wavetable oscillator's position
  *
  * @name wtdepth
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtdepth } = registerControl('wtdepth');
 
@@ -200,8 +281,10 @@ export const { wtdepth } = registerControl('wtdepth');
  * Shape of the LFO for the wavetable oscillator's position
  *
  * @name wtshape
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} shape Shape of the lfo (0, 1, 2, ..)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtshape } = registerControl('wtshape');
 
@@ -209,8 +292,10 @@ export const { wtshape } = registerControl('wtshape');
  * DC offset of the LFO for the wavetable oscillator's position
  *
  * @name wtdc
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} dcoffset dc offset. set to 0 for unipolar
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtdc } = registerControl('wtdc');
 
@@ -218,8 +303,10 @@ export const { wtdc } = registerControl('wtdc');
  * Skew of the LFO for the wavetable oscillator's position
  *
  * @name wtskew
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} skew How much to bend the LFO shape
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { wtskew } = registerControl('wtskew');
 
@@ -227,9 +314,11 @@ export const { wtskew } = registerControl('wtskew');
  * Amount of warp (alteration of the waveform) to apply to the wavetable oscillator
  *
  * @name warp
- * @tags fx
+ * @tags wavetable, superdough
  * @param {number | Pattern} amount Warp of the wavetable from 0 to 1
  * @synonyms wavetableWarp
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("basique").bank("wt_digital").seg(8).note("F1").warp("0 0.25 0.5 0.75 1")
  *   .warpmode("spin")
@@ -240,9 +329,11 @@ export const { warp, wavetableWarp } = registerControl('warp', 'wavetableWarp');
  * Attack time of the wavetable oscillator's warp envelope
  *
  * @name warpattack
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms warpatt
  * @param {number | Pattern} time attack time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { warpattack, warpatt } = registerControl('warpattack', 'warpatt');
 
@@ -250,9 +341,11 @@ export const { warpattack, warpatt } = registerControl('warpattack', 'warpatt');
  * Decay time of the wavetable oscillator's warp envelope
  *
  * @name warpdecay
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms warpdec
  * @param {number | Pattern} time decay time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { warpdecay, warpdec } = registerControl('warpdecay', 'warpdec');
 
@@ -260,8 +353,10 @@ export const { warpdecay, warpdec } = registerControl('warpdecay', 'warpdec');
  * Sustain time of the wavetable oscillator's warp envelope
  *
  * @name warpsustain
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms warpsus
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} gain sustain level (0 to 1)
  */
 export const { warpsustain, warpsus } = registerControl('warpsustain', 'warpsus');
@@ -270,8 +365,10 @@ export const { warpsustain, warpsus } = registerControl('warpsustain', 'warpsus'
  * Release time of the wavetable oscillator's warp envelope
  *
  * @name warprelease
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @synonyms warprel
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} time release time in seconds
  */
 export const { warprelease, warprel } = registerControl('warprelease', 'warprel');
@@ -280,7 +377,9 @@ export const { warprelease, warprel } = registerControl('warprelease', 'warprel'
  * Rate of the LFO for the wavetable oscillator's warp
  *
  * @name warprate
- * @tags fx
+ * @tags wavetable, lfo, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} rate rate in hertz
  */
 export const { warprate } = registerControl('warprate');
@@ -289,7 +388,9 @@ export const { warprate } = registerControl('warprate');
  * Depth of the LFO for the wavetable oscillator's warp
  *
  * @name warpdepth
- * @tags fx
+ * @tags wavetable, lfo, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} depth depth of modulation
  */
 export const { warpdepth } = registerControl('warpdepth');
@@ -298,7 +399,9 @@ export const { warpdepth } = registerControl('warpdepth');
  * Shape of the LFO for the wavetable oscillator's warp
  *
  * @name warpshape
- * @tags fx
+ * @tags wavetable, lfo, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} shape Shape of the lfo (0, 1, 2, ..)
  */
 export const { warpshape } = registerControl('warpshape');
@@ -307,7 +410,9 @@ export const { warpshape } = registerControl('warpshape');
  * DC offset of the LFO for the wavetable oscillator's warp
  *
  * @name warpdc
- * @tags fx
+ * @tags wavetable, lfo, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} dcoffset dc offset. set to 0 for unipolar
  */
 export const { warpdc } = registerControl('warpdc');
@@ -316,7 +421,9 @@ export const { warpdc } = registerControl('warpdc');
  * Skew of the LFO for the wavetable oscillator's warp
  *
  * @name warpskew
- * @tags fx
+ * @tags wavetable, lfo, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @param {number | Pattern} skew How much to bend the LFO shape
  */
 export const { warpskew } = registerControl('warpskew');
@@ -328,9 +435,11 @@ export const { warpskew } = registerControl('warpskew');
  * spin, chaos, primes, binary, brownian, reciprocal, wormhole, logistic, sigmoid, fractal, flip
  *
  * @name warpmode
- * @tags fx
+ * @tags wavetable, superdough
  * @param {number | string | Pattern} mode Warp mode
  * @synonyms wavetableWarpMode
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("morgana").bank("wt_digital").seg(8).note("F1").warp("0 0.25 0.5 0.75 1")
  *   .warpmode("<asym bendp spin logistic sync wormhole brownian>*2")
@@ -342,9 +451,11 @@ export const { warpmode, wavetableWarpMode } = registerControl('warpmode', 'wave
  * Amount of randomness of the initial phase of the wavetable oscillator.
  *
  * @name wtphaserand
- * @tags fx
+ * @tags wavetable, superdough
  * @param {number | Pattern} amount Randomness of the initial phase. Between 0 (not random) and 1 (fully random)
  * @synonyms wavetablePhaseRand
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("basique").bank("wt_digital").seg(16).wtphaserand("<0 1>")
  *
@@ -355,8 +466,10 @@ export const { wtphaserand, wavetablePhaseRand } = registerControl('wtphaserand'
  * Amount of envelope applied wavetable oscillator's position envelope
  *
  * @name warpenv
- * @tags fx
+ * @tags wavetable, envelope, superdough
  * @param {number | Pattern} amount between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { warpenv } = registerControl('warpenv');
 
@@ -364,8 +477,10 @@ export const { warpenv } = registerControl('warpenv');
  * cycle synced rate of the LFO for the wavetable warp position
  *
  * @name warpsync
- * @tags fx
+ * @tags wavetable, lfo, superdough
  * @param {number | Pattern} rate rate in cycles
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { warpsync } = registerControl('warpsync');
 
@@ -375,24 +490,41 @@ export const { warpsync } = registerControl('warpsync');
  * @name source
  * @tags external_io, superdough
  * @synonyms src
- * @param {function} getSource
- * @synonyms src
- *
+ * @param {Function} getSource
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { source, src } = registerControl('source', 'src');
 /**
- * Selects the given index from the sample map.
- * Numbers too high will wrap around.
- * `n` can also be used to play midi numbers, but it is recommended to use `note` instead.
+ * Selects the given index:
+ *  - for samples, it picks the sample by index, with wrap around
+ *  - for scales, it picks the scale degree
+ *  - for voicings, it picks the voice index
  *
  * @name n
- * @tags samples
+ * @tags superdough, samples, tonal
  * @param {number | Pattern} value sample index starting from 0
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*6").n("<0 1>")
  */
 // also see https://codeberg.org/uzu/strudel/pulls/63
 export const { n } = registerControl('n');
+
+/**
+ * Selects the given degree. Currently used in `xen` and `tune`:
+ *
+ * @name i
+ * @tags tonal
+ * @param {number | Pattern} value
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * i("0 1 2 3 4 5 6 7").xen("<5edo 10edo 15edo hexany15>")
+ */
+export const { i } = registerControl('i');
+
 /**
  * Plays the given note name or midi number. A note name consists of
  *
@@ -405,7 +537,9 @@ export const { n } = registerControl('n');
  * You can also use midi numbers instead of note names, where 69 is mapped to A4 440Hz in 12EDO.
  *
  * @name note
- * @tags music_theory
+ * @tags tonal
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c a f e")
  * @example
@@ -424,6 +558,8 @@ export const { note } = registerControl(['note', 'n']);
  * @tags samples, superdirt
  * @param {number | Pattern} amount acceleration.
  * @superdirtOnly
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("sax").accelerate("<0 1 2 4 8 16>").slow(2).osc()
  *
@@ -433,8 +569,10 @@ export const { accelerate } = registerControl('accelerate');
  * Sets the velocity from 0 to 1. Is multiplied together with gain.
  *
  * @name velocity
- * @tags fx, superdough, supradough
+ * @tags amplitude, superdough
  * @synonyms vel
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8")
  * .gain(".4!2 1 .4!2 1 .4 1")
@@ -445,8 +583,10 @@ export const { velocity, vel } = registerControl('velocity', 'vel');
  * Controls the gain by an exponential amount.
  *
  * @name gain
- * @tags fx, superdough, supradough
+ * @tags amplitude, superdough
  * @param {number | Pattern} amount gain.
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").gain(".4!2 1 .4!2 1 .4 1").fast(2)
  *
@@ -456,7 +596,9 @@ export const { gain } = registerControl('gain');
  * Gain applied after all effects have been processed.
  *
  * @name postgain
- * @tags fx, superdough, supradough
+ * @tags amplitude, superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8")
  * .compressor("-20:20:10:.002:.02").postgain(1.5)
@@ -467,26 +609,16 @@ export const { postgain } = registerControl('postgain');
  * Like `gain`, but linear.
  *
  * @name amp
- * @tags fx, superdirt
+ * @tags amplitude, superdirt
  * @param {number | Pattern} amount gain.
  * @superdirtOnly
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd*8").amp(".1*2 .5 .1*2 .5 .1 .5").osc()
  *
  */
 export const { amp } = registerControl('amp');
-/**
- * Amplitude envelope attack time: Specifies how long it takes for the sound to reach its peak value, relative to the onset.
- *
- * @name attack
- * @tags fx, superdough, supradough
- * @param {number | Pattern} attack time in seconds.
- * @synonyms att
- * @example
- * note("c3 e3 f3 g3").attack("<0 .1 .5>")
- *
- */
-export const { attack, att } = registerControl('attack', 'att');
 
 /**
  * Sets the Frequency Modulation Harmonicity Ratio.
@@ -498,8 +630,9 @@ export const { attack, att } = registerControl('attack', 'att');
  * any of the 8 individual FMs (e.g. `fmh2`)
  *
  * @name fmh
- * @tags fx, superdough, supradough
+ * @tags fm, superdough
  * @param {number | Pattern} harmonicity
+ * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
  * .fm(4)
@@ -518,10 +651,11 @@ export const { fmh, fmh1, fmh2, fmh3, fmh4, fmh5, fmh6, fmh7, fmh8 } = registerM
  * each other with matrix commands like `fm13`, which would send `fm1` back into
  * `fm3`
  *
- * @name fmi
- * @tags fx, superdough, supradough
+ * @name fm
+ * @tags fm, superdough
  * @param {number | Pattern} brightness modulation index
- * @synonyms fm
+ * @synonyms fmi
+ * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
  * .fm("<0 1 2 8 32>")
@@ -543,8 +677,10 @@ export const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2
  * any of the 8 individual FMs (e.g. `fmenv4`)
  *
  * @name fmenv
- * @tags fx, superdough, supradough
+ * @tags fm, envelope, superdough
  * @param {number | Pattern} type lin | exp
+ * @synonyms fme
+ * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
  * .fm(4)
@@ -554,9 +690,10 @@ export const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2
  * ._scope()
  *
  */
-export const { fmenv, fmenv1, fmenv2, fmenv3, fmenv4, fmenv5, fmenv6, fmenv7, fmenv8 } = registerMultiControl(
+export const { fmenv, fmenv1, fmenv2, fmenv3, fmenv4, fmenv5, fmenv6, fmenv7, fmenv8, fme } = registerMultiControl(
   'fmenv',
   8,
+  'fme',
 );
 
 /**
@@ -566,9 +703,10 @@ export const { fmenv, fmenv1, fmenv2, fmenv3, fmenv4, fmenv5, fmenv6, fmenv7, fm
  * any of the 8 individual FMs (e.g. `fmatt5`)
  *
  * @name fmattack
- * @tags fx, superdough, supradough
+ * @tags fm, envelope, superdough
  * @synonyms fmatt
  * @param {number | Pattern} time attack time
+ * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
  * .fm(4)
@@ -604,8 +742,9 @@ export const {
  * any of the 8 individual FMs (e.g. `fmwave6`)
  *
  * @name fmwave
- * @tags fx, superdough, supradough
+ * @tags fm, superdough
  * @param {number | Pattern} wave waveform
+ * @memberof Pattern.prototype
  * @example
  * n("0 1 2 3".fast(4)).scale("d:minor").s("sine").fmwave("<sine square sawtooth crackle>").fm(4).fmh(2.01)
  * @example
@@ -624,9 +763,10 @@ export const { fmwave, fmwave1, fmwave2, fmwave3, fmwave4, fmwave5, fmwave6, fmw
  * any of the 8 individual FMs (e.g. `fmdec6`)
  *
  * @name fmdecay
- * @tags fx, superdough, supradough
+ * @tags fm, envelope, superdough
  * @synonyms fmdec
  * @param {number | Pattern} time decay time
+ * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
  * .fm(4)
@@ -663,9 +803,10 @@ export const {
  * any of the 8 individual FMs (e.g. `fmsus7`)
  *
  * @name fmsustain
- * @tags fx, superdough, supradough
+ * @tags fm, envelope, superdough
  * @synonyms fmsus
  * @param {number | Pattern} level sustain level
+ * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
  * .fm(4)
@@ -702,10 +843,10 @@ export const {
  * any of the 8 individual FMs (e.g. `fmrel8`)
  *
  * @name fmrelease
- * @tags fx, superdough, supradough
+ * @tags fm, envelope, superdough
  * @synonyms fmrel
  * @param {number | Pattern} time release time
- *
+ * @memberof Pattern.prototype
  */
 export const {
   fmrelease,
@@ -745,6 +886,8 @@ for (let i = 0; i <= 8; i++) {
  * @name bank
  * @tags samples, superdough
  * @param {string | Pattern} bank the name of the bank
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").bank('RolandTR909') // = s("RolandTR909_bd RolandTR909_sd")
  *
@@ -755,8 +898,10 @@ export const { bank } = registerControl('bank');
  * mix control for the chorus effect
  *
  * @name chorus
- * @tags fx
+ * @tags pitch
  * @param {string | Pattern} chorus mix amount between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("d d a# a").s("sawtooth").chorus(.5)
  *
@@ -769,13 +914,30 @@ export const { analyze } = registerControl('analyze');
 export const { fft } = registerControl('fft');
 
 /**
+ * Amplitude envelope attack time: Specifies how long it takes for the sound to reach its peak value, relative to the onset.
+ *
+ * @name attack
+ * @tags amplitude, envelope, superdough
+ * @param {number | Pattern} attack time in seconds.
+ * @synonyms att
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * note("c3 e3 f3 g3").attack("<0 .1 .5>")
+ *
+ */
+export const { attack, att } = registerControl('attack', 'att');
+
+/**
  * Amplitude envelope decay time: the time it takes after the attack time to reach the sustain level.
  * Note that the decay is only audible if the sustain value is lower than 1.
  *
  * @name decay
- * @tags fx, superdough, supradough
+ * @tags amplitude, envelope, superdough
  * @param {number | Pattern} time decay time in seconds
  * @synonyms dec
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c3 e3 f3 g3").decay("<.1 .2 .3 .4>").sustain(0)
  *
@@ -785,9 +947,11 @@ export const { decay, dec } = registerControl('decay', 'dec');
  * Amplitude envelope sustain level: The level which is reached after attack / decay, being sustained until the offset.
  *
  * @name sustain
- * @tags fx, superdough, supradough
+ * @tags amplitude, envelope, superdough
  * @param {number | Pattern} gain sustain level between 0 and 1
  * @synonyms sus
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c3 e3 f3 g3").decay(.2).sustain("<0 .1 .4 .6 1>")
  *
@@ -797,9 +961,11 @@ export const { sustain, sus } = registerControl('sustain', 'sus');
  * Amplitude envelope release time: The time it takes after the offset to go from sustain level to zero.
  *
  * @name release
- * @tags fx, superdough, supradough
+ * @tags amplitude, envelope, superdough
  * @param {number | Pattern} time release time in seconds
  * @synonyms rel
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c3 e3 g3 c4").release("<0 .1 .4 .6 1>/2")
  *
@@ -812,9 +978,11 @@ export const { hold } = registerControl('hold');
  * can also optionally supply the 'bpq' parameter separated by ':'.
  *
  * @name bpf
- * @tags fx, superdough, supradough
+ * @tags filter, superdough
  * @param {number | Pattern} frequency center frequency
  * @synonyms bandf, bp
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*6").bpf("<1000 2000 4000 8000>")
  *
@@ -825,9 +993,11 @@ export const { bandf, bpf, bp } = registerControl(['bandf', 'bandq', 'bpenv'], '
  * Sets the **b**and-**p**ass **q**-factor (resonance).
  *
  * @name bpq
- * @tags fx, superdough, supradough
+ * @tags filter, superdough
  * @param {number | Pattern} q q factor
  * @synonyms bandq
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").bpf(500).bpq("<0 1 2 3>")
  *
@@ -838,10 +1008,11 @@ export const { bandq, bpq } = registerControl('bandq', 'bpq');
 /**
  * A pattern of numbers from 0 to 1. Skips the beginning of each sample, e.g. `0.25` to cut off the first quarter from each sample.
  *
- * @memberof Pattern
  * @name begin
  * @tags samples
  * @param {number | Pattern} amount between 0 and 1, where 1 is the length of the sample
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * samples({ rave: 'rave/AREUREADY.wav' }, 'github:tidalcycles/dirt-samples')
  * s("rave").begin("<0 .25 .5 .75>").fast(2)
@@ -851,10 +1022,11 @@ export const { begin } = registerControl('begin');
 /**
  * The same as .begin, but cuts off the end off each sample.
  *
- * @memberof Pattern
  * @name end
  * @tags samples
  * @param {number | Pattern} length 1 = whole sample, .5 = half sample, .25 = quarter sample etc..
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd*2,oh*4").end("<.1 .2 .5 1>").fast(2)
  *
@@ -868,6 +1040,8 @@ export const { end } = registerControl('end');
  * @name loop
  * @tags samples
  * @param {number | Pattern} on If 1, the sample is looped
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("casio").loop(1)
  *
@@ -882,6 +1056,8 @@ export const { loop } = registerControl('loop');
  * @tags samples
  * @param {number | Pattern} time between 0 and 1, where 1 is the length of the sample
  * @synonyms loopb
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("space").loop(1)
  * .loopBegin("<0 .125 .25>")._scope()
@@ -896,6 +1072,8 @@ export const { loopBegin, loopb } = registerControl('loopBegin', 'loopb');
  * @tags samples
  * @param {number | Pattern} time between 0 and 1, where 1 is the length of the sample
  * @synonyms loope
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("space").loop(1)
  * .loopEnd("<1 .75 .5 .25>")._scope()
@@ -905,8 +1083,10 @@ export const { loopEnd, loope } = registerControl('loopEnd', 'loope');
  * Bit crusher effect.
  *
  * @name crush
- * @tags fx, superdough, supradough
+ * @tags superdough
  * @param {number | Pattern} depth between 1 (for drastic reduction in bit-depth) to 16 (for barely no reduction).
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("<bd sd>,hh*3").fast(2).crush("<16 8 7 6 5 4 3 2>")
  *
@@ -917,8 +1097,10 @@ export const { crush } = registerControl('crush');
  * Fake-resampling for lowering the sample rate. Caution: This effect seems to only work in chromium based browsers
  *
  * @name coarse
- * @tags fx, superdough, supradough
+ * @tags superdough
  * @param {number | Pattern} factor 1 for original 2 for half, 3 for a third and so on.
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8").coarse("<1 4 8 16 32>")
  *
@@ -929,9 +1111,11 @@ export const { coarse } = registerControl('coarse');
  * Modulate the amplitude of a sound with a continuous waveform
  *
  * @name tremolo
- * @tags fx, superdough
+ * @tags amplitude, lfo, superdough
  * @synonyms trem
  * @param {number | Pattern} speed modulation speed in HZ
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("d d d# d".fast(4)).s("supersaw").tremolo("<3 2 100> ").tremoloskew("<.5>")
  *
@@ -942,9 +1126,11 @@ export const { tremolo, trem } = registerControl(['tremolo', 'tremolodepth', 'tr
  * Modulate the amplitude of a sound with a continuous waveform
  *
  * @name tremolosync
- * @tags fx, superdough
+ * @tags amplitude, lfo, superdough
  * @synonyms tremsync
  * @param {number | Pattern} cycles modulation speed in cycles
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("d d d# d".fast(4)).s("supersaw").tremolosync("4").tremoloskew("<1 .5 0>")
  *
@@ -958,9 +1144,11 @@ export const { tremolosync } = registerControl(
  * Depth of amplitude modulation
  *
  * @name tremolodepth
- * @tags fx, superdough
+ * @tags amplitude, lfo, superdough
  * @synonyms tremdepth
  * @param {number | Pattern} depth
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("a1 a1 a#1 a1".fast(4)).s("pulse").tremsync(4).tremolodepth("<1 2 .7>")
  *
@@ -970,9 +1158,11 @@ export const { tremolodepth } = registerControl('tremolodepth', 'tremdepth');
  * Alter the shape of the modulation waveform
  *
  * @name tremoloskew
- * @tags fx, superdough
+ * @tags amplitude, lfo, superdough
  * @synonyms tremskew
  * @param {number | Pattern} amount between 0 & 1, the shape of the waveform
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f a c e}%16").s("sawtooth").tremsync(4).tremoloskew("<.5 0 1>")
  *
@@ -983,9 +1173,11 @@ export const { tremoloskew } = registerControl('tremoloskew', 'tremskew');
  * Alter the phase of the modulation waveform
  *
  * @name tremolophase
- * @tags fx, superdough
+ * @tags amplitude, lfo, superdough
  * @synonyms tremphase
  * @param {number | Pattern} offset the offset in cycles of the modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f a c e}%16").s("sawtooth").tremsync(4).tremolophase("<0 .25 .66>")
  *
@@ -996,9 +1188,11 @@ export const { tremolophase } = registerControl('tremolophase', 'tremphase');
  * Shape of amplitude modulation
  *
  * @name tremoloshape
- * @tags fx, superdough
+ * @tags amplitude, lfo, superdough
  * @synonyms tremshape
  * @param {number | Pattern} shape tri | square | sine | saw | ramp
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f g c d}%16").tremsync(4).tremoloshape("<sine tri square>").s("sawtooth")
  *
@@ -1008,8 +1202,10 @@ export const { tremoloshape } = registerControl('tremoloshape', 'tremshape');
  * Filter overdrive for supported filter types
  *
  * @name drive
- * @tags fx, superdough
+ * @tags filter, superdough
  * @param {number | Pattern} amount
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f g g c d a a#}%16".sub(17)).s("supersaw").lpenv(8).lpf(150).lpq(.8).ftype('ladder').drive("<.5 4>")
  *
@@ -1022,9 +1218,11 @@ export const { drive } = registerControl('drive');
  * Can be applied to multiple orbits with the ':' mininotation, e.g. `duckorbit("2:3")`
  *
  * @name duckorbit
- * @tags fx, superdough
+ * @tags amplitude, orbit, superdough
  * @synonyms duck
  * @param {number | Pattern} orbit target orbit
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * $: n(run(16)).scale("c:minor:pentatonic").s("sawtooth").delay(.7).orbit(2)
  * $: s("bd:4!4").beat("0,4,8,11,14",16).duckorbit(2).duckattack(0.2).duckdepth(1)
@@ -1043,8 +1241,10 @@ export const { duck } = registerControl('duckorbit', 'duck');
  * Note: this requires first applying the effect to multiple orbits with e.g. `duckorbit("2:3")`.
  *
  * @name duckdepth
- * @tags fx, superdough
+ * @tags amplitude, orbit, superdough
  * @param {number | Pattern} depth depth of modulation from 0 to 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * stack( n(run(8)).scale("c:minor").s("sawtooth").delay(.7).orbit(2), s("bd:4!4").beat("0,4,8,11,14",16).duckorbit(2).duckattack(0.2).duckdepth("<1 .9 .6 0>"))
  * @example
@@ -1063,10 +1263,12 @@ export const { duckdepth } = registerControl('duckdepth');
  * Note: this requires first applying the effect to multiple orbits with e.g. `duckorbit("2:3")`.
  *
  * @name duckonset
- * @tags fx, superdough
+ * @tags amplitude, envelope, orbit, superdough
  * @synonyms duckons
  *
  * @param {number | Pattern} time The onset time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * // Clicks
  * sound: freq("63.2388").s("sine").orbit(2).gain(4)
@@ -1091,10 +1293,12 @@ export const { duckonset } = registerControl('duckonset', 'duckons');
  * Note: this requires first applying the effect to multiple orbits with e.g. `duckorbit("2:3")`.
  *
  * @name duckattack
- * @tags fx, superdough
- * @synonyms duckatt
+ * @tags amplitude, envelope, orbit, superdough
+ * @synonyms duckatt, datt
  *
  * @param {number | Pattern} time The attack time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * sound: n(run(8)).scale("c:minor").s("sawtooth").delay(.7).orbit(2)
  * ducker: s("bd:4!4").beat("0,4,8,11,14",16).duckorbit(2).duckattack("<0.2 0 0.4>").duckdepth(1)
@@ -1104,30 +1308,34 @@ export const { duckonset } = registerControl('duckonset', 'duckons');
  * ducker: s("bd:4!4").beat("0,4,8,11,14",16).duckorbit("2:5").duckattack("0.4:0.1")
  *
  */
-export const { duckattack } = registerControl('duckattack', 'duckatt');
+export const { duckattack } = registerControl('duckattack', 'duckatt', 'datt');
 
 /**
  * Create byte beats with custom expressions
  *
  * @name byteBeatExpression
- * @synonyms bbexpr
- * @tags fx
+ * @synonyms bbexpr, bb
+ * @tags superdough
  *
  * @param {number | Pattern} byteBeatExpression bitwise expression for creating bytebeat
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bytebeat").bbexpr('t*(t>>15^t>>66)')
  *
  */
-export const { byteBeatExpression, bbexpr } = registerControl('byteBeatExpression', 'bbexpr');
+export const { byteBeatExpression, bbexpr } = registerControl('byteBeatExpression', 'bbexpr', 'bb');
 
 /**
  * Create byte beats with custom expressions
  *
  * @name byteBeatStartTime
  * @synonyms bbst
- * @tags fx
+ * @tags superdough
  *
  * @param {number | Pattern} byteBeatStartTime in samples (t)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c3!8".add("{0 0 12 0 7 5 3}%8")).s("bytebeat:5").bbst("<3 1>".mul(10000))._scope()
  *
@@ -1138,10 +1346,12 @@ export const { byteBeatStartTime, bbst } = registerControl('byteBeatStartTime', 
  * Allows you to set the output channels on the interface
  *
  * @name channels
- * @tags external_io
+ * @tags external_io, superdough
  * @synonyms ch
  *
  * @param {number | Pattern} channels pattern the output channels
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("e a d b g").channels("3:4")
  *
@@ -1152,8 +1362,10 @@ export const { channels, ch } = registerControl('channels', 'ch');
  * Controls the pulsewidth of the pulse oscillator
  *
  * @name pw
- * @tags fx
+ * @tags superdough
  * @param {number | Pattern} pulsewidth
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f a c e}%16").s("pulse").pw(".8:1:.2")
  * @example
@@ -1165,34 +1377,40 @@ export const { pw } = registerControl(['pw', 'pwrate', 'pwsweep']);
  * Controls the lfo rate for the pulsewidth of the pulse oscillator
  *
  * @name pwrate
- * @tags fx
+ * @synonyms pwr
+ * @tags superdough, lfo
  * @param {number | Pattern} rate
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(run(8)).scale("D:pentatonic").s("pulse").pw("0.5").pwrate("<5 .1 25>").pwsweep("<0.3 .8>")
-
- *
  */
-export const { pwrate } = registerControl('pwrate');
+export const { pwrate } = registerControl('pwrate', 'pwr');
 
 /**
  * Controls the lfo sweep for the pulsewidth of the pulse oscillator
  *
  * @name pwsweep
- * @tags fx
+ * @synonyms pws
+ * @tags superdough, lfo
  * @param {number | Pattern} sweep
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(run(8)).scale("D:pentatonic").s("pulse").pw("0.5").pwrate("<5 .1 25>").pwsweep("<0.3 .8>")
  *
  */
-export const { pwsweep } = registerControl('pwsweep');
+export const { pwsweep } = registerControl('pwsweep', 'pws');
 
 /**
  * Phaser audio effect that approximates popular guitar pedals.
  *
  * @name phaser
- * @tags fx, superdough
+ * @tags superdough
  * @synonyms ph
  * @param {number | Pattern} speed speed of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(run(8)).scale("D:pentatonic").s("sawtooth").release(0.5)
  * .phaser("<1 2 4 8>")
@@ -1208,9 +1426,11 @@ export const { phaserrate, ph, phaser } = registerControl(
  * The frequency sweep range of the lfo for the phaser effect. Defaults to 2000
  *
  * @name phasersweep
- * @tags fx, superdough
+ * @tags superdough, lfo
  * @synonyms phs
  * @param {number | Pattern} phasersweep most useful values are between 0 and 4000
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(run(8)).scale("D:pentatonic").s("sawtooth").release(0.5)
  * .phaser(2).phasersweep("<800 2000 4000>")
@@ -1222,9 +1442,11 @@ export const { phasersweep, phs } = registerControl('phasersweep', 'phs');
  * The center frequency of the phaser in HZ. Defaults to 1000
  *
  * @name phasercenter
- * @tags fx, superdough
+ * @tags superdough
  * @synonyms phc
  * @param {number | Pattern} centerfrequency in HZ
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(run(8)).scale("D:pentatonic").s("sawtooth").release(0.5)
  * .phaser(2).phasercenter("<800 2000 4000>")
@@ -1237,9 +1459,11 @@ export const { phasercenter, phc } = registerControl('phasercenter', 'phc');
  * The amount the signal is affected by the phaser effect. Defaults to 0.75
  *
  * @name phaserdepth
- * @tags fx, superdough, superdirt
+ * @tags superdough, superdirt
  * @synonyms phd, phasdp
  * @param {number | Pattern} depth number between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(run(8)).scale("D:pentatonic").s("sawtooth").release(0.5)
  * .phaser(2).phaserdepth("<0 .5 .75 1>")
@@ -1249,34 +1473,49 @@ export const { phasercenter, phc } = registerControl('phasercenter', 'phc');
 export const { phaserdepth, phd, phasdp } = registerControl('phaserdepth', 'phd', 'phasdp');
 
 /**
- * Choose the channel the pattern is sent to in superdirt
+ * Choose the channel the pattern is sent to
  *
  * @name channel
- * @tags fx
+ * @tags superdough
  * @param {number | Pattern} channel channel number
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { channel } = registerControl('channel');
 /**
  * In the style of classic drum-machines, `cut` will stop a playing sample as soon as another samples with in same cutgroup is to be played. An example would be an open hi-hat followed by a closed one, essentially muting the open.
  *
  * @name cut
- * @tags fx
+ * @tags superdough
  * @param {number | Pattern} group cut group number
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("[oh hh]*4").cut(1)
  *
  */
 export const { cut } = registerControl('cut');
 /**
+ * Similar to 'cut', but notes that begin at the same time don't cut eachother off.
+ *
+ * @name scut
+ * @tags superdough
+ * @param {number | Pattern} group scut group number
+ * @example
+ * chord("C G").voicing().s("piano").scut(1)
+ */
+export const { scut, stackcut } = registerControl('scut', 'stackCut');
+/**
  * Applies the cutoff frequency of the **l**ow-**p**ass **f**ilter.
  *
  * When using mininotation, you can also optionally add the 'lpq' parameter, separated by ':'.
  *
  * @name lpf
- * @tags fx, superdough, supradough
+ * @tags filter, superdough
  * @param {number | Pattern} frequency audible between 0 and 20000
  * @synonyms cutoff, ctf, lp
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*6").lpf("<4000 2000 1000 500 200 100>")
  * @example
@@ -1288,9 +1527,11 @@ export const { cutoff, ctf, lpf, lp } = registerControl(['cutoff', 'resonance', 
 /**
  * Sets the lowpass filter envelope modulation depth.
  * @name lpenv
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} modulation depth of the lowpass filter envelope between 0 and _n_
  * @synonyms lpe
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1302,9 +1543,11 @@ export const { lpenv, lpe } = registerControl('lpenv', 'lpe');
 /**
  * Sets the highpass filter envelope modulation depth.
  * @name hpenv
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} modulation depth of the highpass filter envelope between 0 and _n_
  * @synonyms hpe
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1316,9 +1559,11 @@ export const { hpenv, hpe } = registerControl('hpenv', 'hpe');
 /**
  * Sets the bandpass filter envelope modulation depth.
  * @name bpenv
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} modulation depth of the bandpass filter envelope between 0 and _n_
  * @synonyms bpe
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1330,9 +1575,11 @@ export const { bpenv, bpe } = registerControl('bpenv', 'bpe');
 /**
  * Sets the attack duration for the lowpass filter envelope.
  * @name lpattack
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} attack time of the filter envelope
  * @synonyms lpa
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1344,9 +1591,11 @@ export const { lpattack, lpa } = registerControl('lpattack', 'lpa');
 /**
  * Sets the attack duration for the highpass filter envelope.
  * @name hpattack
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} attack time of the highpass filter envelope
  * @synonyms hpa
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1358,9 +1607,11 @@ export const { hpattack, hpa } = registerControl('hpattack', 'hpa');
 /**
  * Sets the attack duration for the bandpass filter envelope.
  * @name bpattack
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} attack time of the bandpass filter envelope
  * @synonyms bpa
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1372,9 +1623,11 @@ export const { bpattack, bpa } = registerControl('bpattack', 'bpa');
 /**
  * Sets the decay duration for the lowpass filter envelope.
  * @name lpdecay
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} decay time of the filter envelope
  * @synonyms lpd
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1386,9 +1639,11 @@ export const { lpdecay, lpd } = registerControl('lpdecay', 'lpd');
 /**
  * Sets the decay duration for the highpass filter envelope.
  * @name hpdecay
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} decay time of the highpass filter envelope
  * @synonyms hpd
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1401,9 +1656,11 @@ export const { hpdecay, hpd } = registerControl('hpdecay', 'hpd');
 /**
  * Sets the decay duration for the bandpass filter envelope.
  * @name bpdecay
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} decay time of the bandpass filter envelope
  * @synonyms bpd
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1416,9 +1673,11 @@ export const { bpdecay, bpd } = registerControl('bpdecay', 'bpd');
 /**
  * Sets the sustain amplitude for the lowpass filter envelope.
  * @name lpsustain
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} sustain amplitude of the lowpass filter envelope
  * @synonyms lps
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1431,9 +1690,11 @@ export const { lpsustain, lps } = registerControl('lpsustain', 'lps');
 /**
  * Sets the sustain amplitude for the highpass filter envelope.
  * @name hpsustain
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} sustain amplitude of the highpass filter envelope
  * @synonyms hps
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1446,9 +1707,11 @@ export const { hpsustain, hps } = registerControl('hpsustain', 'hps');
 /**
  * Sets the sustain amplitude for the bandpass filter envelope.
  * @name bpsustain
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} sustain amplitude of the bandpass filter envelope
  * @synonyms bps
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1461,9 +1724,11 @@ export const { bpsustain, bps } = registerControl('bpsustain', 'bps');
 /**
  * Sets the release time for the lowpass filter envelope.
  * @name lprelease
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} release time of the filter envelope
  * @synonyms lpr
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1477,9 +1742,11 @@ export const { lprelease, lpr } = registerControl('lprelease', 'lpr');
 /**
  * Sets the release time for the highpass filter envelope.
  * @name hprelease
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} release time of the highpass filter envelope
  * @synonyms hpr
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1493,9 +1760,11 @@ export const { hprelease, hpr } = registerControl('hprelease', 'hpr');
 /**
  * Sets the release time for the bandpass filter envelope.
  * @name bprelease
- * @tags fx, superdough, supradough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} release time of the bandpass filter envelope
  * @synonyms bpr
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c2 e2 f2 g2")
  * .sound('sawtooth')
@@ -1509,8 +1778,10 @@ export const { bprelease, bpr } = registerControl('bprelease', 'bpr');
 /**
  * Sets the filter type. The ladder filter is more aggressive. More types might be added in the future.
  * @name ftype
- * @tags fx
+ * @tags filter, superdough
  * @param {number | Pattern} type 12db (0), ladder (1), or 24db (2)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f g g c d a a#}%8").s("sawtooth").lpenv(4).lpf(500).ftype("<0 1 2>").lpq(1)
  * @example
@@ -1525,8 +1796,10 @@ export const { ftype } = registerControl('ftype');
 /**
  * controls the center of the filter envelope. 0 is unipolar positive, .5 is bipolar, 1 is unipolar negative
  * @name fanchor
- * @tags fx, superdough
+ * @tags filter, envelope, superdough
  * @param {number | Pattern} center 0 to 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("{f g g c d a a#}%8").s("sawtooth").lpf("{1000}%2")
  * .lpenv(8).fanchor("<0 .5 1>")
@@ -1538,9 +1811,11 @@ export const { fanchor } = registerControl('fanchor');
  * When using mininotation, you can also optionally add the 'hpq' parameter, separated by ':'.
  *
  * @name hpf
- * @tags fx, superdough, supradough
+ * @tags filter, superdough
  * @param {number | Pattern} frequency audible between 0 and 20000
  * @synonyms hp, hcutoff
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8").hpf("<4000 2000 1000 500 200 100>")
  * @example
@@ -1554,8 +1829,10 @@ export const { fanchor } = registerControl('fanchor');
  * Rate of the LFO for the lowpass filter
  *
  * @name lprate
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in hertz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).lprate("<4 8 2 1>")
  */
@@ -1565,8 +1842,10 @@ export const { lprate } = registerControl('lprate');
  * Cycle-synced rate of the LFO for the lowpass filter
  *
  * @name lpsync
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in cycles
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).lpsync("<4 8 2 1>")
  */
@@ -1576,8 +1855,10 @@ export const { lpsync } = registerControl('lpsync');
  * Depth of the LFO for the lowpass filter
  *
  * @name lpdepth
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).lpdepth("<1 .5 1.8 0>")
  */
@@ -1587,9 +1868,11 @@ export const { lpdepth } = registerControl('lpdepth');
  * Depth of the LFO for the lowpass filter, in HZ
  *
  * @name lpdepthfrequency
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @synonyms lpdepthfreq
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).lpdepthfrequency("<200 500 100 0>")
  */
@@ -1600,8 +1883,10 @@ export const { lpdepthfrequency, lpdepthfreq } = registerControl('lpdepthfrequen
  * Shape of the LFO for the lowpass filter
  *
  * @name lpshape
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} shape Shape of the lfo (0, 1, 2, ..)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { lpshape } = registerControl('lpshape');
 
@@ -1609,8 +1894,10 @@ export const { lpshape } = registerControl('lpshape');
  * DC offset of the LFO for the lowpass filter
  *
  * @name lpdc
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} dcoffset dc offset. set to 0 for unipolar
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { lpdc } = registerControl('lpdc');
 
@@ -1618,8 +1905,10 @@ export const { lpdc } = registerControl('lpdc');
  * Skew of the LFO for the lowpass filter
  *
  * @name lpskew
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} skew How much to bend the LFO shape
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { lpskew } = registerControl('lpskew');
 
@@ -1627,8 +1916,10 @@ export const { lpskew } = registerControl('lpskew');
  * Rate of the LFO for the bandpass filter
  *
  * @name bprate
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in hertz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bprate } = registerControl('bprate');
 
@@ -1636,8 +1927,10 @@ export const { bprate } = registerControl('bprate');
  * Cycle-synced rate of the LFO for the bandpass filter
  *
  * @name bpsync
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in cycles
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bpsync } = registerControl('bpsync');
 
@@ -1645,8 +1938,10 @@ export const { bpsync } = registerControl('bpsync');
  * Depth of the LFO for the bandpass filter
  *
  * @name bpdepth
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bpdepth } = registerControl('bpdepth');
 
@@ -1654,9 +1949,11 @@ export const { bpdepth } = registerControl('bpdepth');
  * Depth of the LFO for the bandpass filter, in HZ
  *
  * @name bpdepthfrequency
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @synonyms bpdepthfreq
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).bpdepthfrequency("<200 500 100 0>")
  */
@@ -1667,8 +1964,10 @@ export const { bpdepthfrequency, bpdepthfreq } = registerControl('bpdepthfrequen
  * Shape of the LFO for the bandpass filter
  *
  * @name bpshape
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} shape Shape of the lfo (0, 1, 2, ..)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bpshape } = registerControl('bpshape');
 
@@ -1676,8 +1975,10 @@ export const { bpshape } = registerControl('bpshape');
  * DC offset of the LFO for the bandpass filter
  *
  * @name bpdc
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} dcoffset dc offset. set to 0 for unipolar
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bpdc } = registerControl('bpdc');
 
@@ -1685,8 +1986,10 @@ export const { bpdc } = registerControl('bpdc');
  * Skew of the LFO for the bandpass filter
  *
  * @name bpskew
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} skew How much to bend the LFO shape
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bpskew } = registerControl('bpskew');
 
@@ -1694,8 +1997,10 @@ export const { bpskew } = registerControl('bpskew');
  * Rate of the LFO for the highpass filter
  *
  * @name hprate
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in hertz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { hprate } = registerControl('hprate');
 
@@ -1703,8 +2008,10 @@ export const { hprate } = registerControl('hprate');
  * Cycle-synced rate of the LFO for the highpass filter
  *
  * @name hpsync
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in cycles
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { hpsync } = registerControl('hpsync');
 
@@ -1712,8 +2019,10 @@ export const { hpsync } = registerControl('hpsync');
  * Depth of the LFO for the highpass filter
  *
  * @name hpdepth
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { hpdepth } = registerControl('hpdepth');
 
@@ -1721,9 +2030,11 @@ export const { hpdepth } = registerControl('hpdepth');
  * Depth of the LFO for the hipass filter, in hz
  *
  * @name hpdepthfrequency
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @synonyms hpdepthfreq
  * @param {number | Pattern} depth depth of modulation
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).hpdepthfrequency("<200 500 100 0>")
  */
@@ -1734,8 +2045,10 @@ export const { hpdepthfrequency, hpdepthfreq } = registerControl('hpdepthfrequen
  * Shape of the LFO for the highpass filter
  *
  * @name hpshape
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} shape Shape of the lfo (0, 1, 2, ..)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { hpshape } = registerControl('hpshape');
 
@@ -1743,8 +2056,10 @@ export const { hpshape } = registerControl('hpshape');
  * DC offset of the LFO for the highpass filter
  *
  * @name hpdc
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} dcoffset dc offset. set to 0 for unipolar
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { hpdc } = registerControl('hpdc');
 
@@ -1752,8 +2067,10 @@ export const { hpdc } = registerControl('hpdc');
  * Skew of the LFO for the highpass filter
  *
  * @name hpskew
- * @tags fx, superdough
+ * @tags filter, lfo, superdough
  * @param {number | Pattern} skew How much to bend the LFO shape
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { hpskew } = registerControl('hpskew');
 
@@ -1761,9 +2078,11 @@ export const { hpskew } = registerControl('hpskew');
  * Applies a vibrato to the frequency of the oscillator.
  *
  * @name vib
- * @tags fx, superdough, supradough
+ * @tags pitch, lfo, superdough
  * @synonyms vibrato, v
  * @param {number | Pattern} frequency of the vibrato in hertz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("a e")
  * .vib("<.5 1 2 4 8 16>")
@@ -1779,8 +2098,10 @@ export const { vib, vibrato, v } = registerControl(['vib', 'vibmod'], 'vibrato',
  * Adds pink noise to the mix
  *
  * @name noise
- * @tags generators, superdough, supradough
+ * @tags generators, superdough
  * @param {number | Pattern} wet wet amount
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * sound("<white pink brown>/2")
  */
@@ -1789,9 +2110,11 @@ export const { noise } = registerControl('noise');
  * Sets the vibrato depth in semitones. Only has an effect if `vibrato` | `vib` | `v` is is also set
  *
  * @name vibmod
- * @tags fx, superdough, supradough
+ * @tags pitch, lfo, superdough
  * @synonyms vmod
  * @param {number | Pattern} depth of vibrato (in semitones)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("a e").vib(4)
  * .vibmod("<.25 .5 1 2 12>")
@@ -1808,9 +2131,11 @@ export const { hcutoff, hpf, hp } = registerControl(['hcutoff', 'hresonance', 'h
  * Controls the **h**igh-**p**ass **q**-value.
  *
  * @name hpq
- * @tags fx, superdough, supradough
+ * @tags filter, superdough
  * @param {number | Pattern} q resonance factor between 0 and 50
  * @synonyms hresonance
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8").hpf(2000).hpq("<0 10 20 30>")
  *
@@ -1820,9 +2145,11 @@ export const { hresonance, hpq } = registerControl('hresonance', 'hpq');
  * Controls the **l**ow-**p**ass **q**-value.
  *
  * @name lpq
- * @tags fx, superdough, supradough
+ * @tags filter, superdough
  * @param {number | Pattern} q resonance factor between 0 and 50
  * @synonyms resonance
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8").lpf(2000).lpq("<0 10 20 30>")
  *
@@ -1833,8 +2160,10 @@ export const { resonance, lpq } = registerControl('resonance', 'lpq');
  * DJ filter, below 0.5 is low pass filter, above is high pass filter.
  *
  * @name djf
- * @tags fx, superdough
+ * @tags filter, superdough
  * @param {number | Pattern} cutoff below 0.5 is low pass filter, above is high pass filter
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n(irand(16).seg(8)).scale("d:phrygian").s("supersaw").djf("<.5 .3 .2 .75>")
  *
@@ -1850,8 +2179,10 @@ export const { djf } = registerControl('djf');
  *
  *
  * @name delay
- * @tags fx, superdough, supradough
+ * @tags orbit, superdough
  * @param {number | Pattern} level between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd bd").delay("<0 .25 .5 1>")
  * @example
@@ -1864,9 +2195,11 @@ export const { delay } = registerControl(['delay', 'delaytime', 'delayfeedback']
  * Caution: Values >= 1 will result in a signal that gets louder and louder! Don't do it
  *
  * @name delayfeedback
- * @tags fx, superdough, supradough
+ * @tags orbit, superdough
  * @param {number | Pattern} feedback between 0 and 1
  * @synonyms delayfb, dfb
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd").delay(.25).delayfeedback("<.25 .5 .75 1>")
  *
@@ -1874,28 +2207,19 @@ export const { delay } = registerControl(['delay', 'delaytime', 'delayfeedback']
 export const { delayfeedback, delayfb, dfb } = registerControl('delayfeedback', 'delayfb', 'dfb');
 
 /**
- * Sets the level of the signal that is fed back into the delay.
- * Caution: Values >= 1 will result in a signal that gets louder and louder! Don't do it
+ * Sets the time of the delay effect in seconds.
  *
- * @name delayfeedback
- * @tags fx, superdough, supradough
- * @param {number | Pattern} feedback between 0 and 1
- * @synonyms delayfb, dfb
- * @example
- * s("bd").delay(.25).delayfeedback("<.25 .5 .75 1>")
- *
- */
-export const { delayspeed } = registerControl('delayspeed');
-/**
- * Sets the time of the delay effect.
- *
- * @name delayspeed
- * @tags fx
- * @param {number | Pattern} delayspeed controls the pitch of the delay feedback
+ * @name delaytime
+ * @tags orbit, superdough
+ * @param {number | Pattern} delay in seconds
  * @synonyms delayt, dt
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
- * note("d d a# a".fast(2)).s("sawtooth").delay(.8).delaytime(1/2).delayspeed("<2 .5 -1 -2>")
- *
+ * note("d d a# a".fast(2))
+ * .s("sawtooth")
+ * .delay(.8)
+ * .delaytime(1/2)
  */
 export const { delaytime, delayt, dt } = registerControl('delaytime', 'delayt', 'dt');
 
@@ -1903,22 +2227,26 @@ export const { delaytime, delayt, dt } = registerControl('delaytime', 'delayt', 
  * Sets the time of the delay effect in cycles.
  *
  * @name delaysync
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @param {number | Pattern} cycles delay length in cycles
- * @synonyms delayt, dt
+ * @synonyms delays, ds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd bd").delay(.25).delaysync("<1 2 3 5>".div(8))
  *
  */
-export const { delaysync } = registerControl('delaysync');
+export const { delaysync } = registerControl('delaysync', 'delays', 'ds');
 
 /**
  * Specifies whether delaytime is calculated relative to cps.
  *
  * @name lock
- * @tags fx, superdirt
+ * @tags superdirt
  * @param {number | Pattern} enable When set to 1, delaytime is a direct multiple of a cycle.
  * @superdirtOnly
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("sd").delay().lock(1).osc()
  *
@@ -1927,23 +2255,27 @@ export const { delaysync } = registerControl('delaysync');
 
 export const { lock } = registerControl('lock');
 /**
- * Set detune for stacked voices of supported oscillators
+ * Set detune for stacked voices of supported oscillators.
  *
  * @name detune
- * @tags fx
+ * @tags pitch, superdough
  * @param {number | Pattern} amount
  * @synonyms det
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("d f a a# a d3").fast(2).s("supersaw").detune("<.1 .2 .5 24.1>")
  *
  */
 export const { detune, det } = registerControl('detune', 'det');
 /**
- * Set number of stacked voices for supported oscillators
+ * Set number of stacked voices for supported oscillators.
  *
  * @name unison
- * @tags fx
+ * @tags superdough
  * @param {number | Pattern} numvoices
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("d f a a# a d3").fast(2).s("supersaw").unison("<1 2 7>")
  *
@@ -1954,8 +2286,10 @@ export const { unison } = registerControl('unison');
  * Set the stereo pan spread for supported oscillators
  *
  * @name spread
- * @tags fx
+ * @tags superdough
  * @param {number | Pattern} spread between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("d f a a# a d3").fast(2).s("supersaw").spread("<0 .3 1>")
  *
@@ -1965,34 +2299,38 @@ export const { spread } = registerControl('spread');
  * Set dryness of reverb. See `room` and `size` for more information about reverb.
  *
  * @name dry
- * @tags fx, superdough, superdirt
+ * @tags superdirt, superdough
  * @param {number | Pattern} dry 0 = wet, 1 = dry
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n("[0,3,7](3,8)").s("superpiano").room(.7).dry("<0 .5 .75 1>").osc()
- * @superdirtOnly
  *
  */
 export const { dry } = registerControl('dry');
-// TODO: does not seem to do anything
-/*
+/**
  * Used when using `begin`/`end` or `chop`/`striate` and friends, to change the fade out time of the 'grain' envelope.
  *
  * @name fadeTime
+ * @tags superdirt
  * @synonyms fadeOutTime
  * @param {number | Pattern} time between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("oh*4").end(.1).fadeTime("<0 .2 .4 .8>").osc()
  *
  */
 export const { fadeTime, fadeOutTime } = registerControl('fadeTime', 'fadeOutTime');
-// TODO: see above
 export const { fadeInTime } = registerControl('fadeInTime');
 /**
  * Set frequency of sound.
  *
  * @name freq
- * @tags temporal
+ * @tags pitch, superdough
  * @param {number | Pattern} frequency in Hz. the audible range is between 20 and 20000 Hz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * freq("220 110 440 110").s("superzow").osc()
  * @example
@@ -2005,9 +2343,11 @@ export const { freq } = registerControl('freq');
  * Attack time of pitch envelope.
  *
  * @name pattack
- * @tags fx, superdough, supradough
+ * @tags pitch, envelope, superdough
  * @synonyms patt
  * @param {number | Pattern} time time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c eb g bb").pattack("0 .1 .25 .5").slow(2)
  *
@@ -2017,9 +2357,11 @@ export const { pattack, patt } = registerControl('pattack', 'patt');
  * Decay time of pitch envelope.
  *
  * @name pdecay
- * @tags fx, superdough, supradough
+ * @tags pitch, envelope, superdough
  * @synonyms pdec
  * @param {number | Pattern} time time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c eb g bb>").pdecay("<0 .1 .25 .5>")
  *
@@ -2031,9 +2373,11 @@ export const { psustain, psus } = registerControl('psustain', 'psus');
  * Release time of pitch envelope
  *
  * @name prelease
- * @tags fx, superdough, supradough
+ * @tags pitch, envelope, superdough
  * @synonyms prel
  * @param {number | Pattern} time time in seconds
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("<c eb g bb> ~")
  * .release(.5) // to hear the pitch release
@@ -2046,8 +2390,10 @@ export const { prelease, prel } = registerControl('prelease', 'prel');
  * If you don't set other pitch envelope controls, `pattack:.2` will be the default.
  *
  * @name penv
- * @tags fx, superdough, supradough
+ * @tags pitch, envelope, superdough
  * @param {number | Pattern} semitones change in semitones
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c")
  * .penv("<12 7 1 .5 0 -1 -7 -12>")
@@ -2058,8 +2404,10 @@ export const { penv } = registerControl('penv');
  * Curve of envelope. Defaults to linear. exponential is good for kicks
  *
  * @name pcurve
- * @tags fx
+ * @tags pitch, envelope, superdough
  * @param {number | Pattern} type 0 = linear, 1 = exponential
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("g1*4")
  * .s("sine").pdec(.5)
@@ -2075,8 +2423,10 @@ export const { pcurve } = registerControl('pcurve');
  * If you don't set an anchor, the value will default to the psustain value.
  *
  * @name panchor
- * @tags fx
+ * @tags pitch, envelope, superdough
  * @param {number | Pattern} anchor anchor offset
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c c4").penv(12).panchor("<0 .5 1 .5>")
  *
@@ -2097,8 +2447,10 @@ export const { gate, gat } = registerControl('gate', 'gat');
  * Emulation of a Leslie speaker: speakers rotating in a wooden amplified cabinet.
  *
  * @name leslie
- * @tags fx, superdirt
+ * @tags superdirt
  * @param {number | Pattern} wet between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n("0,4,7").s("supersquare").leslie("<0 .4 .6 1>").osc()
  * @superdirtOnly
@@ -2109,8 +2461,10 @@ export const { leslie } = registerControl('leslie');
  * Rate of modulation / rotation for leslie effect
  *
  * @name lrate
- * @tags fx, superdirt
+ * @tags superdirt
  * @param {number | Pattern} rate 6.7 for fast, 0.7 for slow
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n("0,4,7").s("supersquare").leslie(1).lrate("<1 2 4 8>").osc()
  * @superdirtOnly
@@ -2122,8 +2476,10 @@ export const { lrate } = registerControl('lrate');
  * Physical size of the cabinet in meters. Be careful, it might be slightly larger than your computer. Affects the Doppler amount (pitch warble)
  *
  * @name lsize
- * @tags fx, superdirt
+ * @tags superdirt
  * @param {number | Pattern} meters somewhere between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n("0,4,7").s("supersquare").leslie(1).lrate(2).lsize("<.1 .5 1>").osc()
  * @superdirtOnly
@@ -2136,6 +2492,8 @@ export const { lsize } = registerControl('lsize');
  * @name label
  * @tags visualization
  * @param {string} label text to display
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { activeLabel } = registerControl('activeLabel');
 export const { label } = registerControl(['label', 'activeLabel']);
@@ -2171,9 +2529,11 @@ export const { nudge } = registerControl('nudge');
  * Sets the default octave of a synth.
  *
  * @name octave
- * @tags fx, superdirt
+ * @tags superdirt
  * @synonyms oct
  * @param {number | Pattern} octave octave number
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * n("0,4,7").scale("F:minor").s('supersaw').octave("<0 1 2 3>")
  */
@@ -2185,9 +2545,11 @@ export const { octave, oct } = registerControl('octave', 'oct');
  * An `orbit` is a global parameter context for patterns. Patterns with the same orbit will share the same global effects.
  *
  * @name orbit
- * @tags fx, superdough
+ * @tags superdough
  * @synonyms o
  * @param {number | Pattern} number
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * stack(
  *   s("hh*6").delay(.5).delaytime(.25).orbit(1),
@@ -2204,8 +2566,10 @@ export const { orbit } = registerControl('orbit', 'o');
  *   otherPat.bmod(..) (to modulate another pattern with the bus)
  *
  * @name bus
- * @tags fx, superdough
+ * @tags superdough
  * @param {number | Pattern} number
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bus } = registerControl('bus');
 
@@ -2213,9 +2577,11 @@ export const { bus } = registerControl('bus');
  * Postgain multiplier prior to sending the signal to the audio bus.
  *
  * @name busgain
- * @tags fx, superdough
+ * @tags superdough
  * @synonyms bgain
  * @param {number | Pattern} number
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { busgain, bgain } = registerControl('busgain', 'bgain');
 
@@ -2227,8 +2593,10 @@ export const { overshape } = registerControl('overshape');
  * Sets position in stereo.
  *
  * @name pan
- * @tags fx, superdough, supradough
+ * @tags superdough
  * @param {number | Pattern} pan between 0 and 1, from left to right (assuming stereo), once round a circle (assuming multichannel)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("[bd hh]*2").pan("<.5 1 .5 0>")
  * @example
@@ -2236,23 +2604,27 @@ export const { overshape } = registerControl('overshape');
  *
  */
 export const { pan } = registerControl('pan');
-// TODO: this has no effect (see example)
-/*
+/**
  * Controls how much multichannel output is fanned out
  *
  * @name panspan
+ * @tags superdirt
  * @param {number | Pattern} span between -inf and inf, negative is backwards ordering
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("[bd hh]*2").pan("<.5 1 .5 0>").panspan("<0 .5 1>").osc()
  *
  */
 export const { panspan } = registerControl('panspan');
-// TODO: this has no effect (see example)
-/*
+/**
  * Controls how much multichannel output is spread
  *
  * @name pansplay
+ * @tags superdirt
  * @param {number | Pattern} spread between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("[bd hh]*2").pan("<.5 1 .5 0>").pansplay("<0 .5 1>").osc()
  *
@@ -2276,8 +2648,10 @@ export const { voice } = registerControl('voice');
 /**
  * The chord to voice
  * @name chord
- * @tags music_theory
+ * @tags tonal
  * @param {string | Pattern} symbols chord symbols to voice e.g., C, Eb, Fm7, G7. The symbols can be defined via addVoicings
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * chord("<Am C D F Am E Am E>").voicing()
  **/
@@ -2286,8 +2660,10 @@ export const { chord } = registerControl('chord');
  * Which dictionary to use for the voicings. This falls back to the default dictionary if not provided
  *
  * @name dictionary
- * @tags music_theory
+ * @tags tonal
  * @param {string} dictionaryName which dictionary (having been defined with `addVoicings`) to use
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * addVoicings('house', {
 '': ['7 12 16', '0 7 16', '4 7 12'],
@@ -2301,38 +2677,55 @@ export const { dictionary, dict } = registerControl('dictionary', 'dict');
 /** The top note to align the voicing to. Defaults to c5
  *
  * @name anchor
- * @tags music_theory
- * @param {string | Pattern} anchorNote the note to align the voicings to
+ * @tags tonal
+ * @param {string | Pattern} anchorNote the note to align the voicing or scale to
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * anchor("<c4 g4 c5 g5>").chord("C").voicing()
+ * @example
+ * n("0 .. 7").anchor("<c4 g4 c5 g5>").scale("<C:major F:minor>")
  **/
 export const { anchor } = registerControl('anchor');
 /**
  * Sets how the voicing is offset from the anchored position
  *
  * @name offset
- * @tags music_theory
+ * @tags tonal
  * @param {number | Pattern} shift the amount to shift the voicing up or down
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * chord("<Am C D F Am E Am E>").offset("<0 1 2 3 4 5>") // alter the voicing each time
  **/
 export const { offset } = registerControl('offset');
 /**
- *  How many octaves are voicing steps spread apart, defaults to 1
+ * How many octaves are voicing steps spread apart, defaults to 1
  *
- *  @name octaves
- *  @tags music_theory
- *  @param {number | Pattern} count the number of octaves
- *  @example
- *  chord("<Am C D F Am E Am E>").octaves("<2 4>").voicing()
+ * @name octaves
+ * @tags tonal
+ * @param {number | Pattern} count the number of octaves
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * chord("<Am C D F Am E Am E>").octaves("<2 4>").voicing()
  **/
 export const { octaves } = registerControl('octaves');
 /**
- * Remove anchor note from the voicing. Useful for melody harmonization
+ *  How the voicing is aligned to the anchor
+ *   - `below`: top note <= anchor
+ *   - `duck`: top note <= anchor, anchor excluded
+ *   - `above`: bottom note >= anchor
+ *   - `root`: bottom note is the lowest root of the chord >= anchor
+ *
+ *   - `oldabove` : old (buggy) behavior of above, kept for legacy reason
+ *   - `oldroot` : old (buggy) behavior of root, kept for legacy reason
  *
  * @name mode
- * @tags music_theory
- * @param {string | Pattern} modeName one of {below | above | duck | root}
+ * @tags tonal
+ * @param {string | Pattern} modeName one of {below | above | duck | root | oldabove | oldroot}
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * mode("<below above duck root>").chord("C").voicing()
  *
@@ -2345,8 +2738,10 @@ export const { mode } = registerControl(['mode', 'anchor']);
  * When using mininotation, you can also optionally add the 'size' parameter, separated by ':'.
  *
  * @name room
- * @tags fx, superdough
- * @param {number | Pattern} level between 0 and 1
+ * @tags orbit, superdough
+ * @param {number | Pattern} level
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").room("<0 .2 .4 .6 .8 1>")
  * @example
@@ -2359,9 +2754,11 @@ export const { room } = registerControl(['room', 'size']);
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
  *
  * @name roomlp
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @synonyms rlp
  * @param {number} frequency between 0 and 20000hz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").room(0.5).rlp(10000)
  * @example
@@ -2373,9 +2770,11 @@ export const { roomlp, rlp } = registerControl('roomlp', 'rlp');
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
  *
  * @name roomdim
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @synonyms rdim
  * @param {number} frequency between 0 and 20000hz
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").room(0.5).rlp(10000).rdim(8000)
  * @example
@@ -2388,9 +2787,11 @@ export const { roomdim, rdim } = registerControl('roomdim', 'rdim');
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
  *
  * @name roomfade
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @synonyms rfade
  * @param {number} seconds for the reverb to fade
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").room(0.5).rlp(10000).rfade(0.5)
  * @example
@@ -2401,9 +2802,11 @@ export const { roomfade, rfade } = registerControl('roomfade', 'rfade');
 /**
  * Sets the sample to use as an impulse response for the reverb.
  * @name iresponse
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @param {string | Pattern} sample to use as an impulse response
  * @synonyms ir
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").room(.8).ir("<shaker_large:0 shaker_large:2>")
  *
@@ -2413,8 +2816,10 @@ export const { ir, iresponse } = registerControl(['ir', 'i'], 'iresponse');
 /**
  * Sets speed of the sample for the impulse response.
  * @name irspeed
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @param {string | Pattern} speed
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * samples('github:switchangel/pad')
  * $: s("brk/2").fit().scrub(irand(16).div(16).seg(8)).ir("swpad:4").room(.2).irspeed("<2 1 .5>/2").irbegin(.5).roomsize(.5)
@@ -2425,9 +2830,11 @@ export const { irspeed } = registerControl('irspeed');
 /**
  * Sets the beginning of the IR response sample
  * @name irbegin
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @param {string | Pattern} begin between 0 and 1
  * @synonyms ir
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * samples('github:switchangel/pad')
  * $: s("brk/2").fit().scrub(irand(16).div(16).seg(8)).ir("swpad:4").room(.65).irspeed("-2").irbegin("<0 .5 .75>/2").roomsize(.6)
@@ -2439,9 +2846,11 @@ export const { irbegin } = registerControl('irbegin');
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
  *
  * @name roomsize
- * @tags fx, superdough
+ * @tags orbit, superdough
  * @param {number | Pattern} size between 0 and 10
  * @synonyms rsize, sz, size
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd").room(.8).rsize(1)
  * @example
@@ -2463,8 +2872,10 @@ export const { roomsize, size, sz, rsize } = registerControl('roomsize', 'size',
  *
  *
  * @name shape
- * @tags fx, superdough
+ * @tags distortion, superdough
  * @param {number | Pattern} distortion between 0 and 1
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8").shape("<0 .2 .4 .6 .8>")
  *
@@ -2476,11 +2887,13 @@ export const { shape } = registerControl(['shape', 'shapevol']);
  * Most useful values are usually between 0 and 10 (depending on source gain). If you are feeling adventurous, you can turn it up to 11 and beyond ;)
  *
  * @name distort
- * @tags fx, superdough, supradough
+ * @tags distortion, superdough
  * @synonyms dist
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
  * @param {number | string | Pattern} type type of distortion to apply
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8").distort("<0 2 3 10:.5>")
  * @example
@@ -2495,9 +2908,11 @@ export const { distort, dist } = registerControl(['distort', 'distortvol', 'dist
  * Postgain for waveshaping distortion.
  *
  * @name distortvol
- * @synonyms distvol
- * @tags fx, superdough, supradough
+ * @synonyms distortion, distvol
+ * @tags superdough
  * @param {number | Pattern} volume linear postgain of the distortion
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd*4").bank("tr909").distort(2).distortvol(0.8)
  */
@@ -2507,9 +2922,11 @@ export const { distortvol } = registerControl('distortvol', 'distvol');
  * Type of waveshaping distortion to apply.
  *
  * @name distorttype
- * @tags fx, superdough, supradough
+ * @tags distortion, superdough
  * @synonyms disttype
  * @param {number | string | Pattern} type type of distortion to apply
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd*4").bank("tr909").distort(2).distorttype("<0 1 2>")
  *
@@ -2526,7 +2943,9 @@ export const { distorttype } = registerControl('distorttype', 'disttype');
  * More info [here](https://developer.mozilla.org/en-US/docs/Web/API/DynamicsCompressorNode?retiredLocale=de#instance_properties)
  *
  * @name compressor
- * @tags fx, superdough
+ * @tags superdough
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd sd [~ bd] sd,hh*8")
  * .compressor("-20:20:10:.002:.02")
@@ -2547,8 +2966,10 @@ export const { compressorRelease } = registerControl('compressorRelease');
  * Changes the speed of sample playback, i.e. a cheap way of changing pitch.
  *
  * @name speed
- * @tags fx
+ * @tags pitch, samples
  * @param {number | Pattern} speed -inf to inf, negative numbers play the sample backwards.
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd*6").speed("1 2 4 1 -2 -4")
  * @example
@@ -2558,13 +2979,19 @@ export const { compressorRelease } = registerControl('compressorRelease');
 export const { speed } = registerControl('speed');
 
 /**
- * Changes the speed of sample playback, i.e. a cheap way of changing pitch.
+ * Changes the pitch of the sample without changing its speed.
+ * The frequencies are multiplied by (factor + 1) for positive numbers
+ * and by max(factor / 4 + 1, 0) for negative numbers.
+ * So tuning up by octaves can be done with 1, 3, 7, ...
+ * and tuning down by octaves with -2, -3, -3.5...
  *
  * @name stretch
- * @tags fx
- * @param {number | Pattern} factor -inf to inf, negative numbers play the sample backwards.
+ * @tags pitch, samples
+ * @param {number | Pattern} factor between `-4` and `inf`. Positive increases pitch, 0 does nothing, negative decreases the pitch.
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
- * s("gm_flute").stretch("1 2 .5")
+ * s("gm_flute").stretch("<2 1 0 -2>")
  *
  */
 export const { stretch } = registerControl('stretch');
@@ -2572,8 +2999,10 @@ export const { stretch } = registerControl('stretch');
  * Used in conjunction with `speed`, accepts values of "r" (rate, default behavior), "c" (cycles), or "s" (seconds). Using `unit "c"` means `speed` will be interpreted in units of cycles, e.g. `speed "1"` means samples will be stretched to fill a cycle. Using `unit "s"` means the playback speed will be adjusted so that the duration is the number of seconds specified by `speed`.
  *
  * @name unit
- * @tags fx, superdirt
+ * @tags superdirt
  * @param {number | string | Pattern} unit see description above
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * speed("1 2 .5 3").s("bd").unit("c").osc()
  * @superdirtOnly
@@ -2587,8 +3016,10 @@ export const { unit } = registerControl('unit');
  * "A simplistic pitch-raising algorithm. It's not meant to sound natural; its sound is reminiscent of some weird mixture of filter, ring-modulator and pitch-shifter, depending on the input. The algorithm works by cutting the signal into fragments (delimited by upwards-going zero-crossings) and squeezing those fragments in the time domain (i.e. simply playing them back faster than they came in), leaving silences inbetween. All the parameters apart from memlen can be modulated."
  *
  * @name squiz
- * @tags fx, superdirt
+ * @tags superdirt
  * @param {number | Pattern} squiz Try passing multiples of 2 to it - 2, 4, 8 etc.
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * squiz("2 4/2 6 [8 16]").s("bd").osc()
  * @superdirtOnly
@@ -2612,8 +3043,10 @@ export const { squiz } = registerControl('squiz');
  * Formant filter to make things sound like vowels.
  *
  * @name vowel
- * @tags fx, superdough
+ * @tags superdough
  * @param {string | Pattern} vowel You can use a e i o u ae aa oe ue y uh un en an on, corresponding to [a] [e] [i] [o] [u] [æ] [ɑ] [ø] [y] [ɯ] [ʌ] [œ̃] [ɛ̃] [ɑ̃] [ɔ̃]. Aliases: aa = å = ɑ, oe = ø = ö, y = ı, ae = æ.
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("[c2 <eb2 <g2 g1>>]*2").s('sawtooth')
  * .vowel("<a e i <o u>>")
@@ -2634,11 +3067,13 @@ export const { vowel } = registerControl('vowel');
  */
 export const { waveloss } = registerControl('waveloss');
 /**
- * Noise crackle density
+ * crackle noise density
  *
  * @name density
- * @tags fx, superdough
+ * @tags superdough
  * @param {number | Pattern} density between 0 and x
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("crackle*4").density("<0.01 0.04 0.2 0.5>".slow(4))
  *
@@ -2687,9 +3122,11 @@ export const { cps } = registerControl('cps');
  * Multiplies the duration with the given number. Also cuts samples off at the end if they exceed the duration.
  *
  * @name clip
- * @tags temporal
+ * @tags superdough
  * @synonyms legato
  * @param {number | Pattern} factor >= 0
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c a f e").s("piano").clip("<.5 1 2>")
  *
@@ -2700,9 +3137,11 @@ export const { clip, legato } = registerControl('clip', 'legato');
  * Sets the duration of the event in cycles. Similar to clip / legato, it also cuts samples off at the end if they exceed the duration.
  *
  * @name duration
- * @tags temporal
+ * @tags superdough
  * @synonyms dur
  * @param {number | Pattern} seconds >= 0
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c a f e").s("piano").dur("<.5 1 2>")
  *
@@ -2731,11 +3170,17 @@ export const { zzfx } = registerControl('zzfx');
  * @tags visualization
  * @synonyms colour
  * @param {string} color Hexadecimal or CSS color name
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { color, colour } = registerControl(['color', 'colour']);
 
 // TODO: slice / splice https://www.youtube.com/watch?v=hKhPdO0RKDQ&list=PL2lW1zNIIwj3bDkh-Y3LUGDuRcoUigoDs&index=13
-
+/**
+ * applys @{link createParam} to a list of names
+ * @param {string[]} names
+ * @returns {object}
+ */
 export let createParams = (...names) =>
   names.reduce((acc, name) => Object.assign(acc, { [name]: createParam(name) }), {});
 
@@ -2743,11 +3188,12 @@ export let createParams = (...names) =>
  * ADSR envelope: Combination of Attack, Decay, Sustain, and Release.
  *
  * @name adsr
- * @tags fx
+ * @tags envelope, amplitude
  * @param {number | Pattern} time attack time in seconds
  * @param {number | Pattern} time decay time in seconds
  * @param {number | Pattern} gain sustain level (0 to 1)
  * @param {number | Pattern} time release time in seconds
+ * @memberof Pattern.prototype
  * @example
  * note("[c3 bb2 f3 eb3]*2").sound("sawtooth").lpf(600).adsr(".1:.1:.5:.2")
  */
@@ -2778,8 +3224,10 @@ export const ar = register('ar', (t, pat) => {
  * MIDI channel: Sets the MIDI channel for the event.
  *
  * @name midichan
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} channel MIDI channel number (0-15)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").midichan(1).midi()
  */
@@ -2791,8 +3239,10 @@ export const { midimap } = registerControl('midimap');
  * MIDI port: Sets the MIDI port for the event.
  *
  * @name midiport
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} port MIDI port
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c a f e").midiport("<0 1 2 3>").midi()
  */
@@ -2802,8 +3252,10 @@ export const { midiport } = registerControl('midiport');
  * MIDI command: Sends a MIDI command message.
  *
  * @name midicmd
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} command MIDI command
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * midicmd("clock*48,<start stop>/2").midi()
  */
@@ -2813,9 +3265,10 @@ export const { midicmd } = registerControl('midicmd');
  * MIDI control: Sends a MIDI control change message.
  *
  * @name control
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern}  MIDI control number (0-127)
  * @param {number | Pattern}  MIDI controller value (0-127)
+ * @memberof Pattern.prototype
  */
 export const control = register('control', (args, pat) => {
   if (!Array.isArray(args)) {
@@ -2829,16 +3282,20 @@ export const control = register('control', (args, pat) => {
  * MIDI control number: Sends a MIDI control change message.
  *
  * @name ccn
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern}  MIDI control number (0-127)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { ccn } = registerControl('ccn');
 /**
  * MIDI control value: Sends a MIDI control change message.
  *
  * @name ccv
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern}  MIDI control value (0-127)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { ccv } = registerControl('ccv');
 export const { ctlNum } = registerControl('ctlNum');
@@ -2847,8 +3304,10 @@ export const { ctlNum } = registerControl('ctlNum');
 /**
  * MIDI NRPN non-registered parameter number: Sends a MIDI NRPN non-registered parameter number message.
  * @name nrpnn
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} nrpnn MIDI NRPN non-registered parameter number (0-127)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").nrpnn("1:8").nrpv("123").midichan(1).midi()
  */
@@ -2856,8 +3315,10 @@ export const { nrpnn } = registerControl('nrpnn');
 /**
  * MIDI NRPN non-registered parameter value: Sends a MIDI NRPN non-registered parameter value message.
  * @name nrpv
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} nrpv MIDI NRPN non-registered parameter value (0-127)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").nrpnn("1:8").nrpv("123").midichan(1).midi()
  */
@@ -2869,6 +3330,8 @@ export const { nrpv } = registerControl('nrpv');
  * @name progNum
  * @tags external_io
  * @param {number | Pattern} program MIDI program number (0-127)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").progNum(10).midichan(1).midi()
  */
@@ -2877,9 +3340,10 @@ export const { progNum } = registerControl('progNum');
 /**
  * MIDI sysex: Sends a MIDI sysex message.
  * @name sysex
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} id Sysex ID
  * @param {number | Pattern} data Sysex data
+ * @memberof Pattern.prototype
  * @example
  * note("c4").sysex(["0x77", "0x01:0x02:0x03:0x04"]).midichan(1).midi()
  */
@@ -2893,8 +3357,10 @@ export const sysex = register('sysex', (args, pat) => {
 /**
  * MIDI sysex ID: Sends a MIDI sysex identifier message.
  * @name sysexid
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} id Sysex ID
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").sysexid("0x77").sysexdata("0x01:0x02:0x03:0x04").midichan(1).midi()
  */
@@ -2902,8 +3368,10 @@ export const { sysexid } = registerControl('sysexid');
 /**
  * MIDI sysex data: Sends a MIDI sysex message.
  * @name sysexdata
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} data Sysex data
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").sysexid("0x77").sysexdata("0x01:0x02:0x03:0x04").midichan(1).midi()
  */
@@ -2912,8 +3380,10 @@ export const { sysexdata } = registerControl('sysexdata');
 /**
  * MIDI pitch bend: Sends a MIDI pitch bend message.
  * @name midibend
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} midibend MIDI pitch bend (-1 - 1)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").midibend(sine.slow(4).range(-0.4,0.4)).midi()
  */
@@ -2921,8 +3391,10 @@ export const { midibend } = registerControl('midibend');
 /**
  * MIDI key after touch: Sends a MIDI key after touch message.
  * @name miditouch
- * @tags external_io
+ * @tags external_io, midi
  * @param {number | Pattern} miditouch MIDI key after touch (0-1)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").miditouch(sine.slow(4).range(0,1)).midi()
  */
@@ -2936,6 +3408,8 @@ export const { polyTouch } = registerControl('polyTouch');
  * @name oschost
  * @tags external_io
  * @param {string | Pattern} oschost e.g. 'localhost'
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").oschost('127.0.0.1').oscport(57120).osc();
  */
@@ -2946,11 +3420,17 @@ export const { oschost } = registerControl('oschost');
  * @name oscport
  * @tags external_io
  * @param {number | Pattern} oscport e.g. 57120
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * note("c4").oschost('127.0.0.1').oscport(57120).osc();
  */
 export const { oscport } = registerControl('oscport');
 
+/** Get the "actual" name of a control by its alias
+ * @param {string} alias alias of the control
+ * @returns {string}
+ */
 export const getControlName = (alias) => {
   if (controlAlias.has(alias)) {
     return controlAlias.get(alias);
@@ -2962,8 +3442,9 @@ export const getControlName = (alias) => {
  * Sets properties in a batch.
  *
  * @name as
- * @tags temporal
- * @param {String | Array} mapping the control names that are set
+ * @tags combiners
+ * @param {string | Array} mapping the control names that are set
+ * @memberof Pattern.prototype
  * @example
  * "c:.5 a:1 f:.25 e:.8".as("note:clip")
  * @example
@@ -2988,8 +3469,8 @@ export const as = register('as', (mapping, pat) => {
  * in the optional array syntax ex: "0.5:2", the second value controls the speed of playback
  * @name scrub
  * @tags samples
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * samples('github:switchangel/pad')
  * s("swpad:0").scrub("{0.1!2 .25@3 0.7!2 <0.8:1.5>}%8")
@@ -3128,8 +3609,8 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  * a `sometimes`. See example below.
  *
  * @name lfo
- * @tags fx, superdough
- * @param {Object} config LFO configuration.
+ * @tags lfo, superdough
+ * @param {object} config LFO configuration.
  * @param {string | Pattern} [config.control] Node to modulate. Aliases: c
  * @param {string | Pattern} [config.subControl] Sub-control name to append to the control key. Aliases: sc
  * @param {number | Pattern} [config.rate] Modulation rate. Aliases: r
@@ -3142,8 +3623,9 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  * @param {number | Pattern} [config.curve] Exponential curve amount. Aliases: cu
  * @param {number | Pattern} [config.retrig] If > 0.5, the LFO will retrigger on each event. Aliases: rt
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
- * @returns Pattern
+ * @param {string | Pattern} [config.id] ID to use for this modulator
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  *
  * @example
  * s("saw").note("F1").lpf(500).lfo()
@@ -3167,10 +3649,10 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  *   .diode(0.3)
  *   .sometimes(x => x.lfo({ s: "8" }, 'lpf_mod'))
  */
+export const lfo = (config) => pure({}).lfo(config);
 Pattern.prototype.lfo = function (config, id) {
   return this.modulate('lfo', config, id);
 };
-export const lfo = (config) => pure({}).lfo(config);
 
 /**
  * Configures an envelope. Can be called in sequence like pat.env(...).env(...) to set up multiple envelopes
@@ -3183,8 +3665,8 @@ export const lfo = (config) => pure({}).lfo(config);
  * a `sometimes`. See example below.
  *
  * @name env
- * @tags fx, superdough
- * @param {Object} config Envelope configuration.
+ * @tags envelope, superdough
+ * @param {object} config Envelope configuration.
  * @param {string | Pattern} [config.control] Node to modulate. Aliases: c
  * @param {string | Pattern} [config.subControl] Sub-control name to append to the control key. Aliases: sc
  * @param {number | Pattern} [config.depth] Relative modulation depth. Aliases: dep, dr
@@ -3197,9 +3679,9 @@ export const lfo = (config) => pure({}).lfo(config);
  * @param {number | Pattern} [config.dcurve] Snappiness of decay curve (-1 = relaxed, 1 = snappy). Aliases: dc
  * @param {number | Pattern} [config.rcurve] Snappiness of release curve (-1 = relaxed, 1 = snappy). Aliases: rc
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
- * @returns Pattern
- *
+ * @param {string | Pattern} [config.id] ID to use for this modulator
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * s("saw").note("F1").lpf(500).env({ a: 1 })
  *
@@ -3224,10 +3706,10 @@ export const lfo = (config) => pure({}).lfo(config);
  *   .diode(0.3)
  *   .sometimes(x => x.env({ a: "0.5" }, 'lpf_mod'))
  */
+export const env = (config) => pure({}).env(config);
 Pattern.prototype.env = function (config, id) {
   return this.modulate('env', config, id);
 };
-export const env = (config) => pure({}).env(config);
 
 /**
  * Modulates with the output from a given `bus`.
@@ -3244,8 +3726,8 @@ export const env = (config) => pure({}).env(config);
  * a `sometimes`. See example below.
  *
  * @name bmod
- * @tags fx, superdough
- * @param {Object} config Bus modulation configuration.
+ * @tags superdough
+ * @param {object} config Bus modulation configuration.
  * @param {string | Pattern} [config.bus] Bus to get modulation signal from
  * @param {string | Pattern} [config.control] Node to modulate. Aliases: c
  * @param {string | Pattern} [config.subControl] Sub-control name to append to the control key. Aliases: sc
@@ -3253,27 +3735,29 @@ export const env = (config) => pure({}).env(config);
  * @param {number | Pattern} [config.depthabs] Absolute modulation depth. Aliases: da
  * @param {number | Pattern} [config.dc] DC offset prior to application
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
- * @returns Pattern
- *
+ * @param {string | Pattern} [config.id] ID to use for this modulator
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * modulator: s("one").seg(64).gain(slider(0, 0, 1)).bus(1).dry(0)
  * carrier: s("saw").bmod({ b: 1 })
  *
  */
+export const bmod = (config) => pure({}).bmod(config);
 Pattern.prototype.bmod = function (config, id) {
   return this.modulate('bmod', config, id);
 };
-export const bmod = (config) => pure({}).bmod(config);
 
 /**
  * Transient shaper. Gives independent control over the emphasis on transients
  * and sustains
  *
  * @name transient
- * @tags fx, superdough
+ * @tags superdough
  * @param {number | Pattern} attack Emphasis on transients; between -1 (deaccentuate) and 1 (accentuate)
  * @param {number | Pattern} sustain Emphasis on the sustains; between -1 (deaccentuate) and 1 (accentuate)
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd").transient("<-1 -0.5 0 0.5 1>")
  * @example
@@ -3282,3 +3766,450 @@ export const bmod = (config) => pure({}).bmod(config);
 export const { transient } = registerControl(['transient', 'transsustain']);
 
 export const { FXrelease, FXrel, FXr, fxr } = registerControl('FXrelease', 'FXrel', 'FXr', 'fxr');
+
+// moved from pattern.mjs, because they use controls:
+
+/**
+ * Both speeds up the pattern (like 'fast') and the sample playback (like 'speed').
+ * @tags temporal
+ * @example
+ * s("bd sd:2").hurry("<1 2 4 3>").slow(1.5)
+ */
+export const hurry = register('hurry', function (r, pat) {
+  return pat._fast(r).mul(pure({ speed: r }));
+});
+
+/**
+ * Jux with adjustable stereo width. 0 = mono, 1 = full stereo.
+ * @tags temporal
+ * @name juxBy
+ * @synonyms juxby
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").juxBy("<0 .5 1>/2", rev)
+ */
+export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func, pat) {
+  by /= 2;
+  const elem_or = function (dict, key, dflt) {
+    if (key in dict) {
+      return dict[key];
+    }
+    return dflt;
+  };
+  const left = pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) - by }));
+  const right = func(pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) + by })));
+
+  return stack(left, right).setSteps(lcm(left._steps, right._steps));
+});
+
+/**
+ * Like juxBy, except it flips the ears each cycle.
+ * @name juxFlipBy
+ * @synonyms juxflipby, fluxBy, fluxby
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").juxFlipBy(".8", rev)
+ */
+export const { juxFlipBy, juxflipby, fluxBy, fluxby } = register(
+  ['juxFlipBy', 'juxflipby', 'fluxBy', 'fluxby'],
+  function (by, func, pat) {
+    return pat.juxBy(slowcat(by, -by), func);
+  },
+);
+
+/**
+ * The jux function creates strange stereo effects, by applying a function to a pattern, but only in the right-hand channel.
+ * @tags temporal, superdough
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").jux(rev)
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").jux(press)
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").jux(iter(4))
+ */
+export const jux = register('jux', function (func, pat) {
+  return pat._juxBy(1, func, pat);
+});
+
+/**
+ * Like jux, but flips the ears each cycle.
+ * @name juxFlip
+ * @synonyms juxflip, flux
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").juxFlip(rev)
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").juxFlip(press)
+ * @example
+ * s("bd lt [~ ht] mt cp ~ bd hh").juxFlip(iter(4))
+ */
+export const { juxFlip, flux } = register(['juxFlip', 'juxflip', 'flux'], function (func, pat) {
+  return pat._juxFlipBy(1, func, pat);
+});
+
+/**
+ * Superimpose and offset multiple times, gradually decreasing the velocity
+ * @tags temporal
+ * @name echo
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @param {number} times how many times to repeat
+ * @param {number} time cycle offset between iterations
+ * @param {number} feedback velocity multiplicator for each iteration
+ * @example
+ * s("bd sd").echo(3, 1/6, .8)
+ */
+export const echo = register('echo', function (times, time, feedback, pat) {
+  return pat._echoWith(times, time, (pat, i) => pat.gain(Math.pow(feedback, i)));
+});
+
+/**
+ * Deprecated. Like echo, but the last 2 parameters are flipped.
+ * @tags temporal
+ * @name stut
+ * @param {number} times how many times to repeat
+ * @param {number} feedback velocity multiplicator for each iteration
+ * @param {number} time cycle offset between iterations
+ * @example
+ * s("bd sd").stut(3, .8, 1/6)
+ */
+export const stut = register('stut', function (times, feedback, time, pat) {
+  return pat._echoWith(times, time, (pat, i) => pat.gain(Math.pow(feedback, i)));
+});
+
+/**
+ * Sets the pattern's color to the given [hsla](https://www.w3schools.com/htmL/html_colors_hsl.asp)
+ *
+ * @name hsla
+ * @param {number} hue (0 - 360)
+ * @param {number} saturation percentage (0 - 100)
+ * @param {number} lightness percentage (0 - 100)
+ * @param {number} alpha (transparency) (0.0 - 1.0)
+ * @tags visualization
+ */
+export const hsla = register('hsla', (h, s, l, a, pat) => {
+  return pat.color(`hsla(${h}turn,${s * 100}%,${l * 100}%,${a})`);
+});
+
+/**
+ * Sets the pattern's color to the given [hsl](https://www.w3schools.com/htmL/html_colors_hsl.asp)
+ *
+ * @name hsl
+ * @param {number} hue (0 - 360)
+ * @param {number} saturation percentage (0 - 100)
+ * @param {number} lightness percentage (0 - 100)
+ * @tags visualization
+ */
+export const hsl = register('hsl', (h, s, l, pat) => {
+  return pat.color(`hsl(${h}turn,${s * 100}%,${l * 100}%)`);
+});
+
+/**
+ * Cuts each sample into the given number of parts, allowing you to explore a technique known as 'granular synthesis'.
+ * It turns a pattern of samples into a pattern of parts of samples.
+ * @name chop
+ * @tags samples
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * samples({ rhodes: 'https://cdn.freesound.org/previews/132/132051_316502-lq.mp3' })
+ * s("rhodes")
+ *  .chop(4)
+ *  .rev() // reverse order of chops
+ *  .loopAt(2) // fit sample into 2 cycles
+ *
+ */
+export const chop = register('chop', function (n, pat) {
+  const slices = Array.from({ length: n }, (x, i) => i);
+  const slice_objects = slices.map((i) => ({ begin: i / n, end: (i + 1) / n }));
+  const merge = function (a, b) {
+    if ('begin' in a && 'end' in a && a.begin !== undefined && a.end !== undefined) {
+      const d = a.end - a.begin;
+      b = { begin: a.begin + b.begin * d, end: a.begin + b.end * d };
+    }
+    // return a;
+    return { ...a, ...b };
+  };
+  const func = function (o) {
+    return sequence(slice_objects.map((slice_o) => merge(o, slice_o)));
+  };
+  return pat.squeezeBind(func).setSteps(Fraction(n).mulmaybe(pat._steps));
+});
+
+/**
+ * Cuts each sample into the given number of parts, triggering progressive portions of each sample at each loop.
+ * @name striate
+ * @tags samples
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * s("numbers:0 numbers:1 numbers:2").striate(6).slow(3)
+ */
+export const striate = register('striate', function (n, pat) {
+  const slices = Array.from({ length: n }, (x, i) => i);
+  const slice_objects = slices.map((i) => ({ begin: i / n, end: (i + 1) / n }));
+  const slicePat = slowcat(...slice_objects);
+  return pat.set(slicePat)._fast(n).setSteps(Fraction(n).mulmaybe(pat._steps));
+});
+
+/**
+ * Makes the sample fit the given number of cycles by changing the speed.
+ * @param {number} factor
+ * @param {Pattern} pat
+ * @param {number} [cps=0.5]
+ * @name loopAt
+ * @tags samples, pitch
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * samples({ rhodes: 'https://cdn.freesound.org/previews/132/132051_316502-lq.mp3' })
+ * s("rhodes").loopAt(2)
+ */
+const _loopAt = function (factor, pat, cps = 0.5) {
+  return pat
+    .speed((1 / factor) * cps)
+    .unit('c')
+    .slow(factor);
+};
+
+export const { loopAt, loopat } = register(['loopAt', 'loopat'], function (factor, pat) {
+  const steps = pat._steps ? pat._steps.div(factor) : undefined;
+  return new Pattern((state) => _loopAt(factor, pat, state.controls._cps).query(state), steps);
+});
+
+/**
+ * Chops samples into the given number of slices, triggering those slices with a given pattern of slice numbers.
+ * Instead of a number, it also accepts a list of numbers from 0 to 1 to slice at specific points.
+ * @name slice
+ * @tags samples
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * samples('github:tidalcycles/dirt-samples')
+ * s("breaks165").slice(8, "0 1 <2 2*2> 3 [4 0] 5 6 7".every(3, rev)).slow(0.75)
+ * @example
+ * samples('github:tidalcycles/dirt-samples')
+ * s("breaks125").fit().slice([0,.25,.5,.75], "0 1 1 <2 3>")
+ */
+
+export const slice = register(
+  'slice',
+  function (npat, ipat, opat) {
+    return npat
+      .innerBind((n) =>
+        ipat.outerBind((i) =>
+          opat.outerBind((o) => {
+            // If it's not an object, assume it's a string and make it a 's' control parameter
+            o = o instanceof Object ? o : { s: o };
+            const begin = Array.isArray(n) ? n[i] : i / n;
+            const end = Array.isArray(n) ? n[i + 1] : (i + 1) / n;
+            return pure({ begin, end, _slices: n, ...o });
+          }),
+        ),
+      )
+      .setSteps(ipat._steps);
+  },
+  false, // turns off auto-patternification
+);
+
+/**
+ * Works the same as slice, but changes the playback speed of each slice to match the duration of its step.
+ * @name splice
+ * @tags samples, pitch
+ * @example
+ * samples('github:tidalcycles/dirt-samples')
+ * s("breaks165")
+ * .splice(8,  "0 1 [2 3 0]@2 3 0@2 7")
+ */
+
+export const splice = register(
+  'splice',
+  function (npat, ipat, opat) {
+    const sliced = slice(npat, ipat, opat);
+    return new Pattern((state) => {
+      // TODO - default cps to 0.5
+      const cps = state.controls._cps || 1;
+      const haps = sliced.query(state);
+      return haps.map((hap) =>
+        hap.withValue((v) => ({
+          ...{
+            speed: (cps / v._slices / hap.whole.duration) * (v.speed || 1),
+            unit: 'c',
+          },
+          ...v,
+        })),
+      );
+    }).setSteps(ipat._steps);
+  },
+  false, // turns off auto-patternification
+);
+
+/**
+ * Makes the sample fit its event duration. Good for rhythmical loops like drum breaks.
+ * Similar to `loopAt`.
+ * @name fit
+ * @tags samples, pitch
+ * @example
+ * samples({ rhodes: 'https://cdn.freesound.org/previews/132/132051_316502-lq.mp3' })
+ * s("rhodes/2").fit()
+ */
+export const fit = register('fit', (pat) =>
+  pat.withHaps((haps, state) =>
+    haps.map((hap) =>
+      hap.withValue((v) => {
+        const slicedur = ('end' in v ? v.end : 1) - ('begin' in v ? v.begin : 0);
+        return {
+          ...v,
+          speed: ((state.controls._cps || 1) / hap.whole.duration) * slicedur,
+          unit: 'c',
+        };
+      }),
+    ),
+  ),
+);
+
+/**
+ * Makes the sample fit the given number of cycles and cps value, by
+ * changing the speed. deprecated: use loopAt or fit instead, together with setCps / setCpm.
+ * @name loopAtCps
+ * @tags samples, pitch
+ * @memberof Pattern.prototype
+ * @deprecated
+ * @returns {Pattern}
+ * @example
+ * samples({ rhodes: 'https://cdn.freesound.org/previews/132/132051_316502-lq.mp3' })
+ * s("rhodes").loopAtCps(4,1.5).cps(1.5)
+ */
+export const { loopAtCps, loopatcps } = register(['loopAtCps', 'loopatcps'], function (factor, cps, pat) {
+  return _loopAt(factor, pat, cps);
+});
+
+let fadeGain = (p) => (p < 0.5 ? 1 : 1 - (p - 0.5) / 0.5);
+
+/**
+ * Cross-fades between left and right from 0 to 1:
+ * - 0 = (full left, no right)
+ * - .5 = (both equal)
+ * - 1 = (no left, full right)
+ *
+ * @param {Pattern} a
+ * @param {Pattern} pos
+ * @param {Pattern} b
+ * @name xfade
+ * @tags amplitude
+ * @returns {Pattern}
+ * @example
+ * xfade(s("bd*2"), "<0 .25 .5 .75 1>", s("hh*8"))
+ */
+export let xfade = (a, pos, b) => {
+  pos = reify(pos);
+  a = reify(a);
+  b = reify(b);
+  let gaina = pos.fmap((v) => ({ gain: fadeGain(v) }));
+  let gainb = pos.fmap((v) => ({ gain: fadeGain(1 - v) }));
+  return stack(a.mul(gaina), b.mul(gainb));
+};
+
+// the prototype version is actually flipped so left/right makes sense
+Pattern.prototype.xfade = function (pos, b) {
+  return xfade(this, pos, b);
+};
+
+const _distortWithAlg = function (name) {
+  const func = function (args, pat) {
+    const argsPat = reify(args).fmap((v) => (Array.isArray(v) ? [...v, name] : [v, 1, name]));
+    if (!pat) {
+      return pure({}).distort(argsPat);
+    }
+    return pat.distort(argsPat);
+  };
+  Pattern.prototype[name] = function (args) {
+    return func(args, this);
+  };
+  return func;
+};
+
+/**
+ * Soft-clipping distortion
+ *
+ * @name soft
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const soft = _distortWithAlg('soft');
+
+/**
+ * Hard-clipping distortion
+ *
+ * @name hard
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const hard = _distortWithAlg('hard');
+
+/**
+ * Cubic polynomial distortion
+ *
+ * @name cubic
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const cubic = _distortWithAlg('cubic');
+
+/**
+ * Diode-emulating distortion
+ *
+ * @name diode
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const diode = _distortWithAlg('diode');
+
+/**
+ * Asymmetrical diode distortion
+ *
+ * @name asym
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const asym = _distortWithAlg('asym');
+
+/**
+ * Wavefolding distortion
+ *
+ * @name fold
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const fold = _distortWithAlg('fold');
+
+/**
+ * Wavefolding distortion composed with sinusoid
+ *
+ * @name sinefold
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const sinefold = _distortWithAlg('sinefold');
+
+/**
+ * Distortion via Chebyshev polynomials
+ *
+ * @name chebyshev
+ * @tags distortion, superdough
+ * @param {number | Pattern} distortion amount of distortion to apply
+ * @param {number | Pattern} volume linear postgain of the distortion
+ *
+ */
+export const chebyshev = _distortWithAlg('chebyshev');

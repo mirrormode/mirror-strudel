@@ -2,6 +2,10 @@
 
 Thanks for wanting to contribute!!! There are many ways you can add value to this project
 
+## Humane interaction
+
+Please read [POLICY.md](POLICY.md) for important details of our Code of Conduct, and policy around AI/LLM use.
+
 ## Move to codeberg
 
 Along with many other live coding projects, we have moved from Microsoft's Github platform to Codeberg for ethical reasons. Please don't fork the project back to github.
@@ -34,7 +38,7 @@ Use one of the Communication Channels listed above.
 
 ## Improve the Docs
 
-If you find some weak spots in the [docs](https://strudel.cc/workshop/getting-started/), you can edit each file directly on codeberg. There are "Edit this page" links in the right sidebar that take you to the right place.
+If you find some weak spots in the [docs](https://strudel.cc/workshop/getting-started/), you can edit each file directly on codeberg. There are "Edit this page" links in the right sidebar that take you to the right place. If you're unfamiliar with codeberg/git, please ask questions.
 
 ## Propose a Feature
 
@@ -48,11 +52,17 @@ At the time of writing we have a PR backlog, and generally prioritise bugfixes a
 
 ### AI/LLM policy
 
-Strudel is a project handmade by humans, with thought and nuance. 
+Strudel is a project handmade by humans, with thought and nuance. See [Policy](POLICY.md) for our policy on LLM use.
 
-If you have used LLMs (so called 'AI'), please detail that in the pull request. We are still developing our response to the onslaught of LLM technology, but for practical and legal reasons are currently not accepting wholly LLM-generated code. We are also not accepting PRs that add LLM features to strudel itself.
+## Creating and sharing a new project using strudel
 
-There are #llm-chat and #llm-share channels on our discord. Please do not discuss or share LLM-related things outside of those channels.
+Strudel is free/open source software, and we are also happy to see people making use of it within the following terms. 
+
+Please don't use 'strudel' in the name of your project, so people don't assume it's official strudel project. (If you'd like it to be an official strudel project, please check in with the community, e.g. on [the discord](https://discord.com/invite/HGEdXmRkzT).) 
+
+Please respect our AGPL license, which e.g. requires you to share/link to the source code of strudel, any modifications you've made to it, and the source code for the rest of your project if it integrates with strudel. You are also required to maintain Strudel's copyright notices in the source code, and include Strudel's copyright notice in your user interface. This is an ad-hoc summary - please [refer to the license](https://codeberg.org/uzu/strudel/src/branch/main/LICENSE) for full details.
+
+You are also encouraged to connect with the community and understand our aims and values.
 
 ## Report a Bug
 
@@ -125,6 +135,15 @@ There are also eslint extensions / plugins for most editors.
 ## Running all CI Checks
 
 When opening a PR, the CI runner will (once approved by a human) check the code style and eslint, as well as run all tests. You can run the same check with `pnpm check`.
+
+## Publishing a change live on *.strudel.cc
+
+There are a few steps to a contribution to strudel making it to https://strudel.cc/
+
+1. If a maintainer adds a 'serve-hot' label to a pull request on codeberg, it is built and exposed as http://pr-1000.hot.strudel.cc (where 1000 is the pr number). This allows changes to be tried out live, without building locally. However, because it's plain http, some webaudio things etc won't work. A maintainer with server access can assign a certificate for https via a manual process if needed.
+2. When a pull request is merged into the main branch by a maintainer, it is automatically built and served under https://hot.strudel.cc/
+3. Then a maintainer can trigger an action on codeberg to rebuild https://strudel.cc/ (also known as https://warm.strudel.cc/) from the main branch. This [currently makes strudel refresh for all users](https://codeberg.org/uzu/strudel/pulls/2130), and is intended to happen around once a week, early in the week (when fewer people will be performing with it!), or more often for urgent fixes.
+4. There is also https://cold.strudel.cc/, which is intended to reflect the last package release to npm.
 
 ## Package Workflow
 
@@ -244,3 +263,4 @@ ORDER BY created_at ASC;
 ## Have Fun
 
 Remember to have fun, and that this project is driven by the passion of volunteers!
+

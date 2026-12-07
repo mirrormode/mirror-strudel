@@ -90,12 +90,11 @@ export const setVoicingRange = (name, range) => addVoicings(name, voicingRegistr
  * Adds a new custom voicing dictionary.
  *
  * @name addVoicings
- * @tags music_theory
- * @memberof Pattern
+ * @tags tonal
+ * @memberof Pattern.prototype
  * @param {string} name identifier for the voicing dictionary
- * @param {Object} dictionary maps chord symbol to possible voicings
+ * @param {object} dictionary maps chord symbol to possible voicings
  * @param {Array} range min, max note
- * @returns Pattern
  * @example
  * addVoicings('cookie', {
  *   7: ['3M 7m 9M 12P 15P', '7m 10M 13M 16M 19P'],
@@ -134,10 +133,10 @@ const getVoicing = (chord, dictionaryName, lastVoicing) => {
  * Uses [chord-voicings package](https://github.com/felixroos/chord-voicings#chord-voicings).
  *
  * @name voicings
- * @tags music_theory
- * @memberof Pattern
+ * @tags tonal
+ * @memberof Pattern.prototype
  * @param {string} dictionary which voicing dictionary to use.
- * @returns Pattern
+ * @returns {Pattern}
  * @example
  * stack("<C^7 A7 Dm7 G7>".voicings('lefthand'), "<C3 A2 D3 G2>").note()
  */
@@ -159,10 +158,10 @@ export const voicings = register('voicings', function (dictionary, pat) {
  * Maps the chords of the incoming pattern to root notes in the given octave.
  *
  * @name rootNotes
- * @tags music_theory
- * @memberof Pattern
+ * @tags tonal
+ * @memberof Pattern.prototype
  * @param {octave} octave octave to use
- * @returns Pattern
+ * @returns {Pattern}
  * @example
  * "<C^7 A7 Dm7 G7>".rootNotes(2).note()
  */
@@ -185,6 +184,9 @@ export const rootNotes = register('rootNotes', function (octave, pat) {
  *   - `below`: top note <= anchor
  *   - `duck`: top note <= anchor, anchor excluded
  *   - `above`: bottom note >= anchor
+ *   - `root`: bottom note is the lowest root of the chord >= anchor
+ *   - `oldabove` : old (buggy) behavior of above, kept for legacy reason
+ *   - `oldroot` : old (buggy) behavior of root, kept for legacy reason
  * - `offset`: whole number that shifts the voicing up or down to the next voicing
  * - `n`: if set, the voicing is played like a scale. Overshooting numbers will be octaved
  *
@@ -192,8 +194,9 @@ export const rootNotes = register('rootNotes', function (octave, pat) {
  * If you pass a pattern of strings to voicing, they will be interpreted as chords.
  *
  * @name voicing
- * @tags music_theory
- * @returns Pattern
+ * @tags tonal
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * n("0 1 2 3").chord("<C Am F G>").voicing()
  */

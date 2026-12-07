@@ -9,7 +9,7 @@ import { useSettings } from '@src/settings.mjs';
 // }
 
 export default function ReplEditor(Props) {
-  const { context, ...editorProps } = Props;
+  const { context, docs, ...editorProps } = Props;
   const { containerRef, editorRef, error, init, pending } = context;
   const settings = useSettings();
   const { panelPosition, isZen } = settings;
@@ -23,11 +23,11 @@ export default function ReplEditor(Props) {
         <MainPanel context={context} isEmbedded={isEmbedded} />
         <div className="flex overflow-hidden h-full">
           <Code containerRef={containerRef} editorRef={editorRef} init={init} />
-          {!isZen && panelPosition === 'right' && <RightPanel context={context} />}
+          {!isZen && panelPosition === 'right' && <RightPanel context={context} docs={docs} />}
         </div>
       </div>
       <UserFacingErrorMessage error={error} />
-      {!isZen && panelPosition === 'bottom' && <BottomPanel context={context} />}
+      {!isZen && panelPosition === 'bottom' && <BottomPanel context={context} docs={docs} />}
       {/* <MainPanel context={context} isEmbedded={isEmbedded} className="block sm:hidden" /> */}
     </div>
   );

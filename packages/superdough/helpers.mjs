@@ -6,10 +6,25 @@ import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
 
 export const noises = ['pink', 'white', 'brown', 'crackle'];
 
-export function gainNode(value) {
-  const node = getAudioContext().createGain();
+export function gainNode(value, audioContext = getAudioContext()) {
+  const node = audioContext.createGain();
   node.gain.value = value;
   return node;
+}
+
+// this helper makes sure the audio context is "used", meaning it outputs something
+// this prevents the browser from throttling timing accuracy
+// it happened when only midi was running, the clock got more drifty without this
+let constantNode, constantNodeAudioContext;
+export function ensureMinimalOutput() {
+  if (constantNode && constantNodeAudioContext === getAudioContext()) {
+    return;
+  }
+  constantNodeAudioContext = getAudioContext();
+  constantNode = new ConstantSourceNode(constantNodeAudioContext);
+  constantNode.offset.value = 1e-7;
+  constantNode.connect(constantNodeAudioContext.destination);
+  constantNode.start();
 }
 
 export function effectSend(input, effect, wet) {
@@ -235,7 +250,7 @@ export function createFilter(context, start, end, params, cps, cycle) {
   } = params;
 
   let frequencyParam, filter;
-  if (model === 'ladder') {
+  if (model === 'ladder' && type === 'lowpass') {
     filter = getWorklet(context, 'ladder-processor', { frequency, q, drive });
     frequencyParam = filter.parameters.get('frequency');
   } else {
@@ -361,6 +376,7 @@ export function getVibratoOscillator(param, value, t) {
     vibratoOscillator.start(t);
     return { stop: (t) => vibratoOscillator.stop(t), nodes: { vib: [vibratoOscillator], vib_gain: [gain] } };
   }
+  return undefined;
 }
 
 export function scheduleAtTime(callback, targetTime, audioContext = getAudioContext()) {
@@ -374,7 +390,7 @@ export function webAudioTimeout(audioContext, onComplete, startTime, stopTime) {
 
   // Certain browsers requires audio nodes to be connected in order for their onended events
   // to fire, so we _mute it_ and then connect it to the destination
-  const zeroGain = gainNode(0);
+  const zeroGain = gainNode(0, audioContext);
   zeroGain.connect(audioContext.destination);
   constantNode.connect(zeroGain);
 
@@ -427,7 +443,8 @@ export function applyFM(param, value, begin) {
       } else {
         control = `fmi${i}${j}`;
       }
-      const amt = value[control];
+      // If we can't find fm3/fm2/fm1/etc, fall back to fm32/fm21/fm10/etc
+      const amt = value[control] ?? (i === j + 1 ? value[`fmi${i}${j}`] : undefined);
       if (!amt) continue;
       let io = [];
       for (let [isMod, idx] of [

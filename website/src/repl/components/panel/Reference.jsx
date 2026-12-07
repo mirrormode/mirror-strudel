@@ -1,63 +1,24 @@
 import { memo, useEffect, useMemo, useState, Fragment } from 'react';
 
-import jsdocJson from '../../../../../doc.json';
 import { Textbox } from '@src/repl/components/panel/SettingsTab';
 import { settingsMap, useSettings } from '@src/settings.mjs';
+import { JsDoc } from '@src/docs/JsDoc';
 
-const isValid = ({ name, description }) => name && !name.startsWith('_') && !!description;
-
-const availableFunctions = (() => {
-  const seen = new Set(); // avoid repetition
-  const functions = [];
-  for (const doc of jsdocJson.docs) {
-    if (!isValid(doc)) continue;
-    if (seen.has(doc.name)) continue;
-
-    // jsdoc also uses "tags" for when you use @something in the comments and it doesn't know what
-    // @something is. We only want data from comments like `@tags fx, superdough` here.
-    // If nothing is specified, we default to "untagged" for debugging
-    doc.tags = doc.tags?.filter((t) => t && typeof t === 'string') || ['untagged'];
-    functions.push(doc);
-
-    const synonyms = doc.synonyms || [];
-    seen.add(doc.name);
-    for (const s of synonyms) {
-      if (!s || seen.has(s)) continue;
-      seen.add(s);
-      // Swap `doc.name` in for `s` in the list of synonyms
-      const synonymsWithDoc = [doc.name, ...synonyms].filter((x) => x && x !== s);
-      functions.push({
-        ...doc,
-        name: s, // update names for the synonym
-        longname: s,
-        synonyms: synonymsWithDoc,
-        synonyms_text: synonymsWithDoc.join(', '),
-      });
-    }
-  }
-  return functions.sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
-})();
-
-const tagCounts = {};
-// const tagOptions = { all: `all (${availableFunctions.length})` };
-const tagOptions = { all: `all` };
-for (const doc of availableFunctions) {
-  (doc.tags || ['untagged']).forEach((t) => {
-    if (typeof t === 'string' && t) {
-      tagCounts[t] = (tagCounts[t] || 0) + 1;
-      //tagOptions[t] = `${t} (${tagCounts[t]})`;
-      tagOptions[t] = t;
-    }
+export const Reference = memo(function Reference({ docs }) {
+  const tagCounts = {};
+  const ignoredTags = ['superdirt'];
+  // const tagOptions = { all: `all (${docs.length})` };
+  const tagOptions = { all: `all` };
+  Object.entries(docs).forEach(([_, doc]) => {
+    (doc.tags || ['untagged']).forEach((t) => {
+      if (typeof t === 'string' && t && !ignoredTags.includes(t)) {
+        tagCounts[t] = (tagCounts[t] || 0) + 1;
+        //tagOptions[t] = `${t} (${tagCounts[t]})`;
+        tagOptions[t] = t;
+      }
+    });
   });
-}
 
-const getInnerText = (html) => {
-  var div = document.createElement('div');
-  div.innerHTML = html;
-  return div.textContent || div.innerText || '';
-};
-
-export const Reference = memo(function Reference() {
   const [search, setSearch] = useState('');
   const [selectedFunction, setSelectedFunction] = useState(null);
   const { referenceTag } = useSettings();
@@ -71,21 +32,24 @@ export const Reference = memo(function Reference() {
   };
 
   const searchVisibleFunctions = useMemo(() => {
-    return availableFunctions.filter((entry) => {
-      if (referenceTag && referenceTag !== 'all') {
-        if (!(entry.tags || ['untagged']).includes(referenceTag)) {
-          return false;
+    return Object.entries(docs)
+      .filter(([_, entry]) => {
+        if (referenceTag && referenceTag !== 'all') {
+          if (!(entry.tags || ['untagged']).includes(referenceTag)) {
+            return false;
+          }
         }
-      }
-      if (!search) {
-        return true;
-      }
-      const lowerCaseSearch = search.toLowerCase();
-      return (
-        entry.name.toLowerCase().includes(lowerCaseSearch) ||
-        (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
-      );
-    });
+        if (!search) {
+          return true;
+        }
+        const lowerCaseSearch = search.toLowerCase();
+        return (
+          (entry.allNames || entry.name).toLowerCase().includes(lowerCaseSearch) ||
+          (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
+        );
+      })
+      .map(([_, entity]) => entity)
+      .sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
   }, [search, referenceTag]);
 
   const detailVisibleFunctions = useMemo(() => {
@@ -151,7 +115,7 @@ export const Reference = memo(function Reference() {
             <Fragment key={`entry-${entry.name}`}>
               <a
                 className={
-                  'cursor-pointer hover:opacity-50 text-ellipsis block' +
+                  'whitespace-nowrap cursor-pointer hover:opacity-50 text-ellipsis block' +
                   (entry.name === selectedFunction ? 'bg-lineHighlight font-bold' : '')
                 }
                 onClick={() => {
@@ -162,7 +126,7 @@ export const Reference = memo(function Reference() {
                   }
                 }}
               >
-                {entry.name}
+                {entry.name} {entry.synonyms && <small className="opacity-50">{entry.synonyms?.join(', ')}</small>}
               </a>{' '}
             </Fragment>
           ))}
@@ -173,7 +137,7 @@ export const Reference = memo(function Reference() {
         id="reference-container"
       >
         <div className="prose dark:prose-invert min-w-full px-1 text-sm">
-          <h2>API Reference</h2>
+          <h2>Reference</h2>
           <p className="font-sans text-md">
             This is the long list of functions you can use. Remember that you don't need to remember all of those and
             that you can already make music with a small set of functions!
@@ -200,33 +164,15 @@ export const Reference = memo(function Reference() {
             <section key={i} className="font-sans">
               <div className="flex flex-row items-center mt-8 justify-between">
                 <h3 className="font-mono my-0 pt-4" id={`doc-${entry.name}`}>
-                  {entry.name}
+                  <a href={`/reference#${entry.longname}`}>{entry.name}</a>
                 </h3>
                 {entry.tags && (
                   <span className="ml-2 text-xs text-foreground border border-muted px-1 py-0.5">
-                    {entry.tags.join(', ')}
+                    {entry.tags.filter((t) => !ignoredTags.includes(t)).join(', ')}
                   </span>
                 )}
               </div>
-              {!!entry.synonyms_text && (
-                <p>
-                  Synonyms: <code>{entry.synonyms_text}</code>
-                </p>
-              )}
-
-              <p dangerouslySetInnerHTML={{ __html: entry.description }}></p>
-              <ul>
-                {entry.params?.map(({ name, type, description }, i) => (
-                  <li key={i}>
-                    {name} : {type?.names?.join(' | ')} {description ? <> - {getInnerText(description)}</> : ''}
-                  </li>
-                ))}
-              </ul>
-              {entry.examples?.map((example, j) => (
-                <pre className="bg-background border border-muted" key={j}>
-                  {example}
-                </pre>
-              ))}
+              <JsDoc entity={docs[entry.longname]} hideMiniRepl></JsDoc>
             </section>
           )) || <p className="font-sans">Search or select a tag to get started.</p>}
           {detailVisibleFunctions.length > 0 && <div className="h-screen" />}

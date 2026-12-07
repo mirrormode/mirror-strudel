@@ -2,18 +2,36 @@ import { noteToMidi, valueToMidi, Pattern, evalScope } from '@strudel/core';
 import { aliasBank, registerSynthSounds, registerZZFXSounds, samples } from '@strudel/webaudio';
 import * as core from '@strudel/core';
 
+/**
+ * Runs at the start of a lession and loads in all the specified modules.
+ *
+ * Normally these include: core, draw, mini, edo, tonal, webaudio, codemirror, hydra, soundfonts, midi websocket,
+ *
+ * Aswell as the following samples and instruments from remote locations:
+ * - [github:felixroos/dough-samples/main/tidal-drum-machines](https://raw.githubusercontent.com/felixroos/dough-samples/main/tidal-drum-machines.json)
+ * - [github:felixroos/dough-samples/main/piano](https://raw.githubusercontent.com/felixroos/dough-samples/main/piano.json)
+ * - [github:felixroos/dough-samples/main/Dirt-Samples](https://raw.githubusercontent.com/felixroos/dough-samples/main/Dirt-Samples.json)
+ * - [github:felixroos/dough-samples/main/vcsl](https://raw.githubusercontent.com/felixroos/dough-samples/main/vcsl.json)
+ * - [github:felixroos/dough-samples/main/mridangam](https://raw.githubusercontent.com/felixroos/dough-samples/main/mridangam.json)
+ * - [github:todepond/samples/main/tidal-drum-machines-alias](https://raw.githubusercontent.com/todepond/samples/main/tidal-drum-machines-alias.json)
+ * - [github:tidalcycles/uzu-drumkit/main/strudel](https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/main/strudel.json)
+ *
+ * See this [tutorial on how to load your own samples](https://strudel.cc/learn/samples/#loading-samples-from-file-urls).
+ */
 export async function prebake() {
   const modulesLoading = evalScope(
     // import('@strudel/core'),
     core,
     import('@strudel/draw'),
     import('@strudel/mini'),
+    import('@strudel/edo'),
     import('@strudel/tonal'),
     import('@strudel/webaudio'),
     import('@strudel/codemirror'),
     import('@strudel/hydra'),
     import('@strudel/soundfonts'),
     import('@strudel/midi'),
+    import('@strudel/websocket'),
     // import('@strudel/xen'),
     // import('@strudel/serial'),
     // import('@strudel/csound'),
@@ -50,6 +68,10 @@ export async function prebake() {
 const maxPan = noteToMidi('C8');
 const panwidth = (pan, width) => pan * width + (1 - width) / 2;
 
+/**
+ * A reconfigured piano sound
+ * @returns {Pattern}
+ */
 Pattern.prototype.piano = function () {
   return this.fmap((v) => ({ ...v, clip: v.clip ?? 1 })) // set clip if not already set..
     .s('piano')

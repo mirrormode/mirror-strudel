@@ -10,11 +10,15 @@ import { loadModules, setVersionDefaultsFrom } from '../repl/util.mjs';
 import Claviature from '@components/Claviature';
 import useClient from '@src/useClient.mjs';
 
-let prebaked, modulesLoading, audioReady;
-if (typeof window !== 'undefined') {
-  prebaked = prebake();
-  modulesLoading = loadModules();
-  audioReady = initAudioOnFirstClick();
+let prebaked, modulesLoading, audioReady, initicated;
+
+export function initMiniRepl() {
+  if (typeof window !== 'undefined' && !initicated) {
+    prebaked = prebake();
+    modulesLoading = loadModules();
+    audioReady = initAudioOnFirstClick();
+    initicated = true;
+  }
 }
 
 export function MiniRepl({
@@ -22,7 +26,7 @@ export function MiniRepl({
   tunes,
   hideHeader = false,
   canvasHeight = 100,
-  onTrigger,
+  onSchedule,
   punchcard,
   punchcardLabels = true,
   claviature,
@@ -44,11 +48,12 @@ export function MiniRepl({
   const [activeNotes, setActiveNotes] = useState([]);
 
   const init = useCallback(({ code, autodraw }) => {
+    initMiniRepl();
     const drawContext = canvasId ? document.querySelector('#' + canvasId)?.getContext('2d') : getDrawContext();
 
     const editor = new StrudelMirror({
       id,
-      defaultOutput: webaudioOutput,
+      onSchedule: webaudioOutput,
       getTime: () => getAudioContext().currentTime,
       transpiler,
       autodraw,
@@ -58,8 +63,8 @@ export function MiniRepl({
       drawTime,
       drawContext,
       editPattern: (pat, id) => {
-        if (onTrigger) {
-          pat = pat.onTrigger(onTrigger, false);
+        if (onSchedule) {
+          pat = pat.onSchedule(onSchedule, false);
         }
         if (claviature) {
           pat = pat.onPaint((ctx, time, haps, drawTime) => {
@@ -85,7 +90,7 @@ export function MiniRepl({
         }
       },
       beforeStart: () => audioReady,
-      afterEval: ({ code }) => setVersionDefaultsFrom(code),
+      beforeEval: ({ code }) => setVersionDefaultsFrom(code),
       mondo,
     });
     // init settings

@@ -1,5 +1,5 @@
 import { getBaseURL, getCommonSampleInfo } from './util.mjs';
-import { registerSound, registerWaveTable } from './index.mjs';
+import { registerSound, registerWaveTable, soundMap } from './index.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import {
   getADSRValues,
@@ -17,18 +17,42 @@ const loadCache = {}; // string: Promise<ArrayBuffer>
 export const getCachedBuffer = (url) => bufferCache[url];
 
 function humanFileSize(bytes, si) {
-  var thresh = si ? 1000 : 1024;
+  let thresh = si ? 1000 : 1024;
   if (bytes < thresh) return bytes + ' B';
-  var units = si
+  let units = si
     ? ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
     : ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
-  var u = -1;
+  let u = -1;
   do {
     bytes /= thresh;
     ++u;
   } while (bytes >= thresh);
   return bytes.toFixed(1) + ' ' + units[u];
 }
+
+/**
+ * Returns the duration, in seconds, of the given sample.
+ * Has optional param `n` (for instance, the `2` in `s("casio:2")`)
+ *
+ * Note: `must` be called with await, otherwise you'll get a pending Promise object.
+ * @global
+ * @name getDuration
+ * @synonyms getDur
+ * @tags samples
+ * @param {string} s sampleName
+ * @param {number} [n]
+ * @returns {Promise<object>}
+ * @example
+ * // Set a patterns cycle length to exactly the length of the sample
+ * samples('github:tidalcycles/dirt-samples')
+ * let k = await getDuration('sax')
+ * s("sax").cps(1/k)
+ */
+export const getDuration = (s, n = 0) => {
+  return getSampleBufferSource({ s, n }, soundMap.get(s)[s].data.samples).then((x) => x.bufferDuration);
+};
+
+export const getDur = getDuration;
 
 export function getSampleInfo(hapValue, bank) {
   const { speed = 1.0 } = hapValue;
@@ -184,7 +208,7 @@ function getSamplesPrefixHandler(url) {
   if (handler) {
     return handler[1];
   }
-  return;
+  return undefined;
 }
 
 export async function fetchSampleMap(url) {
@@ -217,12 +241,12 @@ export async function fetchSampleMap(url) {
   }
   if (typeof fetch !== 'function') {
     // not a browser
-    return;
+    return undefined;
   }
   const base = getBaseURL(url);
   if (typeof fetch === 'undefined') {
     // skip fetch when in node / testing
-    return;
+    return undefined;
   }
   const json = await fetch(url)
     .then((res) => res.json())
@@ -236,6 +260,7 @@ export async function fetchSampleMap(url) {
 /**
  * Loads a collection of samples to use with `s`
  * @tags samples
+ * @global
  * @example
  * samples('github:tidalcycles/dirt-samples');
  * s("[bd ~]*2, [~ hh]*2, ~ sd")
@@ -261,15 +286,18 @@ export const samples = async (sampleMap, baseUrl = sampleMap._base || '', option
     },
     baseUrl,
   );
+  return undefined;
 };
 
 const cutGroups = [];
+const scutGroups = [];
 
 export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   let {
     s,
     nudge = 0, // TODO: is this in seconds?
     cut,
+    scut,
     loop,
     clip = undefined, // if set, samples will be cut off when the hap ends
     n = 0,
@@ -280,7 +308,7 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   // load sample
   if (speed === 0) {
     // no playback
-    return;
+    return undefined;
   }
   const ac = getAudioContext();
 
@@ -291,7 +319,7 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
 
   if (!bufferSource) {
     logger(`[sampler] could not load "${s}:${n}"`, 'error');
-    return;
+    return undefined;
   }
 
   // async stuff above took too long?
@@ -299,7 +327,7 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
     logger(`[sampler] loading sound "${s}:${n}" took too long`, 'highlight');
     // AudioBufferSourceNode will never be used. discard it
     releaseAudioNode(bufferSource);
-    return;
+    return undefined;
   }
 
   // vibrato
@@ -346,6 +374,23 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
       prev.node.gain.linearRampToValueAtTime(0, time + 0.01);
     }
     cutGroups[cut] = handle;
+  }
+
+  // scut groups
+  if (scut !== undefined) {
+    if (scutGroups[scut] === undefined) {
+      scutGroups[scut] = { t, handles: [] };
+    }
+    const prevGroup = scutGroups[scut];
+    if (prevGroup.t !== t) {
+      for (const prev of prevGroup.handles) {
+        prev.node.gain.setValueAtTime(1, time);
+        prev.node.gain.linearRampToValueAtTime(0, time + 0.01);
+      }
+
+      scutGroups[scut] = { t, handles: [] };
+    }
+    scutGroups[scut].handles.push(handle);
   }
 
   return handle;

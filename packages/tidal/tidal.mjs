@@ -33,6 +33,18 @@ function getInfixOperators() {
 }
 const ops = getInfixOperators();
 
+/**
+ * Allows you to write strudel patterns in tidal syntax
+ * @returns {*}
+ * @example
+ * //await initTidal()
+ *
+ * //tidal`
+ * //d1 $ s "bd*4"
+ * //
+ * //d2 $ s "[- hh]*4"
+ * //`
+ */
 export async function initTidal() {
   // TODO: implement this in regular land
   window.d1 = (pat) => pat.p('d1');
@@ -48,15 +60,18 @@ export async function initTidal() {
 }
 
 // offset is expected to be passed in from transpiler
-/* 
-1. acorn parses JS to find location of tidal call
-2. haskell-tree-sitter calls "string" function with node (including location)
-3. m function sets locations for individual mini notation atom
-
-so the location for a mini notation atom is:
-
-js offset + hs offset + atom offset
-*/
+/**
+ * 1. acorn parses JS to find location of tidal call
+ * 2. haskell-tree-sitter calls "string" function with node (including location)
+ * 3. m function sets locations for individual mini notation atom
+ *
+ * so the location for a mini notation atom is:
+ *
+ * js offset + hs offset + atom offset
+ * @param {string | string[]} code
+ * @param {number} offset
+ * @returns {*}
+ */
 export function tidal(code, offset = 0) {
   if (Array.isArray(code)) {
     code = code.join('');

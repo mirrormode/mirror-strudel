@@ -16,8 +16,8 @@ export default class FFT {
     this._csize = size << 1;
 
     // NOTE: Use of `var` is intentional for old V8 versions
-    var table = new Array(this.size * 2);
-    for (var i = 0; i < table.length; i += 2) {
+    let table = new Array(this.size * 2);
+    for (let i = 0; i < table.length; i += 2) {
       const angle = (Math.PI * i) / this.size;
       table[i] = Math.cos(angle);
       table[i + 1] = -Math.sin(angle);
@@ -25,8 +25,8 @@ export default class FFT {
     this.table = table;
 
     // Find size's power of two
-    var power = 0;
-    for (var t = 1; this.size > t; t <<= 1) power++;
+    let power = 0;
+    for (let t = 1; this.size > t; t <<= 1) power++;
 
     // Calculate initial step's width:
     //   * If we are full radix-4 - it is 2x smaller to give inital len=8
@@ -35,10 +35,10 @@ export default class FFT {
 
     // Pre-compute bit-reversal patterns
     this._bitrev = new Array(1 << this._width);
-    for (var j = 0; j < this._bitrev.length; j++) {
+    for (let j = 0; j < this._bitrev.length; j++) {
       this._bitrev[j] = 0;
-      for (var shift = 0; shift < this._width; shift += 2) {
-        var revShift = this._width - shift - 2;
+      for (let shift = 0; shift < this._width; shift += 2) {
+        let revShift = this._width - shift - 2;
         this._bitrev[j] |= ((j >>> shift) & 3) << revShift;
       }
     }
@@ -48,27 +48,27 @@ export default class FFT {
     this._inv = 0;
   }
   fromComplexArray(complex, storage) {
-    var res = storage || new Array(complex.length >>> 1);
-    for (var i = 0; i < complex.length; i += 2) res[i >>> 1] = complex[i];
+    let res = storage || new Array(complex.length >>> 1);
+    for (let i = 0; i < complex.length; i += 2) res[i >>> 1] = complex[i];
     return res;
   }
   createComplexArray() {
     const res = new Array(this._csize);
-    for (var i = 0; i < res.length; i++) res[i] = 0;
+    for (let i = 0; i < res.length; i++) res[i] = 0;
     return res;
   }
   toComplexArray(input, storage) {
-    var res = storage || this.createComplexArray();
-    for (var i = 0; i < res.length; i += 2) {
+    let res = storage || this.createComplexArray();
+    for (let i = 0; i < res.length; i += 2) {
       res[i] = input[i >>> 1];
       res[i + 1] = 0;
     }
     return res;
   }
   completeSpectrum(spectrum) {
-    var size = this._csize;
-    var half = size >>> 1;
-    for (var i = 2; i < half; i += 2) {
+    let size = this._csize;
+    let half = size >>> 1;
+    for (let i = 2; i < half; i += 2) {
       spectrum[size - i] = spectrum[i];
       spectrum[size - i + 1] = -spectrum[i + 1];
     }
@@ -100,7 +100,7 @@ export default class FFT {
     this._data = data;
     this._inv = 1;
     this._transform4();
-    for (var i = 0; i < out.length; i++) out[i] /= this.size;
+    for (let i = 0; i < out.length; i++) out[i] /= this.size;
     this._out = null;
     this._data = null;
   }
@@ -109,17 +109,17 @@ export default class FFT {
   // NOTE: Uses of `var` are intentional for older V8 version that do not
   // support both `let compound assignments` and `const phi`
   _transform4() {
-    var out = this._out;
-    var size = this._csize;
+    let out = this._out;
+    let size = this._csize;
 
     // Initial step (permute and transform)
-    var width = this._width;
-    var step = 1 << width;
-    var len = (size / step) << 1;
+    let width = this._width;
+    let step = 1 << width;
+    let len = (size / step) << 1;
 
-    var outOff;
-    var t;
-    var bitrev = this._bitrev;
+    let outOff;
+    let t;
+    let bitrev = this._bitrev;
     if (len === 4) {
       for (outOff = 0, t = 0; outOff < size; outOff += len, t++) {
         const off = bitrev[t];
@@ -134,17 +134,17 @@ export default class FFT {
     }
 
     // Loop through steps in decreasing order
-    var inv = this._inv ? -1 : 1;
-    var table = this.table;
+    let inv = this._inv ? -1 : 1;
+    let table = this.table;
     for (step >>= 2; step >= 2; step >>= 2) {
       len = (size / step) << 1;
-      var quarterLen = len >>> 2;
+      let quarterLen = len >>> 2;
 
       // Loop through offsets in the data
       for (outOff = 0; outOff < size; outOff += len) {
         // Full case
-        var limit = outOff + quarterLen;
-        for (var i = outOff, k = 0; i < limit; i += 2, k += step) {
+        let limit = outOff + quarterLen;
+        for (let i = outOff, k = 0; i < limit; i += 2, k += step) {
           const A = i;
           const B = A + quarterLen;
           const C = B + quarterLen;
@@ -290,17 +290,17 @@ export default class FFT {
   }
   // Real input radix-4 implementation
   _realTransform4() {
-    var out = this._out;
-    var size = this._csize;
+    let out = this._out;
+    let size = this._csize;
 
     // Initial step (permute and transform)
-    var width = this._width;
-    var step = 1 << width;
-    var len = (size / step) << 1;
+    let width = this._width;
+    let step = 1 << width;
+    let len = (size / step) << 1;
 
-    var outOff;
-    var t;
-    var bitrev = this._bitrev;
+    let outOff;
+    let t;
+    let bitrev = this._bitrev;
     if (len === 4) {
       for (outOff = 0, t = 0; outOff < size; outOff += len, t++) {
         const off = bitrev[t];
@@ -315,67 +315,67 @@ export default class FFT {
     }
 
     // Loop through steps in decreasing order
-    var inv = this._inv ? -1 : 1;
-    var table = this.table;
+    let inv = this._inv ? -1 : 1;
+    let table = this.table;
     for (step >>= 2; step >= 2; step >>= 2) {
       len = (size / step) << 1;
-      var halfLen = len >>> 1;
-      var quarterLen = halfLen >>> 1;
-      var hquarterLen = quarterLen >>> 1;
+      let halfLen = len >>> 1;
+      let quarterLen = halfLen >>> 1;
+      let hquarterLen = quarterLen >>> 1;
 
       // Loop through offsets in the data
       for (outOff = 0; outOff < size; outOff += len) {
-        for (var i = 0, k = 0; i <= hquarterLen; i += 2, k += step) {
-          var A = outOff + i;
-          var B = A + quarterLen;
-          var C = B + quarterLen;
-          var D = C + quarterLen;
+        for (let i = 0, k = 0; i <= hquarterLen; i += 2, k += step) {
+          let A = outOff + i;
+          let B = A + quarterLen;
+          let C = B + quarterLen;
+          let D = C + quarterLen;
 
           // Original values
-          var Ar = out[A];
-          var Ai = out[A + 1];
-          var Br = out[B];
-          var Bi = out[B + 1];
-          var Cr = out[C];
-          var Ci = out[C + 1];
-          var Dr = out[D];
-          var Di = out[D + 1];
+          let Ar = out[A];
+          let Ai = out[A + 1];
+          let Br = out[B];
+          let Bi = out[B + 1];
+          let Cr = out[C];
+          let Ci = out[C + 1];
+          let Dr = out[D];
+          let Di = out[D + 1];
 
           // Middle values
-          var MAr = Ar;
-          var MAi = Ai;
+          let MAr = Ar;
+          let MAi = Ai;
 
-          var tableBr = table[k];
-          var tableBi = inv * table[k + 1];
-          var MBr = Br * tableBr - Bi * tableBi;
-          var MBi = Br * tableBi + Bi * tableBr;
+          let tableBr = table[k];
+          let tableBi = inv * table[k + 1];
+          let MBr = Br * tableBr - Bi * tableBi;
+          let MBi = Br * tableBi + Bi * tableBr;
 
-          var tableCr = table[2 * k];
-          var tableCi = inv * table[2 * k + 1];
-          var MCr = Cr * tableCr - Ci * tableCi;
-          var MCi = Cr * tableCi + Ci * tableCr;
+          let tableCr = table[2 * k];
+          let tableCi = inv * table[2 * k + 1];
+          let MCr = Cr * tableCr - Ci * tableCi;
+          let MCi = Cr * tableCi + Ci * tableCr;
 
-          var tableDr = table[3 * k];
-          var tableDi = inv * table[3 * k + 1];
-          var MDr = Dr * tableDr - Di * tableDi;
-          var MDi = Dr * tableDi + Di * tableDr;
+          let tableDr = table[3 * k];
+          let tableDi = inv * table[3 * k + 1];
+          let MDr = Dr * tableDr - Di * tableDi;
+          let MDi = Dr * tableDi + Di * tableDr;
 
           // Pre-Final values
-          var T0r = MAr + MCr;
-          var T0i = MAi + MCi;
-          var T1r = MAr - MCr;
-          var T1i = MAi - MCi;
-          var T2r = MBr + MDr;
-          var T2i = MBi + MDi;
-          var T3r = inv * (MBr - MDr);
-          var T3i = inv * (MBi - MDi);
+          let T0r = MAr + MCr;
+          let T0i = MAi + MCi;
+          let T1r = MAr - MCr;
+          let T1i = MAi - MCi;
+          let T2r = MBr + MDr;
+          let T2i = MBi + MDi;
+          let T3r = inv * (MBr - MDr);
+          let T3i = inv * (MBi - MDi);
 
           // Final values
-          var FAr = T0r + T2r;
-          var FAi = T0i + T2i;
+          let FAr = T0r + T2r;
+          let FAi = T0i + T2i;
 
-          var FBr = T1r + T3i;
-          var FBi = T1i - T3r;
+          let FBr = T1r + T3i;
+          let FBi = T1i - T3r;
 
           out[A] = FAr;
           out[A + 1] = FAi;
@@ -384,8 +384,8 @@ export default class FFT {
 
           // Output final middle point
           if (i === 0) {
-            var FCr = T0r - T2r;
-            var FCi = T0i - T2i;
+            let FCr = T0r - T2r;
+            let FCi = T0i - T2i;
             out[C] = FCr;
             out[C + 1] = FCi;
             continue;
@@ -399,23 +399,23 @@ export default class FFT {
           // MBr=-MBi, MBi=-MBr
           // MCr=-MCr
           // MDr=MDi, MDi=MDr
-          var ST0r = T1r;
-          var ST0i = -T1i;
-          var ST1r = T0r;
-          var ST1i = -T0i;
-          var ST2r = -inv * T3i;
-          var ST2i = -inv * T3r;
-          var ST3r = -inv * T2i;
-          var ST3i = -inv * T2r;
+          let ST0r = T1r;
+          let ST0i = -T1i;
+          let ST1r = T0r;
+          let ST1i = -T0i;
+          let ST2r = -inv * T3i;
+          let ST2i = -inv * T3r;
+          let ST3r = -inv * T2i;
+          let ST3i = -inv * T2r;
 
-          var SFAr = ST0r + ST2r;
-          var SFAi = ST0i + ST2i;
+          let SFAr = ST0r + ST2r;
+          let SFAi = ST0i + ST2i;
 
-          var SFBr = ST1r + ST3i;
-          var SFBi = ST1i - ST3r;
+          let SFBr = ST1r + ST3i;
+          let SFBi = ST1i - ST3r;
 
-          var SA = outOff + quarterLen - i;
-          var SB = outOff + halfLen - i;
+          let SA = outOff + quarterLen - i;
+          let SB = outOff + halfLen - i;
 
           out[SA] = SFAr;
           out[SA + 1] = SFAi;
