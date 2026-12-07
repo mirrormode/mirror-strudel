@@ -20,8 +20,9 @@
     "build": "npm run prebuild && cd website && npm run build",
     "preview": "cd website && npm run preview",
     "osc": "cd packages/osc && npm run server",
-    "jsdoc": "jsdoc packages/ -c jsdoc/jsdoc.config.json",
-    "jsdoc-json": "jsdoc packages/ --template ./node_modules/jsdoc-json --destination doc.json -c jsdoc/jsdoc.config.json",
+    "tsc": "tsc -p tsconfig.docs.json",
+    "jsdoc": "npm run tsc && jsdoc packages/ -c jsdoc/jsdoc.config.json",
+    "jsdoc-json": "npm run tsc && jsdoc packages/ --template ./node_modules/jsdoc-json --destination doc.json -c jsdoc/jsdoc.config.json",
     "lint": "eslint . --quiet",
     "codeformat": "prettier --write .",
     "format-check": "prettier --check .",
@@ -76,7 +77,9 @@
     "prettier": "3.10.2",
     "typescript": "^6.0.2",
     "vite-plugin-bundle-audioworklet": "workspace:*",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "typescript-eslint": "^8.74.0",
+    "@types/node": "^22.10.10"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 import { jsdoc } from 'eslint-plugin-jsdoc';
+import tseslint from 'typescript-eslint';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -140,8 +141,11 @@ export default [
     },
   },
   jsdoc({
-    files: ['packages/**/*.{js,mjs}'],
-    config: 'flat/recommended-error',
+    files: ['packages/**/*.{js,mjs,mts,ts}'],
+    languageOptions: {
+      parser: tseslint.parser,
+    },
+    config: 'flat/recommended-typescript-error',
     rules: {
       'jsdoc/no-undefined-types': [
         'error',
@@ -169,6 +173,9 @@ export default [
       ],
       'jsdoc/require-jsdoc': ['error', jsDocRequireJsdocConfig],
       'jsdoc/require-description': 'error',
+      'jsdoc/check-types': 'error',
+      'jsdoc/require-param-type': 'error',
+      'jsdoc/require-returns-type': 'error',
       'jsdoc/no-defaults': 0, //removes defaults with no alternative
       'jsdoc/tag-lines': 0,
       'jsdoc/require-returns-description': 0,
@@ -178,8 +185,13 @@ export default [
       'jsdoc/check-alignment': 0,
       'jsdoc/reject-any-type': 0,
       'jsdoc/reject-function-type': 0,
+      'jsdoc/no-types': 0,
     },
   }),
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ['pacakges/**/*.mts', 'packages/**/*.ts'],
+  })),
   jsdoc({
     //TODO add JsDoc Annotation for these files
     files: [
@@ -205,7 +217,7 @@ export default [
       'packages/tonal/**/*.{js,mjs}',
       'packages/transpiler/**/*.{js,mjs}',
       'packages/vite-plugin-bundle-audioworklet/**/*.{js,mjs}',
-      'packages/pattern/**/*.{js,mjs}',
+      'packages/pattern/**/*.{js,mjs,mts}',
       'packages/webaudio/**/*.{js,mjs}',
     ],
     rules: {
