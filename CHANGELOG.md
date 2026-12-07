@@ -2,9 +2,180 @@
 
 NOTE: you can generate this with `node warm.js`. it might still not be perfectly sorted...
 
+# december 2026
+
+- **2026-12-04 @strudel/core@1.3.0** https://codeberg.org/uzu/strudel/commit/ef38980b1219891f536a756d5a16a15596c106e8
+- 2026-12-04T16:54:39+01:00 fix default handling on eval by @froos in: [#2234](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2234) 
+- 2026-12-04T14:47:49+01:00 modernize examples by @froos in: [#2232](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2232) 
+- 2026-12-04T13:13:43+01:00 clarify how we make changes live on *.strudel.cc by @yaxu in: [#2229](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2229) 
+- 2026-12-04T11:53:49+01:00 prompt to update by @froos in: [#2231](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2231) 
+- 2026-12-04T10:48:24+01:00 fix: supabase lockmanager error in ff by @froos in: [#2230](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2230) 
+- 2026-12-04T09:59:04+01:00 Use JsDoc component in Repl by @Orasund in: [#2204](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2204) 
+- 2026-12-04T03:51:10+01:00 Fix scheduler comments by @tzwaan in: [#2225](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2225) 
+- 2026-12-04T03:48:05+01:00 Fix Longnames in Jsdocs and document more functions by @Orasund in: [#2220](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2220) 
+- 2026-12-04T00:26:02+01:00 Propagate exceptions in test and fix some bugs by @tzwaan in: [#2224](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2224) 
+- 2026-12-03T21:05:16+01:00 Add secondsPer signal by @tzwaan in: [#2221](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2221) 
+- 2026-12-03T17:39:21+01:00 Fix fm synth by @wrightwriter in: [#2070](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2070) 
+- 2026-12-03T17:22:02+01:00 goabd synth (goa trance kick) by @pulu in: [#2084](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2084) 
+- 2026-12-03T17:03:17+01:00 Update undocumented.mjs script by @aschultz in: [#2172](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2172) 
+- 2026-12-03T15:38:26+01:00 cleanup: Remove unrelated npmjs mondo dependency by @robojumper in: [#1925](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1925) 
+- 2026-12-03T12:39:24+01:00 Doc fixes from #1270 by @matthewkaney by @yaxu in: [#2223](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2223) 
+- 2026-12-03T10:57:11+01:00 Update AGENTS.md - discourage LLMs from accessing codeberg.org by @yaxu in: [#2222](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2222) 
+- 2026-12-03T08:13:07+01:00 Add Api Documentation for Hap by @Orasund in: [#2218](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2218) 
+- 2026-12-01T17:35:00+01:00 trigger warm builds manually, add hot.strudel.cc to take over automatic build from main by @yaxu in: [#2219](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2219) 
+- 2026-12-01T00:21:10+01:00 Add automated cps support to wav export by @tzwaan in: [#2105](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2105) 
+
+# november 2026
+
+- 2026-11-30T23:33:02+01:00 Add smooth function by @tzwaan in: [#2199](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2199) 
+- 2026-11-30T23:29:16+01:00 Fix notes being dropped by swingBy by @tzwaan in: [#2205](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2205) 
+- 2026-11-30T23:25:40+01:00 Add stack cut, similar to cut by @tzwaan in: [#2189](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2189) 
+- 2026-11-30T18:30:11+01:00 kabelsalat adapter via new superdough effect registry by @froos in: [#2161](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2161) 
+- 2026-11-30T18:17:01+01:00 move pattern core to @strudel/pattern by @froos in: [#2209](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2209) 
+- 2026-11-27T23:24:44+01:00 replace markdown link with html by @paulrudy in: [#2211](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2211) 
+- 2026-11-27T11:54:43+01:00 remove log by @yaxu in: [#2212](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2212) 
+- 2026-11-25T20:09:52+01:00 Reimplement reverted vim-mode features by @wrbs in: [#2176](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2176) 
+- 2026-11-25T09:18:58+01:00 Revert "Merge pull request 'Use JsDoc component in Repl' (#2196) from Orasund/strudel:use-jsDoc-component-in-repl into main" by @yaxu in: [#2203](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2203) 
+- 2026-11-24T21:37:40+01:00 refactor and document sample-server by @diegodorado in: [#2159](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2159) 
+- 2026-11-24T15:57:32+01:00 Add missing documentation for functions by @Orasund in: [#2198](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2198) 
+- 2026-11-24T12:51:04+01:00 Document pick with a pattern of objects by @daltonoscar0 in: [#2200](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2200) 
+- 2026-11-24T12:39:32+01:00 Add Reference page to docs by @Orasund in: [#2197](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2197) 
+- 2026-11-24T12:38:28+01:00 fix: only use ladder-processor for lowpass filters by @CatoPaus in: [#2201](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2201) 
+- 2026-11-23T21:01:09+01:00 First go at AGENTS.md text by @yaxu in: [#2192](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2192) 
+- 2026-11-23T20:53:22+01:00 Use JsDoc component in Repl by @Orasund in: [#2196](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2196) 
+- 2026-11-22T22:20:03+01:00 websocket-client by @yaxu in: [#2188](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2188) 
+- 2026-11-22T22:19:23+01:00 Fix reference documentation for functions with options parameter (pianoroll, spiral and midi) by @Orasund in: [#2190](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2190) 
+- 2026-11-22T22:18:42+01:00 Add return values to reference docs by @Orasund in: [#2193](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2193) 
+- 2026-11-22T22:18:14+01:00 Compatibility with superdirt effects busses by @yaxu in: [#1692](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1692) 
+- 2026-11-20T21:43:22+01:00 Change tidal -> Strudel by @magnificaiterata in: [#2182](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2182) 
+- 2026-11-19T16:40:58+01:00 feat: Add print widget and docs - by @dtricks by @yaxu in: [#2187](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2187) 
+- 2026-11-15T13:48:24+01:00 Merging the `Getting Started` documentation from two sources (learn and workshop) into one (workshop) and adding redirections. by @clpa in: [#2179](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2179) 
+- 2026-11-08T02:32:29+01:00 website/workshop/first-sounds: fix typo by @acidbong in: [#2175](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2175) 
+
+# october 2026
+
+- 2026-10-25T11:03:06+01:00 Minor edit: change "human" to "person" by @gamar3is in: [#2162](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2162) 
+- 2026-10-24T00:45:10+02:00 humane dev policy by @yaxu in: [#2158](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2158) 
+- 2026-10-24T00:37:58+02:00 gitignore .vscode except for settings.json by @tyow in: [#2160](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2160) 
+- 2026-10-19T21:23:04+02:00 Update contributors in 'getting started' page by @yaxu in: [#2157](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2157) 
+- 2026-10-16T11:31:14+02:00 Fix haps with no onset crashing cyclist, fix no latency by @tzwaan in: [#2154](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2154) 
+- 2026-10-16T09:30:22+02:00 revert 3583091e43f618309fa496f329267177dc7ade58 "Fix Cyclist skipping haps during triggered increases in cps" by @yaxu in: [#2153](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2153) 
+- 2026-10-16T00:52:43+02:00 Add open and close signals, useful for making linear envelopes by @yaxu in: [#2148](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2148) 
+- 2026-10-15T23:53:22+02:00 Allow randL to be seeded by @tyow in: [#2152](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2152) 
+- 2026-10-15T23:49:50+02:00 Fix Cyclist skipping haps during triggered increases in cps by @tzwaan in: [#2103](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2103) 
+- 2026-10-15T21:56:16+02:00 fix(website): add webaudiofontdata URL to PWA runtime caching by @gregocham in: [#2080](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2080) 
+- 2026-10-15T21:41:49+02:00 Bug fix: Remove left-over widget id line from block-based evals by @glossing in: [#2150](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2150) 
+- 2026-10-15T17:32:03+02:00 fix hs2js + tidal package by @froos in: [#2149](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2149) 
+- 2026-10-15T15:07:17+02:00 remove supradough by @froos in: [#2147](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2147) 
+- 2026-10-15T14:15:10+02:00 Revert "Merge pull request 'Repurpose vim shortcuts for usability' (#1624) from dtricks/strudel:feat/vim-shortcuts into main" by @froos in: [#2145](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2145) 
+- 2026-10-15T14:04:49+02:00 revert #1821 helix keybindings pr by @froos in: [#2142](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2142) 
+- 2026-10-15T12:12:33+02:00 Revert "Merge pull request 'feature/autocomplete-sound-names' (#1564) from drdozer/strudel:feature/autocomplete-sound-names into main" by @froos in: [#2144](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2144) 
+- 2026-10-15T10:32:01+02:00 revert experimental block-based evaluation by @hirnsalat in: [#2141](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2141) 
+- 2026-10-13T21:12:50+02:00 dough update by @froos in: [#2115](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2115) 
+- 2026-10-13T20:35:08+02:00 fix clock timing problems after system sleep by @froos in: [#2140](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2140) 
+- 2026-10-13T00:01:18+02:00 clean up build output + speed up test ci by @froos in: [#2139](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2139) 
+- 2026-10-12T08:41:43+02:00 new onSchedule to replace onTrigger by @froos in: [#2138](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2138) 
+- 2026-10-11T13:44:28+02:00 Add cyclestruct function by @tzwaan in: [#2107](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2107) 
+- 2026-10-11T13:26:57+02:00 document undocumented things by @tyow in: [#1996](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1996) 
+- 2026-10-11T13:13:22+02:00 fix: correct typos in soundfonts (gm.mjs) and docs (effects.mdx) by @CatoPaus in: [#2134](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2134) 
+- 2026-10-11T12:26:46+02:00 improve custom scale support and highlighting by @tyow in: [#2018](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2018) 
+- 2026-10-11T11:20:56+02:00 Negative steps change euclid into euclidLegato and vice versa by @tzwaan in: [#2099](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2099) 
+- 2026-10-11T11:11:35+02:00 keep space reserved for the sidebars above 1280px (fixes #2110) by @bwagner in: [#2111](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2111) 
+- 2026-10-04T17:44:54+02:00 New FAQ entry: what's a hap? by @scrappy_fiddler in: [#2088](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2088) 
+
+# september 2026
+
+- 2026-09-29T09:21:53+02:00 Add error handling to stack so non-broken patterns continue playing by @tzwaan in: [#2133](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2133) 
+
+# august 2026
+
+- 2026-08-19T21:22:20+02:00 dough output by @froos in: [#2108](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2108) 
+- 2026-08-18T13:06:11+02:00 better osc timing + clockbridge class by @froos in: [#2106](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2106) 
+- 2026-08-16T11:31:34+02:00 fix: accurate midi scheduling on chromium by @froos in: [#2097](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2097) 
+- 2026-08-14T00:47:59+02:00 Don't run sample server if outputting JSON by @muffinista in: [#2094](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2094) 
+- 2026-08-14T00:22:48+02:00 Add target to remote links in reference section. by @emily_s in: [#2089](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2089) 
+- 2026-08-13T23:40:55+02:00 osc: remove bank+sound concatenation since SuperDirt does it now by @pulu in: [#2077](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2077) 
+- 2026-08-13T23:35:09+02:00 transpose: default octave by @tyow in: [#2033](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2033) 
+- 2026-08-13T22:40:43+02:00 mode-above-fix by @eefano in: [#2062](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2062) 
+- 2026-08-13T21:54:48+02:00 Fix falsy value check in getFreqeuncy by @jouae in: [#2054](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2054) 
+- 2026-08-13T21:34:29+02:00 Remove outdated continuation link by @ethancrawford in: [#2053](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2053) 
+- 2026-08-13T19:58:43+02:00 Fix wav export on firefox by @tzwaan in: [#2101](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2101) 
+- 2026-08-13T08:52:33+02:00 learn/lfx: Add missing word by @wjt in: [#2096](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2096) 
+- 2026-08-13T08:51:36+02:00 Add tests for randrun and negative time test for run by @tzwaan in: [#2098](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2098) 
+- 2026-08-13T01:13:30+02:00 Fix multiple cases where % was used instead of _mod() by @tzwaan in: [#2092](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2092) 
+- 2026-08-12T13:49:00+02:00 Improve wav render export performance by @tzwaan in: [#2093](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2093) 
+
+# july 2026
+
+- 2026-07-29T16:48:35+02:00 Added some advice for creating a new project using strudel by @yaxu in: [#2090](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2090) 
+
+# june 2026
+
+- 2026-06-21T20:45:31+02:00 Creates a pattern of numbers in base x from a number or pattern of numbers @stretchyboy by @yaxu in: [#2075](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2075) 
+- 2026-06-21T15:29:59+02:00 fix: cache bunny cdn urls #2057 by @froos in: [#2076](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2076) 
+- 2026-06-18T13:25:40+02:00 Add growlist by @yaxu in: [#2073](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2073) 
+- 2026-06-10T13:38:05+02:00 midikeys-with-channel by @eefano in: [#2063](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2063) 
+
+# may 2026
+
+- 2026-05-27T13:35:35+02:00 Don't force SSL for mqtt websocket connections by @yaxu in: [#2058](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2058) 
+- 2026-05-07T11:47:01+02:00 Add error for when name arg in register is a pattern by @tyow in: [#2020](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2020) 
+- 2026-05-07T11:28:33+02:00 docs: note that all/each require labeled patterns by @bwagner in: [#2015](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2015) 
+- 2026-05-07T10:51:59+02:00 Add flux function by @TodePond in: [#1528](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1528) 
+- 2026-05-07T09:32:38+02:00 Fix the documentation of `stretch` by @vvolhejn in: [#1670](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1670) 
+- 2026-05-07T00:45:32+02:00 Added .dockerignore by @KuboOrk in: [#2005](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2005) 
+- 2026-05-07T00:20:46+02:00 fix midi numbers as notes for osc backend by @jagen31 in: [#2001](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2001) 
+- 2026-05-07T00:11:59+02:00 LFO documentation by @scrappy_fiddler in: [#2000](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2000) 
+- 2026-05-06T21:29:38+02:00 fixed bug where withBase would silence a pattern if freq was unset by @tyow in: [#1994](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1994) 
+
+# april 2026
+
+- 2026-04-05T12:42:50+02:00 send manual deploy to cold.strudel.cc, and autodeploy to strudel.cc by @yaxu in: [#2037](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2037) 
+- 2026-04-05T12:12:58+02:00 colorless version display implementation by @tyow in: [#2029](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2029) 
+
+# march 2026
+
+- 2026-03-15T19:25:57+01:00 Feature: Add replace and insert code helpers to codemirror by @glossing in: [#2021](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2021) 
+- 2026-03-14T20:44:38+01:00 Bug Fix: Fix typo in phase computation by @glossing in: [#1974](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1974) 
+
+# february 2026
+
+- 2026-02-19T23:27:25+01:00 fix bug where delaytime didn't appear in reference by @tyow in: [#1984](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1984) 
+- 2026-02-19T23:26:23+01:00 getDuration by @tyow in: [#1980](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1980) 
+- 2026-02-19T17:43:33+01:00 @strudel/transpiler plugin system by @jeromew in: [#1985](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1985) 
+- 2026-02-15T15:54:55+01:00 fix delaytime typo by @tyow in: [#1979](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1979) 
+- 2026-02-15T00:24:32+01:00 fix: shuffle(1) returns source pattern by @tyow in: [#1968](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1968) 
+- 2026-02-14T23:34:55+01:00 move log2 from composer to registered function by @tyow in: [#1977](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1977) 
+- 2026-02-14T23:19:18+01:00 Add packages/edo for edoScale() function by @robmckinnon in: [#1430](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1430) 
+- 2026-02-14T22:49:54+01:00 `set` and `keep` documentation by @tyow in: [#1975](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1975) 
+- 2026-02-13T17:13:39+01:00 Edit prebake in settings by @JohnBjrk in: [#1958](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1958) 
+- 2026-02-12T00:35:17+01:00 fix: delaytime jsdoc by @froos in: [#1973](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1973) 
+- 2026-02-08T11:22:29+01:00 Feature: reconnectable MIDI inputs that keep track of last known CC state by @unframework in: [#1852](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1852) 
+- 2026-02-07T21:40:03+01:00 Added host as prefix to pattern export by @JohnBjrk in: [#1962](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1962) 
+- 2026-02-07T21:38:39+01:00 Bug: Set active pattern to viewing on init by @JohnBjrk in: [#1961](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1961) 
+- 2026-02-07T16:16:10+01:00 coarse: handle non-integer parameters more smoothly by @pulu in: [#1964](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1964) 
+- 2026-02-05T10:26:32+01:00 fix 'Maximum call stack size exceeded' by @Dsm0 in: [#1951](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1951) 
+- 2026-02-05T10:13:00+01:00 feat: Add Helix keybindings by @space-shell in: [#1821](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1821) 
+- 2026-02-05T09:47:25+01:00 scale & xen parity by @tyow in: [#1955](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1955) 
+
 ## january 2026
 
-
+- 2026-01-31T10:02:56+01:00 improve xen documentation by @tyow in: [#1946](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1946) 
+- 2026-01-28T00:03:58+01:00 fix: pickF / pickmodF with object lookup by @robojumper in: [#1924](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1924) 
+- 2026-01-25T23:57:38+01:00 block based eval by @Dsm0 in: [#1714](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1714) 
+- 2026-01-25T20:30:52+01:00 add lots of synonyms by @TodePond in: [#1801](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1801) 
+- 2026-01-25T14:14:37+01:00 improve reference tags by @froos in: [#1945](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1945) 
+- 2026-01-22T22:15:02+01:00 clean up crumbs of crunchy design by @froos in: [#1942](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1942) 
+- 2026-01-22T21:50:29+01:00 Feat: Make default alignment configurable by @glossing in: [#1941](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1941) 
+- 2026-01-22T10:28:09+01:00 crunch up layout by @froos in: [#1938](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1938) 
+- 2026-01-21T00:27:48+01:00 add muted theme color + tweak pane styles by @froos in: [#1936](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1936) 
+- 2026-01-20T04:37:21+01:00 Feat: Add retrig option for LFOs by @glossing in: [#1934](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1934) 
+- 2026-01-18T22:27:46+01:00 fix: move kabelsalat web to superdough by @froos in: [#1932](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1932) 
+- 2026-01-18T12:36:50+01:00 Add tags to reference by @vvolhejn in: [#1645](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1645) 
+- 2026-01-18T10:36:02+01:00 fix: performance issues when reference is open by @robojumper in: [#1926](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1926) 
+- **2026-01-17T23:35:34.562Z** @strudel/core@1.2.6**
+- 2026-01-17T21:00:43+01:00 Make kabelsalat stereo out by @glossing in: [#1927](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1927) 
+- 2026-01-16T10:38:04+01:00 update changelog + fix script to not miss entries by @froos in: [#1916](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1916) 
 - 2026-01-15T16:59:14+01:00 mondo fix: add registered functions to scope automatically by @daslyfe in: [#1896](https://codeberg.org/uzu/strudel/pulls/1896) 
 - 2026-01-15T16:58:14+01:00 Added docs for pattern search by @JohnBjrk in: [#1905](https://codeberg.org/uzu/strudel/pulls/1905) 
 - 2026-01-15T16:57:19+01:00 Update kabelsalat dependency by @jeromew in: [#1911](https://codeberg.org/uzu/strudel/pulls/1911) 

@@ -5,6 +5,7 @@ import { analysers, getAnalyzerData } from 'superdough';
 /**
  * Renders a spectrum analyzer for the incoming audio signal.
  * @name spectrum
+ * @memberof Pattern.prototype
  * @tags visualization
  * @param {object} config optional config with options:
  * @param {number} [thickness=3] line thickness in px (default 3)

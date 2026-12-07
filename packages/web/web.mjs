@@ -12,7 +12,10 @@ import { initAudioOnFirstClick, registerSynthSounds, webaudioRepl } from '@strud
 import { evaluate as _evaluate, transpiler } from '@strudel/transpiler';
 import { miniAllStrings } from '@strudel/mini';
 
-// init logic
+/**
+ * init logic
+ * @global
+ */
 export async function defaultPrebake() {
   const loadModules = evalScope(
     evalScope,
@@ -30,6 +33,28 @@ export async function defaultPrebake() {
 let initDone;
 
 let repl;
+/** initiates strudel
+ * @global
+ * @param {object} options
+ * @param {*} options.onSchedule
+ * @param {*} options.defaultOutput
+ * @param {*} options.onEvalError
+ * @param {*} options.beforeEval
+ * @param {*} options.beforeStart
+ * @param {*} options.afterEval
+ * @param {*} options.getTime
+ * @param {*} options.transpiler
+ * @param {*} options.onToggle
+ * @param {*} options.editPattern
+ * @param {*} options.onUpdateState
+ * @param {*} options.sync = false
+ * @param {*} options.setInterval
+ * @param {*} options.clearInterval
+ * @param {*} options.id
+ * @param {*} options.mondo = false
+ * @param {*} options.prebake
+ * @returns {object}
+ */
 export function initStrudel(options = {}) {
   initAudioOnFirstClick();
   options.miniAllStrings !== false && miniAllStrings();
@@ -58,12 +83,21 @@ Pattern.prototype.play = function () {
   return this;
 };
 
-// stop playback
+/**
+ * stop playback
+ * @global
+ */
 export function hush() {
   repl.stop();
 }
 
-// evaluate and play the given code using the transpiler
+/**
+ * evaluate and play the given code using the transpiler
+ * @global
+ * @param {*} code
+ * @param {*} autoplay
+ * @returns {*}
+ */
 export async function evaluate(code, autoplay = true) {
   return repl.evaluate(code, autoplay);
 }

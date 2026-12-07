@@ -404,6 +404,89 @@ export function registerSynthSounds() {
     { prebake: true, type: 'input' },
   );
 
+  registerSound(
+    'goabd',
+    (t, value, onended) => {
+      const {
+        duration,
+        attack = 0,
+        hold = 0.2,
+        decay = 0.25,
+        sustain = 0,
+        release = 0,
+        pdecay = 1,
+        penv = 84,
+        pcurve = 0.85,
+        clip,
+      } = value;
+      const ctx = getAudioContext();
+      const soundGain = 0.5;
+      const mixGain = 1;
+
+      const freq = getFrequencyFromValue(value, 24);
+      const f = getWorklet(ctx, 'goabd-freq-env-processor', {
+        begin: t,
+        end: t + pdecay,
+        freq0: freq * Math.pow(2, penv / 12),
+        freq1: freq,
+        pcurve: pcurve,
+      });
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 0;
+      f.connect(o.frequency);
+      const g = gainNode(soundGain);
+      let soundDuration = attack + hold + decay;
+      if (sustain > 0) {
+        soundDuration = Math.max(soundDuration, duration) + release;
+      }
+      if (attack > 0) {
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(soundGain, t + attack);
+      } else {
+        g.gain.setValueAtTime(soundGain, t);
+      }
+      if (hold > 0) {
+        g.gain.setValueAtTime(soundGain, t + attack + hold);
+      }
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0001, sustain), t + soundDuration - release);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + soundDuration);
+      o.start(t);
+
+      const mix = gainNode(mixGain);
+
+      onceEnded(o, () => {
+        releaseAudioNode(f);
+        releaseAudioNode(o);
+        releaseAudioNode(g);
+        releaseAudioNode(mix);
+        onended();
+      });
+
+      const node = o.connect(g).connect(mix);
+
+      // prevent clicking
+      let mixDuration = soundDuration;
+      if (clip != null) {
+        mixDuration = Math.min(clip * duration, mixDuration);
+      }
+      const mixEnd = t + mixDuration;
+      mix.gain.setValueAtTime(mixGain, mixEnd - 0.01);
+      mix.gain.linearRampToValueAtTime(0, mixEnd);
+
+      o.stop(mixEnd);
+
+      return {
+        node,
+        nodes: { source: [o] },
+        stop: (endTime) => {
+          o.stop(endTime);
+        },
+      };
+    },
+    { type: 'synth', prebake: true },
+  );
+
   [...noises].forEach((s) => {
     registerSound(
       s,

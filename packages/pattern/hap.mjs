@@ -6,22 +6,40 @@ This program is free software: you can redistribute it and/or modify it under th
 import Fraction from './fraction.mjs';
 import { stringifyValues } from './util.mjs';
 
+/**
+ * @tags internals
+ * @class Event class, representing a discrete or samples event (or "happening").
+ * This might be a fragment of an event, in which case the
+ * timespan will be smaller than the 'whole' timespan, otherwise the
+ * two timespans will be the same.
+ *
+ * The word "Event" is more or less a reserved word in javascript, hence this
+ * class is named called `Hap`.
+ */
 export class Hap {
-  /*
-      Event class, representing a value active during the timespan
-      'part'. This might be a fragment of an event, in which case the
-      timespan will be smaller than the 'whole' timespan, otherwise the
-      two timespans will be the same. The 'part' must never extend outside of the
-      'whole'. If the event represents a continuously changing value
-      then the whole will be returned as None, in which case the given
-      value will have been sampled from the point halfway between the
-      start and end of the 'part' timespan.
-      The context is to store metadata, including a list of source code locations causing the event.
-
-      The word 'Event' is more or less a reserved word in javascript, hence this
-      class is named called 'Hap'.
-      */
-
+  /**
+   * Create a hap. Create a hap. Haps and patterns are considered immutable, but you can create a new pattern with modified haps with functions like {@link Pattern#withHaps} and {@link Pattern#withValue}.
+   *
+   * @param {TimeSpan | undefined} whole timespan. If the event represents a continuously changing value
+   * then the whole will be returned as None, in which case the given value will have been sampled from
+   * the the start of the `part` timespan.
+   * @param {TimeSpan} part of the timespan. May never extend outside of the `whole`.
+   * @param {function(State):* | *} value active during the timespan `part`. Must be a function if `stateful` is set to `true`.
+   * @param {object} [context={}] - The context is to store metadata. When two patterns are combined, their context objects are merged.
+   * @param {Array<{ start: number, end: number }>} [context.locations] - list of source code locations causing the event
+   * @param {string[]} [context.tags] Metadata about the Hap
+   * @param {boolean} [stateful=false] - (experimental) if true the value depends on the state.
+   *
+   * @example
+   * // Keep only haps whose full `whole` timespan is at least half a cycle long
+   * s("bd, sd*2, hh*4")
+   * .filterHaps((hap) => hap.whole !== undefined && hap.whole.duration >= 0.5);
+   *
+   * @example
+   * // Keep only haps that begin within the first half of a cycle
+   * note("c3 d3 e3 f3")
+   * .filterHaps((hap) => hap.part.begin < 0.5);
+   */
   constructor(whole, part, value, context = {}, stateful = false) {
     this.whole = whole;
     this.part = part;
@@ -126,11 +144,11 @@ export class Hap {
           ? JSON.stringify(this.value).slice(1, -1).replaceAll('"', '').replaceAll(',', ' ')
           : JSON.stringify(this.value)
         : this.value;
-    var spans = '';
+    let spans = '';
     if (this.whole == undefined) {
       spans = '~' + this.part.show;
     } else {
-      var is_whole = this.whole.begin.equals(this.part.begin) && this.whole.end.equals(this.part.end);
+      let is_whole = this.whole.begin.equals(this.part.begin) && this.whole.end.equals(this.part.end);
       if (!this.whole.begin.equals(this.part.begin)) {
         spans = this.whole.begin.show() + ' ⇜ ';
       }

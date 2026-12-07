@@ -1,6 +1,6 @@
 ---
 import { JsDoc } from './JsDoc';
-const { name, h } = Astro.props;
+const { entity, h } = Astro.props;
 ---
 
-<JsDoc name={name} h={h} client:only="react" />
+<JsDoc entity={entity} h={h} client:only="react" />

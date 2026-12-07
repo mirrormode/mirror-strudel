@@ -3,6 +3,11 @@ import treeSitterWasm from 'web-tree-sitter/tree-sitter.wasm?url';
 import grammarWasm from 'tree-sitter-haskell/tree-sitter-haskell.wasm?url';
 
 let base;
+
+/**
+ * Set the path to the haskell parser
+ * @param {string} path
+ */
 export function setBase(path) {
   base = path;
 }
@@ -27,6 +32,11 @@ async function _loadParser() {
 }
 
 let parserLoaded;
+
+/**
+ * load the Haskell Parser
+ * @returns {void}
+ */
 export function loadParser() {
   if (!parserLoaded) {
     parserLoaded = _loadParser();
@@ -34,6 +44,11 @@ export function loadParser() {
   return parserLoaded;
 }
 
+/**
+ * Parse code in Haskell notation
+ * @param {string} code
+ * @returns {*}
+ */
 export function parse(code) {
   if (!isReady) {
     throw new Error('hs2js not ready. await loadParser before calling evaluate or parse functions');

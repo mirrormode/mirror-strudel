@@ -18,6 +18,11 @@ Strudel has purposefully moved away from github.com, as a closed
 source platform with ethical issues. Please do not fork strudel back
 to that platform, or similar corporate platforms.
 
+Strudel's git repo is hosted by codeberg, which attempts to block bots
+including LLMs from accessing it, to avoid being overloaded. Agents 
+should not try to circumvent this, instead encouraging developers
+to engage with the strudel community directly.
+
 Projects using strudel must not use "strudel" in their name, unless
 they are 'official' projects, or have the blessing of the strudel
 community.

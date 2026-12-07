@@ -24,8 +24,9 @@ import {
   per,
   perx,
   cyclesPer,
+  smooth,
 } from '../signal.mjs';
-import { fastcat, sequence, State, TimeSpan, Hap, seq } from '../index.mjs';
+import { fastcat, sequence, State, TimeSpan, Hap, seq, pure, silence } from '../index.mjs';
 
 const st = (begin, end) => new State(ts(begin, end));
 const ts = (begin, end) => new TimeSpan(Fraction(begin), Fraction(end));
@@ -123,5 +124,20 @@ describe('perx', () => {
 describe('shuffle', () => {
   it('returns original pattern if input is 1', () => {
     expect(seq(1, 2, 3, 4).shuffle(1).firstCycle()).toEqual(seq(1, 2, 3, 4).firstCycle());
+  });
+});
+
+describe('smooth', () => {
+  it('"0 1" equals a tri wave', () => {
+    sameFirst(smooth(fastcat(0, 1)).seg(64), tri.seg(64));
+  });
+  it('"0:1" equals a saw wave', () => {
+    sameFirst(smooth(pure([0, 1])).seg(64), saw.seg(64));
+  });
+  it('supports rests', () => {
+    sameFirst(smooth(fastcat(0, 1, silence)).seg(64), fastcat(saw, 1, silence).seg(64));
+  });
+  it('supports notes', () => {
+    sameFirst(smooth(fastcat('c2', 'c3')).seg(64), fastcat(tri.range(36, 48)).seg(64));
   });
 });

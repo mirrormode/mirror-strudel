@@ -7,7 +7,12 @@ This program is free software: you can redistribute it and/or modify it under th
 import { register, _mod, parseNumeral, removeUndefineds, Pattern, parray, State } from '@strudel/core';
 import Tune from './tunejs.js';
 
-// returns a list of frequency ratios for given edo scale
+/**
+ * returns a list of frequency ratios for given edo scale
+ * @param {string} name
+ * @returns {number[]}
+ * @global
+ */
 export function edo(name) {
   if (!/^[1-9]+[0-9]*edo$/.test(name)) {
     throw new Error('not an edo scale: "' + name + '"');

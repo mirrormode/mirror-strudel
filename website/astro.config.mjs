@@ -41,7 +41,7 @@ function relativeURLFix() {
         newHref += url.hash || '';
       } else {
         // leave this URL alone
-        return;
+        return undefined;
       }
       // console.log(url.href + ' -> ', newHref);
       return newHref;
@@ -65,7 +65,7 @@ export default defineConfig({
     tailwind(),
     AstroPWA({
       experimental: { directoryAndTrailingSlashHandler: true },
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // see pwa.ts
       injectRegister: 'auto',
       workbox: {
         maximumFileSizeToCacheInBytes: 4194304, // 4MB

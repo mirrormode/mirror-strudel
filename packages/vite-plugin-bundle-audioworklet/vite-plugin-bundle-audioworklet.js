@@ -3,7 +3,7 @@ import { createLogger, build } from 'vite';
 const end = '?audioworklet';
 
 function bundleAudioWorkletPlugin() /* : PluginOption */ {
-  let viteConfig /* : UserConfig */;
+  let viteConfig; /* : UserConfig */
 
   return {
     name: 'vite-plugin-bundle-audioworklet',
@@ -16,7 +16,7 @@ function bundleAudioWorkletPlugin() /* : PluginOption */ {
 
     async transform(_code, id) {
       if (!id.endsWith(end)) {
-        return;
+        return undefined;
       }
       const entry = id.replace(end, '');
       const quietLogger = createLogger();

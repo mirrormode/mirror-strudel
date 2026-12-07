@@ -1,6 +1,19 @@
 // will move to https://github.com/felixroos/zyklus
 // TODO: started flag
 
+/**
+ * Creates a Web Audio Clock
+ * @global
+ * @param {Function} getTime
+ * @param {Function} callback
+ * @param {number} [duration]
+ * @param {number} [interval]
+ * @param {number} [overlap]
+ * @param {Function} [setInterval]
+ * @param {Function} [clearInterval]
+ * @param {boolean} round
+ * @returns {object}
+ */
 function createClock(
   getTime,
   callback, // called slightly before each cycle

@@ -72,6 +72,7 @@ export class EdoScale {
     } else {
       return false;
     }
+    return undefined;
   }
 
   setLarge(l) {
@@ -81,6 +82,7 @@ export class EdoScale {
     } else {
       return false;
     }
+    return undefined;
   }
 
   setMedium(m) {
@@ -90,6 +92,7 @@ export class EdoScale {
     } else {
       return false;
     }
+    return undefined;
   }
 
   setSmall(s) {
@@ -99,6 +102,7 @@ export class EdoScale {
     } else {
       return false;
     }
+    return undefined;
   }
 
   setMode(mode) {

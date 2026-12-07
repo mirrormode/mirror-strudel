@@ -143,7 +143,7 @@ export function extractPatternPlaceholders(expr) {
 const transpilerPlugin = {
   walk: (context) => ({
     leave: function (node, parent, prop, index) {
-      if (!isKabelCall(node)) return;
+      if (!isKabelCall(node)) return undefined;
       let [expr, ...rest] = node.arguments;
       if (!expr) throw new Error('K(...) requires an expression');
       if (shouldCallKabelExpression(expr)) {

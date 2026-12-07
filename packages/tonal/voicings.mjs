@@ -196,6 +196,7 @@ export const rootNotes = register('rootNotes', function (octave, pat) {
  * @name voicing
  * @tags tonal
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * n("0 1 2 3").chord("<C Am F G>").voicing()
  */

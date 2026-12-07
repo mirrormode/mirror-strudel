@@ -10,7 +10,6 @@ import {
   getAudioContext,
   setLogger,
   rawdspOutput,
-  registerWorklet,
   setAudioContext,
   initAudio,
   setSuperdoughAudioController,
@@ -18,8 +17,13 @@ import {
   errorLogger,
 } from 'superdough';
 import { SuperdoughAudioController } from 'superdough/superdoughoutput.mjs';
+import { getExportCheckpoints, calculateContextLength } from './util.mjs';
 
 const { Pattern, logger, repl } = strudel;
+
+/**
+ * @import { ExportCheckpoint } from '@strudel/core'
+ */
 
 setLogger(logger);
 
@@ -46,7 +50,13 @@ export async function renderPatternAudio(
 ) {
   let audioContext = getAudioContext();
   await audioContext.close();
-  audioContext = new OfflineAudioContext(2, ((end - begin) / cps) * sampleRate, sampleRate);
+
+  const chunkSize = 1;
+
+  const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
+  const contextLength = calculateContextLength(checkpoints, sampleRate);
+
+  audioContext = new OfflineAudioContext(2, contextLength, sampleRate);
   setAudioContext(audioContext);
   setSuperdoughAudioController(new SuperdoughAudioController(audioContext));
   await initAudio({
@@ -58,8 +68,8 @@ export async function renderPatternAudio(
   // so no chunked rendering. Bad performance, but at least it works.
   return (
     audioContext.suspend === undefined
-      ? renderPatternAudioWhole(audioContext, pattern, cps, begin, end)
-      : renderPatternAudioInChunks(audioContext, pattern, cps, begin, end, 1)
+      ? renderPatternAudioWhole(audioContext, pattern, checkpoints)
+      : renderPatternAudioInChunks(audioContext, pattern, checkpoints)
   )
     .then((renderedBuffer) => {
       const wavBuffer = audioBufferToWav(renderedBuffer);
@@ -81,52 +91,89 @@ export async function renderPatternAudio(
     });
 }
 
-async function renderPatternAudioWhole(audioContext, pattern, cps, begin, end) {
+/**
+ * Renders a whole pattern to an OfflineAudioContext in one go.
+ * @global
+ * @param {OfflineAudioContext} audioContext The OfflineAudioContext to render to
+ * @param {Pattern} pattern The pattern to render
+ * @param {ExportCheckpoint[]} checkpoints A list of checkpoints indicating the cps changes throughout the song
+ * @returns {Promise<AudioBuffer>}
+ */
+async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
   logger(`[webaudio] preloading`);
 
-  await scheduleHapsChunk(pattern, cps, begin, begin, end);
+  let seconds = 0;
+
+  for (let i = 0; i < checkpoints.length - 1; i++) {
+    const checkpointA = checkpoints[i];
+    const checkpointB = checkpoints[i + 1];
+
+    seconds += await scheduleHapsChunk(pattern, seconds, checkpointA, checkpointB);
+  }
 
   logger('[webaudio] start rendering');
 
   return audioContext.startRendering();
 }
 
-async function renderPatternAudioInChunks(audioContext, pattern, cps, begin, end, chunkSizeInCycles) {
-  let currentCycle = begin;
-  let renderPromise = null;
+/**
+ * Renders a whole pattern to an OfflineAudioContext in small chunks.
+ * Rendering in chunks provides better rendering performance by keeping the
+ * overall audio graph smaller.
+ *
+ * Not suppoerted on Firefox
+ * @global
+ * @param {OfflineAudioContext} audioContext
+ * @param {Pattern} pattern
+ * @param {ExportCheckpoint[]} checkpoints
+ * @returns {Promise<AudioBuffer>}
+ */
+async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
+  let renderPromise;
+
+  // The grace period is used to suspend rendering before the next haps are scheduled.
+  const gracePeriod = 1;
 
   logger('[webaudio] start rendering');
 
-  while (currentCycle <= end) {
-    const chunkStart = currentCycle;
-    const chunkEnd = Math.min(currentCycle + chunkSizeInCycles, end);
+  let lastSuspend = 0;
+  let seconds = 0;
 
-    logger(`[webaudio] preloading cycles ${chunkStart} - ${chunkEnd}`);
+  for (let i = 0; i < checkpoints.length - 1; i++) {
+    const checkpointA = checkpoints[i];
+    const checkpointB = checkpoints[i + 1];
 
-    await scheduleHapsChunk(pattern, cps, begin, chunkStart, chunkEnd);
+    logger(`[webaudio] preloading cycles ${checkpointA.cycle} - ${checkpointB.cycle}`);
 
-    logger(`[webaudio] rendering cycles ${chunkStart} - ${chunkEnd}`);
+    seconds += await scheduleHapsChunk(pattern, seconds, checkpointA, checkpointB);
 
-    currentCycle += chunkSizeInCycles;
+    const lastCycle = i === checkpoints.length - 2;
 
-    // According to the MDN docs, suspends should be scheduled while
-    // the audioContext is not currently running for better precision.
-    // So we schedule the suspend first, and await after resuming.
-    var suspendPromise;
-    if (currentCycle < end) {
-      // Make sure to suspend one cycle before the next currentCycle
-      // so the next haps can be scheduled on time.
-      suspendPromise = audioContext.suspend((currentCycle - begin - 1) / cps);
-    }
+    if (lastSuspend < seconds - gracePeriod || lastCycle) {
+      if (lastCycle) {
+        logger(`[webaudio] rendering seconds ${lastSuspend} - ${seconds}`);
+      } else {
+        logger(`[webaudio] rendering seconds ${lastSuspend} - ${seconds - gracePeriod}`);
+      }
 
-    if (renderPromise === null) {
-      renderPromise = audioContext.startRendering();
-    } else {
-      await audioContext.resume();
-    }
+      // According to the MDN docs, suspends should be scheduled while
+      // the audioContext is not currently running for better precision.
+      // So we schedule the suspend first, and await after resuming.
+      let suspendPromise;
+      if (!lastCycle) {
+        suspendPromise = audioContext.suspend(seconds - gracePeriod);
+        lastSuspend = seconds - gracePeriod;
+      }
 
-    if (currentCycle < end) {
-      await suspendPromise;
+      if (renderPromise === undefined) {
+        renderPromise = audioContext.startRendering();
+      } else {
+        await audioContext.resume();
+      }
+
+      if (suspendPromise !== undefined) {
+        await suspendPromise;
+      }
     }
   }
 
@@ -135,28 +182,38 @@ async function renderPatternAudioInChunks(audioContext, pattern, cps, begin, end
   return renderPromise;
 }
 
-async function scheduleHapsChunk(pattern, cps, begin, chunkStart, chunkEnd) {
+/**
+ * Schedule all haps between 2 checkpoints
+ * @global
+ * @param {Pattern} pattern The pattern to render
+ * @param {number} chunkStartTime The time in seconds where the chunk starts
+ * @param {ExportCheckpoint} checkpointA The starting checkpoint of the chunk
+ * @param {ExportCheckpoint} checkpointB The ending checkpoint of the chunk
+ * @returns {number} The length of the scheduled chunk in seconds.
+ */
+async function scheduleHapsChunk(pattern, chunkStartTime, checkpointA, checkpointB) {
   // Calling superdough(...) in ascending onset time order is important
   // for controls that depend on the audio graph state like `cut`
-  let haps = pattern
-    .queryArc(chunkStart, chunkEnd, { _cps: cps })
+  const haps = pattern
+    .queryArc(checkpointA.cycle, checkpointB.cycle, { _cps: checkpointA.cps })
+    .filter((hap) => hap.hasOnset())
     .sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
 
   for (const hap of haps) {
-    if (hap.hasOnset()) {
-      try {
-        await superdough(
-          hap2value(hap),
-          (hap.whole.begin.valueOf() - begin) / cps,
-          hap.duration / cps,
-          cps,
-          (hap.whole?.begin.valueOf() - begin) / cps,
-        );
-      } catch (err) {
-        errorLogger(err, 'webaudio');
-      }
+    try {
+      await superdough(
+        hap2value(hap),
+        (hap.whole.begin.valueOf() - checkpointA.cycle) / checkpointA.cps + chunkStartTime,
+        hap.duration / checkpointA.cps,
+        checkpointA.cps,
+        (hap.whole?.begin.valueOf() - checkpointA.cycle) / checkpointA.cps + chunkStartTime,
+      );
+    } catch (err) {
+      errorLogger(err, 'webaudio');
     }
   }
+
+  return (checkpointB.cycle - checkpointA.cycle) / checkpointA.cps;
 }
 
 export function webaudioRepl(options = {}) {
@@ -177,12 +234,12 @@ Pattern.prototype.rawdsp = function () {
 function audioBufferToWav(buffer, opt) {
   opt = opt || {};
 
-  var numChannels = buffer.numberOfChannels;
-  var sampleRate = buffer.sampleRate;
-  var format = opt.float32 ? 3 : 1;
-  var bitDepth = format === 3 ? 32 : 16;
+  let numChannels = buffer.numberOfChannels;
+  let sampleRate = buffer.sampleRate;
+  let format = opt.float32 ? 3 : 1;
+  let bitDepth = format === 3 ? 32 : 16;
 
-  var result;
+  let result;
   if (numChannels === 2) {
     result = interleave(buffer.getChannelData(0), buffer.getChannelData(1));
   } else {
@@ -193,11 +250,11 @@ function audioBufferToWav(buffer, opt) {
 }
 
 function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
-  var bytesPerSample = bitDepth / 8;
-  var blockAlign = numChannels * bytesPerSample;
+  let bytesPerSample = bitDepth / 8;
+  let blockAlign = numChannels * bytesPerSample;
 
-  var buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
-  var view = new DataView(buffer);
+  let buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
+  let view = new DataView(buffer);
 
   /* RIFF identifier */
   writeString(view, 0, 'RIFF');
@@ -236,11 +293,11 @@ function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
 }
 
 function interleave(inputL, inputR) {
-  var length = inputL.length + inputR.length;
-  var result = new Float32Array(length);
+  let length = inputL.length + inputR.length;
+  let result = new Float32Array(length);
 
-  var index = 0;
-  var inputIndex = 0;
+  let index = 0;
+  let inputIndex = 0;
 
   while (index < length) {
     result[index++] = inputL[inputIndex];
@@ -251,20 +308,20 @@ function interleave(inputL, inputR) {
 }
 
 function writeFloat32(output, offset, input) {
-  for (var i = 0; i < input.length; i++, offset += 4) {
+  for (let i = 0; i < input.length; i++, offset += 4) {
     output.setFloat32(offset, input[i], true);
   }
 }
 
 function floatTo16BitPCM(output, offset, input) {
-  for (var i = 0; i < input.length; i++, offset += 2) {
-    var s = Math.max(-1, Math.min(1, input[i]));
+  for (let i = 0; i < input.length; i++, offset += 2) {
+    let s = Math.max(-1, Math.min(1, input[i]));
     output.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
 }
 
 function writeString(view, offset, string) {
-  for (var i = 0; i < string.length; i++) {
+  for (let i = 0; i < string.length; i++) {
     view.setUint8(offset + i, string.charCodeAt(i));
   }
 }

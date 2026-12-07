@@ -36,6 +36,11 @@ function connect(addr) {
   return ws;
 }
 
+/**
+ * websocket client as a pattern. The pattern returns the value recieved from the websocket.
+ * @param {string} addr Address of the websocket
+ * @returns {Pattern}
+ */
 export function websocket(addr) {
   connect(addr);
   return signal(() => values[addr] ?? {});

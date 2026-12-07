@@ -52,15 +52,15 @@ import {
   stackLeft,
   stackRight,
   stackCentre,
+  stackCenter,
   stepcat,
+  steady,
   sometimes,
   expand,
   arp,
 } from '../index.mjs';
 
-import { reify, stackCenter } from '../pattern.mjs';
-
-import { steady } from '../signal.mjs';
+import { reify } from '../atoms.mjs';
 
 let n = (value) => reify(value).fmap((v) => ({ n: v }));
 let s = (value) => reify(value).fmap((v) => ({ s: v }));
@@ -92,10 +92,10 @@ describe('TimeSpan', () => {
     });
   });
   describe('intersection_e', () => {
-    var a = new TimeSpan(Fraction(0), Fraction(2));
-    var b = new TimeSpan(Fraction(1), Fraction(3));
-    var c = new TimeSpan(Fraction(1), Fraction(2));
-    var d = new TimeSpan(Fraction(1), Fraction(2));
+    let a = new TimeSpan(Fraction(0), Fraction(2));
+    let b = new TimeSpan(Fraction(1), Fraction(3));
+    let c = new TimeSpan(Fraction(1), Fraction(2));
+    let d = new TimeSpan(Fraction(1), Fraction(2));
     it('Should create an intersection', () => {
       expect(a.intersection_e(b).equals(c)).toBe(true);
     });
@@ -108,11 +108,11 @@ describe('Hap', () => {
       expect(new Hap(new TimeSpan(0, 1), new TimeSpan(0, 1), 'thing').hasOnset()).toBe(true);
     });
   });
-  var a = new Hap(new TimeSpan(Fraction(0), Fraction(0.5)), new TimeSpan(Fraction(0), Fraction(0.5)), 'a');
-  var b = new Hap(new TimeSpan(Fraction(0), Fraction(0.5)), new TimeSpan(Fraction(0), Fraction(0.5)), 'b');
-  var c = new Hap(new TimeSpan(Fraction(0), Fraction(0.25)), new TimeSpan(Fraction(0), Fraction(0.5)), 'c');
-  var d = new Hap(undefined, new TimeSpan(Fraction(0), Fraction(0.5)), 'd');
-  var e = new Hap(undefined, new TimeSpan(Fraction(0), Fraction(0.5)), 'e');
+  let a = new Hap(new TimeSpan(Fraction(0), Fraction(0.5)), new TimeSpan(Fraction(0), Fraction(0.5)), 'a');
+  let b = new Hap(new TimeSpan(Fraction(0), Fraction(0.5)), new TimeSpan(Fraction(0), Fraction(0.5)), 'b');
+  let c = new Hap(new TimeSpan(Fraction(0), Fraction(0.25)), new TimeSpan(Fraction(0), Fraction(0.5)), 'c');
+  let d = new Hap(undefined, new TimeSpan(Fraction(0), Fraction(0.5)), 'd');
+  let e = new Hap(undefined, new TimeSpan(Fraction(0), Fraction(0.5)), 'e');
   describe('spanEquals', () => {
     it('True if two haps have the same whole and part', () => {
       expect(a.spanEquals(b)).toBe(true);
@@ -839,13 +839,13 @@ describe('Pattern', () => {
   describe('apply', () => {
     it('Can apply a function', () => {
       expect(sequence('a', 'b').apply(fast(2)).firstCycle()).toStrictEqual(sequence('a', 'b').fast(2).firstCycle());
-    }),
-      it('Can apply a pattern of functions', () => {
-        expect(sequence('a', 'b').apply(fast(2)).firstCycle()).toStrictEqual(sequence('a', 'b').fast(2).firstCycle());
-        expect(sequence('a', 'b').apply(fast(2), fast(3)).firstCycle()).toStrictEqual(
-          sequence('a', 'b').fast(2, 3).firstCycle(),
-        );
-      });
+    });
+    it('Can apply a pattern of functions', () => {
+      expect(sequence('a', 'b').apply(fast(2)).firstCycle()).toStrictEqual(sequence('a', 'b').fast(2).firstCycle());
+      expect(sequence('a', 'b').apply(fast(2), fast(3)).firstCycle()).toStrictEqual(
+        sequence('a', 'b').fast(2, 3).firstCycle(),
+      );
+    });
   });
   describe('layer', () => {
     it('Can layer up multiple functions', () => {
@@ -1184,7 +1184,7 @@ describe('Pattern', () => {
     });
     it('can drop nothing, repeatedly', () => {
       expect(sameFirst(pure('a').drop(0, 0), fastcat('a', 'a')));
-      for (var i = 0; i < 100; ++i) {
+      for (let i = 0; i < 100; ++i) {
         expect(sameFirst(pure('a').drop(...Array(i).fill(0)), fastcat(...Array(i).fill('a'))));
       }
     });

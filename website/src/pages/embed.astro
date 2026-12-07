@@ -1,6 +1,7 @@
 ---
 import HeadCommon from '../components/HeadCommon.astro';
 import { Repl } from '../repl/Repl.jsx';
+import { docs } from '@src/jsDocsUtils.mts';
 ---
 
 <html>
@@ -9,6 +10,6 @@ import { Repl } from '../repl/Repl.jsx';
     <title>Strudel REPL</title>
   </head>
   <body>
-    <Repl client:only="react" embedded />
+    <Repl docs={docs} client:only="react" embedded />
   </body>
 </html>
