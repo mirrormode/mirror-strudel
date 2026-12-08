@@ -6170,6 +6170,8 @@ exports[`runs examples > example "initDough" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "initTidal" example index 0 1`] = `[]`;
+
 exports[`runs examples > example "inside" example index 0 1`] = `
 [
   "[ 0/1 → 1/8 | note:D3 ]",
@@ -8345,6 +8347,23 @@ exports[`runs examples > example "miditouch" example index 0 1`] = `
   "[ 1/1 → 2/1 | note:c4 miditouch:1 ]",
   "[ 2/1 → 3/1 | note:c4 miditouch:0.5000000000000001 ]",
   "[ 3/1 → 4/1 | note:c4 miditouch:0 ]",
+]
+`;
+
+exports[`runs examples > example "mini" example index 0 1`] = `
+[
+  "[ 0/1 → 1/2 | s:bd ]",
+  "[ 1/2 → 3/4 | s:hh ]",
+  "[ 3/4 → 1/1 | s:hh ]",
+  "[ 1/1 → 3/2 | s:bd ]",
+  "[ 3/2 → 7/4 | s:hh ]",
+  "[ 7/4 → 2/1 | s:hh ]",
+  "[ 2/1 → 5/2 | s:bd ]",
+  "[ 5/2 → 11/4 | s:hh ]",
+  "[ 11/4 → 3/1 | s:hh ]",
+  "[ 3/1 → 7/2 | s:bd ]",
+  "[ 7/2 → 15/4 | s:hh ]",
+  "[ 15/4 → 4/1 | s:hh ]",
 ]
 `;
 
@@ -10726,6 +10745,8 @@ exports[`runs examples > example "register" example index 0 1`] = `
   "[ 31/8 → 4/1 | s:saw velocity:0.7361665386706591 cutoff:588.9332309365273 ]",
 ]
 `;
+
+exports[`runs examples > example "registerMultiControl" example index 0 1`] = `[]`;
 
 exports[`runs examples > example "release" example index 0 1`] = `
 [

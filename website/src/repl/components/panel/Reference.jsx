@@ -1,34 +1,24 @@
 import { memo, useEffect, useMemo, useState, Fragment } from 'react';
 
-import jsdocJson from '../../../../../doc.json';
 import { Textbox } from '@src/repl/components/panel/SettingsTab';
 import { settingsMap, useSettings } from '@src/settings.mjs';
 import { JsDoc } from '@src/docs/JsDoc';
-import { computeAvailableFunctions } from '@src/jsDocsUtils.mjs';
 
-const availableFunctions = computeAvailableFunctions(jsdocJson);
-
-const tagCounts = {};
-const ignoredTags = ['superdirt'];
-// const tagOptions = { all: `all (${availableFunctions.length})` };
-const tagOptions = { all: `all` };
-for (const doc of availableFunctions) {
-  (doc.tags || ['untagged']).forEach((t) => {
-    if (typeof t === 'string' && t && !ignoredTags.includes(t)) {
-      tagCounts[t] = (tagCounts[t] || 0) + 1;
-      //tagOptions[t] = `${t} (${tagCounts[t]})`;
-      tagOptions[t] = t;
-    }
+export const Reference = memo(function Reference({ docs }) {
+  const tagCounts = {};
+  const ignoredTags = ['superdirt'];
+  // const tagOptions = { all: `all (${docs.length})` };
+  const tagOptions = { all: `all` };
+  Object.entries(docs).forEach(([_, doc]) => {
+    (doc.tags || ['untagged']).forEach((t) => {
+      if (typeof t === 'string' && t && !ignoredTags.includes(t)) {
+        tagCounts[t] = (tagCounts[t] || 0) + 1;
+        //tagOptions[t] = `${t} (${tagCounts[t]})`;
+        tagOptions[t] = t;
+      }
+    });
   });
-}
 
-const getInnerText = (html) => {
-  var div = document.createElement('div');
-  div.innerHTML = html;
-  return div.textContent || div.innerText || '';
-};
-
-export const Reference = memo(function Reference() {
   const [search, setSearch] = useState('');
   const [selectedFunction, setSelectedFunction] = useState(null);
   const { referenceTag } = useSettings();
@@ -42,21 +32,24 @@ export const Reference = memo(function Reference() {
   };
 
   const searchVisibleFunctions = useMemo(() => {
-    return availableFunctions.filter((entry) => {
-      if (referenceTag && referenceTag !== 'all') {
-        if (!(entry.tags || ['untagged']).includes(referenceTag)) {
-          return false;
+    return Object.entries(docs)
+      .filter(([_, entry]) => {
+        if (referenceTag && referenceTag !== 'all') {
+          if (!(entry.tags || ['untagged']).includes(referenceTag)) {
+            return false;
+          }
         }
-      }
-      if (!search) {
-        return true;
-      }
-      const lowerCaseSearch = search.toLowerCase();
-      return (
-        (entry.allNames || entry.name).toLowerCase().includes(lowerCaseSearch) ||
-        (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
-      );
-    });
+        if (!search) {
+          return true;
+        }
+        const lowerCaseSearch = search.toLowerCase();
+        return (
+          (entry.allNames || entry.name).toLowerCase().includes(lowerCaseSearch) ||
+          (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
+        );
+      })
+      .map(([_, entity]) => entity)
+      .sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
   }, [search, referenceTag]);
 
   const detailVisibleFunctions = useMemo(() => {
@@ -179,7 +172,7 @@ export const Reference = memo(function Reference() {
                   </span>
                 )}
               </div>
-              <JsDoc name={entry.longname} hideMiniRepl></JsDoc>
+              <JsDoc entity={docs[entry.longname]} hideMiniRepl></JsDoc>
             </section>
           )) || <p className="font-sans">Search or select a tag to get started.</p>}
           {detailVisibleFunctions.length > 0 && <div className="h-screen" />}

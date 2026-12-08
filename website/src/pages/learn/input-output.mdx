@@ -5,6 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # MIDI, OSC and MQTT
 
@@ -18,11 +19,11 @@ Strudel supports MIDI without any additional software (thanks to [webmidi](https
 
 ## midin(inputName?)
 
-<JsDoc client:idle name="midin" h={0} />
+<JsDoc client:idle entity={docs['midin']} h={0} />
 
 ## midikeys(inputName?)
 
-<JsDoc client:idle name="midikeys" h={0} />
+<JsDoc client:idle entity={docs['midikeys']} h={0} />
 
 ## midi(outputName?,options?)
 
@@ -76,7 +77,7 @@ $: midiport('IAC Driver');
 $: note('c a f e').midiport('<0 1 2 3>').midi();
 ```
 
-<JsDoc client:idle name="Pattern#midiport" h={0} />
+<JsDoc client:idle entity={docs['Pattern#midiport']} h={0} />
 
 ## midichan(number)
 
@@ -127,11 +128,11 @@ Instead of setting `ccn` and `ccv` directly, you can also create mappings with `
 
 ## midimaps
 
-<JsDoc client:idle name="midimaps" h={0} />
+<JsDoc client:idle entity={docs['midimaps']} h={0} />
 
 ## defaultmidimap
 
-<JsDoc client:idle name="defaultmidimap" h={0} />
+<JsDoc client:idle entity={docs['defaultmidimap']} h={0} />
 
 ## progNum (Program Change)
 
@@ -209,7 +210,7 @@ Note: if you have the 'Audio Engine Target' in settings set to 'OSC', you do not
 
 ### Pattern.osc
 
-<JsDoc client:idle name="Pattern#osc" h={0} />
+<JsDoc client:idle entity={docs['Pattern#osc']} h={0} />
 
 ## SuperDirt Params
 

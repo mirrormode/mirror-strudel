@@ -1,13 +1,11 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import jsdocJson from '../../../doc.json';
-import { computeAvailableFunctions } from '../jsDocsUtils.mjs';
+import { docs } from '../jsDocsUtils.mts';
 import { JsDoc } from '@src/docs/JsDoc.jsx';
-const functions = computeAvailableFunctions(jsdocJson);
 const frontmatter = { title: 'Reference', description: '', layout: '' };
-const headings = functions.map((entry) => ({
+const headings = Object.entries(docs).map(([longname, entry]) => ({
   depth: 1,
-  slug: entry.longname,
+  slug: longname,
   text: entry.name,
 }));
 ---
@@ -18,10 +16,14 @@ const headings = functions.map((entry) => ({
     This is the long list of functions you can use. Remember that you don't need to remember all of those and that you
     can already make music with a small set of functions!
   </p>
-  {functions.map((entry) => (
-    <Fragment>
-      <h2 id={entry.longname}>{entry.name}</h2>
-      <JsDoc name={entry.longname} h={0} />
-    </Fragment>
-  ))}
+  {Object.entries(docs)
+    .sort(([_key_a, a], [_key_b, b]) =>
+      /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name),
+    )
+    .map(([longname, entry]) => (
+      <Fragment>
+        <h2 id={longname}>{entry.name}</h2>
+        <JsDoc entity={entry} h={0} hideMiniRepl />
+      </Fragment>
+    ))}
 </MainLayout>

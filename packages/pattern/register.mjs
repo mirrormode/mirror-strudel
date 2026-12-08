@@ -45,7 +45,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
     return result;
   }
   const arity = func.length;
-  var pfunc; // the patternified function
+  let pfunc; // the patternified function
 
   if (patternify) {
     pfunc = function (...args) {
@@ -72,7 +72,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
           let mapFn = (...args) => {
             return func(...args, pat);
           };
-          mapFn = curry(mapFn, null, arity - 1);
+          mapFn = curry(mapFn, arity - 1);
           result = join(right.reduce((acc, p) => acc.appLeft(p), left.fmap(mapFn)));
         }
       }
@@ -118,7 +118,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
 
   // toplevel functions get curried as well as patternified
   // because pfunc uses spread args, we need to state the arity explicitly!
-  const curried = curry(pfunc, null, arity);
+  const curried = curry(pfunc, arity);
   strudelScope[name] = curried;
   return curried;
 }

@@ -39,18 +39,18 @@
     "@codemirror/search": "catalog:",
     "@codemirror/state": "catalog:",
     "@codemirror/view": "catalog:",
-    "@lezer/highlight": "^1.2.1",
+    "@lezer/highlight": "^1.2.5",
     "@nanostores/persistent": "^0.10.2",
     "@replit/codemirror-emacs": "^6.1.0",
-    "@replit/codemirror-vim": "^6.3.0",
+    "@replit/codemirror-vim": "^6.4.0",
     "@replit/codemirror-vscode-keymap": "^6.0.2",
     "@strudel/core": "workspace:*",
     "@strudel/draw": "workspace:*",
     "@strudel/transpiler": "workspace:*",
-    "nanostores": "^0.11.3"
+    "nanostores": "^0.11.4"
   },
   "devDependencies": {
-    "vite": "^6.0.11"
+    "vite": "^6.4.6"
   },
   "engines": {
     "node": ">=18.0.0"

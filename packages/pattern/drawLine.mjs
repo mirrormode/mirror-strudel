@@ -15,7 +15,7 @@ import Fraction, { gcd } from './fraction.mjs';
  * - "-" hold previous value
  * - "." silence
  *
- * @tags internal, visualization
+ * @tags internals, visualization
  * @param {Pattern} pat the pattern to use
  * @param {number} chars max number of characters (approximately)
  * @returns {string}

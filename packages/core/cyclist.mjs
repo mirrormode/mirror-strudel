@@ -53,9 +53,9 @@ export class Cyclist {
         this.num_ticks_since_checkpoint++;
 
         try {
-          var begin = this.lastEnd;
+          let begin = this.lastEnd;
           this.lastBegin = begin;
-          var end = this.checkpoint.cycles + this.num_ticks_since_checkpoint * duration * this.cps;
+          let end = this.checkpoint.cycles + this.num_ticks_since_checkpoint * duration * this.cps;
           this.lastEnd = end;
           this.lastTick = phase;
 
@@ -67,7 +67,7 @@ export class Cyclist {
 
           const tickEndTime = phase + duration;
 
-          var cpsChanged = false;
+          let cpsChanged = false;
           do {
             cpsChanged = false;
 

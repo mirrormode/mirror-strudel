@@ -6,12 +6,28 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { Pattern, pure, register, reify, logger, stack, slowcat, Fraction, sequence, lcm } from '@strudel/pattern';
 
+/**
+ * Creates the implementation for control functions
+ *
+ * The resulting function  either accepts {@link Pattern} as the first argument, or any value plus a {@link Pattern} as the second argument. Will return said pattern with controls added to the {@link Hap}s.
+ *
+ * @param {string | string[]} names
+ * @returns {function(*,Pattern):Pattern}
+ */
 export function createParam(names) {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
   const name = names[0];
 
-  // todo: make this less confusing
+  /**
+   * Normalises a map of key-value pairs.
+   *
+   * sets name = xs.value if xs is an object, or name = xs if a string
+   * then removes xs.value from the key-value pair and returns it.
+   *
+   * @param {string | object} xs key value paars
+   * @returns {object}
+   */
   const withVal = (xs) => {
     let bag;
     // check if we have an object with an unnamed control (.value)
@@ -36,7 +52,13 @@ export function createParam(names) {
     }
   };
 
-  // todo: make this less confusing
+  /**
+   * Returns a {@link Pattern} with name: value set as meta data in the value of each {@link Hap}
+   *
+   * @param {*} value
+   * @param {Pattern} [pat] pattern
+   * @returns {Pattern}
+   */
   const func = function (value, pat) {
     if (!pat) {
       return reify(value).withValue(withVal);
@@ -65,6 +87,17 @@ export function isControlName(name) {
   return controlAlias.has(name);
 }
 
+/**
+ * registers a control.
+ *
+ * Calls {@link createParam} to create a function that adds all `names` to the {@link Hap} of a {@link Pattern}.
+ *
+ * Then registers it along with all its aliases as a method of {@link Pattern}
+ *
+ * @param {string | string[]} names
+ * @param  {...string[]} aliases
+ * @returns {object} key-value pairs with all `aliases` asigned to the newly created function.
+ */
 export function registerControl(names, ...aliases) {
   const name = Array.isArray(names) ? names[0] : names;
   let bag = {};
@@ -87,6 +120,19 @@ const sdbus = register('sdbus', function (busid, control_name, busval, pat) {
   });
 });
 
+/**
+ * Constructs a matrix of new controls by `aliases x maxControls`.
+ *
+ * Calls {@link registerControl} to register these new functions.
+ *
+ * @param {string | string[]} names
+ * @param {number} maxControls
+ * @param {...string[]} aliases
+ * @returns {object}
+ *
+ * @example
+ * //const const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2, fm3, fm4, fm5, fm6, fm7, fm8 } = registerMultiControl(['fmi', 'fmh'], 8, 'fm');
+ */
 export function registerMultiControl(names, maxControls, ...aliases) {
   names = Array.isArray(names) ? names : [names];
   let bag = {};
@@ -3130,7 +3176,11 @@ export const { zzfx } = registerControl('zzfx');
 export const { color, colour } = registerControl(['color', 'colour']);
 
 // TODO: slice / splice https://www.youtube.com/watch?v=hKhPdO0RKDQ&list=PL2lW1zNIIwj3bDkh-Y3LUGDuRcoUigoDs&index=13
-
+/**
+ * applys @{link createParam} to a list of names
+ * @param {string[]} names
+ * @returns {object}
+ */
 export let createParams = (...names) =>
   names.reduce((acc, name) => Object.assign(acc, { [name]: createParam(name) }), {});
 
@@ -3377,6 +3427,10 @@ export const { oschost } = registerControl('oschost');
  */
 export const { oscport } = registerControl('oscport');
 
+/** Get the "actual" name of a control by its alias
+ * @param {string} alias alias of the control
+ * @returns {string}
+ */
 export const getControlName = (alias) => {
   if (controlAlias.has(alias)) {
     return controlAlias.get(alias);
@@ -3569,7 +3623,7 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  * @param {number | Pattern} [config.curve] Exponential curve amount. Aliases: cu
  * @param {number | Pattern} [config.retrig] If > 0.5, the LFO will retrigger on each event. Aliases: rt
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
+ * @param {string | Pattern} [config.id] ID to use for this modulator
  * @memberof Pattern.prototype
  * @returns {Pattern}
  *
@@ -3595,10 +3649,10 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  *   .diode(0.3)
  *   .sometimes(x => x.lfo({ s: "8" }, 'lpf_mod'))
  */
+export const lfo = (config) => pure({}).lfo(config);
 Pattern.prototype.lfo = function (config, id) {
   return this.modulate('lfo', config, id);
 };
-export const lfo = (config) => pure({}).lfo(config);
 
 /**
  * Configures an envelope. Can be called in sequence like pat.env(...).env(...) to set up multiple envelopes
@@ -3625,7 +3679,7 @@ export const lfo = (config) => pure({}).lfo(config);
  * @param {number | Pattern} [config.dcurve] Snappiness of decay curve (-1 = relaxed, 1 = snappy). Aliases: dc
  * @param {number | Pattern} [config.rcurve] Snappiness of release curve (-1 = relaxed, 1 = snappy). Aliases: rc
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
+ * @param {string | Pattern} [config.id] ID to use for this modulator
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @example
@@ -3652,10 +3706,10 @@ export const lfo = (config) => pure({}).lfo(config);
  *   .diode(0.3)
  *   .sometimes(x => x.env({ a: "0.5" }, 'lpf_mod'))
  */
+export const env = (config) => pure({}).env(config);
 Pattern.prototype.env = function (config, id) {
   return this.modulate('env', config, id);
 };
-export const env = (config) => pure({}).env(config);
 
 /**
  * Modulates with the output from a given `bus`.
@@ -3681,7 +3735,7 @@ export const env = (config) => pure({}).env(config);
  * @param {number | Pattern} [config.depthabs] Absolute modulation depth. Aliases: da
  * @param {number | Pattern} [config.dc] DC offset prior to application
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
+ * @param {string | Pattern} [config.id] ID to use for this modulator
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @example
@@ -3689,10 +3743,10 @@ export const env = (config) => pure({}).env(config);
  * carrier: s("saw").bmod({ b: 1 })
  *
  */
+export const bmod = (config) => pure({}).bmod(config);
 Pattern.prototype.bmod = function (config, id) {
   return this.modulate('bmod', config, id);
 };
-export const bmod = (config) => pure({}).bmod(config);
 
 /**
  * Transient shaper. Gives independent control over the emphasis on transients
@@ -3741,8 +3795,8 @@ export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func,
     }
     return dflt;
   };
-  const left = pat.withValue((val) => Object.assign({}, val, { pan: elem_or(val, 'pan', 0.5) - by }));
-  const right = func(pat.withValue((val) => Object.assign({}, val, { pan: elem_or(val, 'pan', 0.5) + by })));
+  const left = pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) - by }));
+  const right = func(pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) + by })));
 
   return stack(left, right).setSteps(lcm(left._steps, right._steps));
 });
@@ -3871,7 +3925,7 @@ export const chop = register('chop', function (n, pat) {
       b = { begin: a.begin + b.begin * d, end: a.begin + b.end * d };
     }
     // return a;
-    return Object.assign({}, a, b);
+    return { ...a, ...b };
   };
   const func = function (o) {
     return sequence(slice_objects.map((slice_o) => merge(o, slice_o)));

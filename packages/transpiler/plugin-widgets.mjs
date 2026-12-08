@@ -14,7 +14,7 @@ export function registerWidgetType(type) {
 const widgetTranspilerPlugin = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
-      if (!isWidgetMethod(node)) return;
+      if (!isWidgetMethod(node)) return undefined;
       context.widgets ??= [];
       const { widgets, options } = context;
       const { emitWidgets } = options;
@@ -36,7 +36,7 @@ const widgetTranspilerPlugin = {
 const sliderTranspilerPlugin = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
-      if (!isSliderFunction(node)) return;
+      if (!isSliderFunction(node)) return undefined;
       context.widgets ??= [];
       context.sliders ??= [];
       const { options, widgets, sliders } = context;

@@ -36,7 +36,7 @@ export function parseControlsFromHap(hap, cps) {
   hap.ensureObjectValue();
   const cycle = hap.wholeOrPart().begin.valueOf();
   const delta = hap.duration.valueOf() / cps;
-  const controls = Object.assign({}, { cps, cycle, delta }, hap.value);
+  const controls = { cps, cycle, delta, ...hap.value };
   // make sure n and note are numbers
   controls.n && (controls.n = parseNumeral(controls.n));
   if (typeof controls.note !== 'undefined') {
@@ -62,7 +62,7 @@ function getOscTimestamp(targetTime) {
   const timeMs = getClockBridge().getPerformanceTime(targetTime);
   if (!timeMs) {
     logger('[osc] clockbridge not ready');
-    return;
+    return undefined;
   }
   // when the system sleeps while the browser is open, performance.now() doesnt tick
   // .. which means performance.timeOrigin + performance.now() doesnt land in the present

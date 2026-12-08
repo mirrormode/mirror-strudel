@@ -13,37 +13,56 @@ export function getNoiseBuffer(type, density) {
   const noiseBuffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
   const output = noiseBuffer.getChannelData(0);
   let lastOut = 0;
+  let maxAbsBlue = 0;
   let b0, b1, b2, b3, b4, b5, b6;
   b0 = b1 = b2 = b3 = b4 = b5 = b6 = 0.0;
 
+  const getPinkSample = (white) => {
+    b0 = 0.99886 * b0 + white * 0.0555179;
+    b1 = 0.99332 * b1 + white * 0.0750759;
+    b2 = 0.969 * b2 + white * 0.153852;
+    b3 = 0.8665 * b3 + white * 0.3104856;
+    b4 = 0.55 * b4 + white * 0.5329522;
+    b5 = -0.7616 * b5 - white * 0.016898;
+    const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+    b6 = white * 0.115926;
+    return pink;
+  };
+
   for (let i = 0; i < bufferSize; i++) {
+    let white = Math.random() * 2 - 1;
+
     if (type === 'white') {
-      output[i] = Math.random() * 2 - 1;
+      output[i] = white;
     } else if (type === 'brown') {
-      let white = Math.random() * 2 - 1;
       output[i] = (lastOut + 0.02 * white) / 1.02;
       lastOut = output[i];
     } else if (type === 'pink') {
-      let white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.969 * b2 + white * 0.153852;
-      b3 = 0.8665 * b3 + white * 0.3104856;
-      b4 = 0.55 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.016898;
-      output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-      output[i] *= 0.11;
-      b6 = white * 0.115926;
+      const pinkRaw = getPinkSample(white);
+      output[i] = pinkRaw * 0.11;
+    } else if (type === 'blue') {
+      const pinkRaw = getPinkSample(white);
+      output[i] = pinkRaw - lastOut;
+      lastOut = pinkRaw;
+      const abs = Math.abs(output[i]);
+      maxAbsBlue = abs > maxAbsBlue ? abs : maxAbsBlue;
     } else if (type === 'crackle') {
       const probability = density * 0.01;
       if (Math.random() < probability) {
-        output[i] = Math.random() * 2 - 1;
+        output[i] = white;
       } else {
         output[i] = 0;
       }
     }
   }
 
+  if (maxAbsBlue > 0) {
+    for (let i = 0; i < bufferSize; i++) {
+      if (type === 'blue') {
+        output[i] /= maxAbsBlue;
+      }
+    }
+  }
   // Prevent caching to randomize crackles
   if (type !== 'crackle') noiseCache[type] = noiseBuffer;
   return noiseBuffer;

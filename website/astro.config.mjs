@@ -41,7 +41,7 @@ function relativeURLFix() {
         newHref += url.hash || '';
       } else {
         // leave this URL alone
-        return;
+        return undefined;
       }
       // console.log(url.href + ' -> ', newHref);
       return newHref;

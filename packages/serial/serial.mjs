@@ -6,12 +6,12 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { Pattern, getClockTime } from '@strudel/core';
 
-var writeMessagers = {};
-var choosing = false;
+let writeMessagers = {};
+let choosing = false;
 
 export async function getWriter(name, br) {
   if (choosing) {
-    return;
+    return undefined;
   }
   choosing = true;
   if (name in writeMessagers) {
@@ -39,8 +39,9 @@ export async function getWriter(name, br) {
       }
     };
   } else {
-    throw 'Webserial is not available in this browser.';
+    throw Error('Webserial is not available in this browser.');
   }
+  return undefined;
 }
 
 const latency = 0.1;
@@ -52,10 +53,10 @@ function crc16(data) {
     return 0;
   }
 
-  var crc = 0xffff;
-  for (var i = 0; i < length; ++i) {
+  let crc = 0xffff;
+  for (let i = 0; i < length; ++i) {
     crc ^= data.charCodeAt(i) << 8;
-    for (var j = 0; j < 8; ++j) {
+    for (let j = 0; j < 8; ++j) {
       crc = (crc & 0x8000) > 0 ? (crc << 1) ^ 0x1021 : crc << 1;
     }
   }
@@ -68,17 +69,17 @@ Pattern.prototype.serial = function (br = 115200, sendcrc = false, singlecharids
     getWriter(name, br);
   }
   return this.onSchedule((hap, targetTime) => {
-    var message = '';
-    var chk = 0;
+    let message = '';
+    let chk = 0;
     if (typeof hap.value === 'object') {
       if ('action' in hap.value) {
-        var action = hap.value['action'];
+        let action = hap.value['action'];
         if (singlecharids) {
           action = action.charAt(0);
         }
         message += action + '(';
-        var first = true;
-        for (var [key, val] of Object.entries(hap.value)) {
+        let first = true;
+        for (let [key, val] of Object.entries(hap.value)) {
           if (key === 'action') {
             continue;
           }

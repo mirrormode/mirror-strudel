@@ -77,12 +77,10 @@ export function pitchwheel({
           if (intLabels[degree]) {
             if (angle < 0.32 && angle > 0.125) {
               ctx.fillText(intLabels[degree], x - 34, y);
+            } else if (angle < 0.1 && angle > -1.125) {
+              ctx.fillText(intLabels[degree], x - 7, y - 12);
             } else {
-              if (angle < 0.1 && angle > -1.125) {
-                ctx.fillText(intLabels[degree], x - 7, y - 12);
-              } else {
-                ctx.fillText(intLabels[degree], x + 9, y);
-              }
+              ctx.fillText(intLabels[degree], x + 9, y);
             }
           }
         }

@@ -36,7 +36,7 @@ function supportsMidi() {
 export function enableWebMidi(options = {}) {
   const { onReady, onConnected, onDisconnected, onEnabled } = options;
   if (WebMidi.enabled) {
-    return;
+    return undefined;
   }
   if (!supportsMidi()) {
     throw new Error('Your Browser does not support WebMIDI.');
