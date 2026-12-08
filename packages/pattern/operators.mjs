@@ -338,43 +338,45 @@ const OPERATORS = {
 };
 
 const setupAlignments = () => {
-  // generate methods to do what and how
-  for (const [what, op] of Object.entries(OPERATORS)) {
+  // generate a "matrix" of functions so each of the operators can be called
+  // with any of the alignments, e.g. "0 1".add.mix("2 3 4")
+  for (const [operator, operatorFunc] of Object.entries(OPERATORS)) {
     // make plain version, e.g. pat._add(value) adds that plain value
     // to all the values in pat
-    Pattern.prototype['_' + what] = function (value) {
-      return this.fmap((x) => op(x, value));
+    Pattern.prototype['_' + operator] = function (value) {
+      return this.fmap((x) => operatorFunc(x, value));
     };
 
     // make patternified monster version
-    Object.defineProperty(Pattern.prototype, what, {
+    Object.defineProperty(Pattern.prototype, operator, {
       // Set to configurable so we can update if the default alignment changes
       configurable: true,
       // a getter that returns a function, so 'pat' can be
       // accessed by closures that are methods of that function..
       get: function () {
-        const pat = this;
+        const self = this;
 
-        // wrap the 'in' function as default behaviour
-        const wrapper = (...other) => pat[what][DEFAULT_ALIGNMENT](...other);
+        // create a function object that calls the default behavior
+        //     note that self[operator][DEFAULT_ALIGNMENT] in the body of this function
+        //     is not yet defined at this time but its definition is added inside the loop below
+        const wrapper = (...otherArgs) => self[operator][DEFAULT_ALIGNMENT](...otherArgs);
 
-        // add methods to that function for each behaviour
+        // add methods to that function object for each behaviour
         for (const [alignment, alignmentFunc] of Object.entries(ALIGNMENTS)) {
-          wrapper[alignment.toLowerCase()] = function (...other) {
-            let howpat = pat;
-            other = sequence(other);
-            let result;
+          wrapper[alignment.toLowerCase()] = function (...otherArgs) {
+            // we currently support "0 1".add(2, 3, 4) as an alternative for "0 1".add("2 3 4")
+            // so we wrap otherArgs in a sequence
+            const other = sequence(otherArgs);
             // hack to remove undefs when doing 'keepif'
-            if (what === 'keepif') {
+            if (operator === 'keepif') {
               // avoid union, as we want to throw away the value of 'b' completely
-              result = alignmentFunc(howpat, other, (a) => (b) => op(a, b));
-              result = result.removeUndefineds();
+              return alignmentFunc(self, other, (a) => (b) => operatorFunc(a, b)).removeUndefineds();
             } else {
-              result = alignmentFunc(howpat, other, (a) => (b) => _composeOp(a, b, op));
+              return alignmentFunc(self, other, (a) => (b) => _composeOp(a, b, operatorFunc));
             }
-            return result;
           };
         }
+        // Add squeezein alias for squeeze
         wrapper.squeezein = wrapper.squeeze;
 
         return wrapper;
