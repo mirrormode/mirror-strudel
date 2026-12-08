@@ -18,7 +18,7 @@ import {
 } from './helpers.mjs';
 import { logger } from './logger.mjs';
 import { getNoiseMix, getNoiseOscillator } from './noise.mjs';
-import { getNodeFromPool, markWorkletAsDead, releaseNodeToPool } from './nodePools.mjs';
+import { getNodeFromPool, releaseNodeToPool } from './nodePools.mjs';
 
 const waveforms = ['triangle', 'square', 'sawtooth', 'sine', 'user', 'one'];
 const waveformAliases = [
@@ -178,17 +178,12 @@ export function registerSynthSounds() {
       };
       const factory = () => new AudioWorkletNode(ac, 'supersaw-oscillator', { outputChannelCount: [2] });
       const o = getNodeFromPool('supersaw', factory);
-      const now = ac.currentTime;
       Object.entries(params).forEach(([key, value]) => {
         const param = o.parameters.get(key);
         const target = value !== undefined ? value : param.defaultValue;
-        param.setValueAtTime(target, now);
+        param.value = target;
       });
       o.port.postMessage({ type: 'initialize' });
-      o.port.onmessage = (e) => {
-        if (e.data.type === 'died') markWorkletAsDead(o);
-        o.port.onmessage = null;
-      };
       const gainAdjustment = 1 / Math.sqrt(voices);
       getPitchEnvelope(o.parameters.get('detune'), value, begin, holdend);
       const vibratoHandle = getVibratoOscillator(o.parameters.get('detune'), value, begin);
@@ -409,6 +404,89 @@ export function registerSynthSounds() {
     { prebake: true, type: 'input' },
   );
 
+  registerSound(
+    'goabd',
+    (t, value, onended) => {
+      const {
+        duration,
+        attack = 0,
+        hold = 0.2,
+        decay = 0.25,
+        sustain = 0,
+        release = 0,
+        pdecay = 1,
+        penv = 84,
+        pcurve = 0.85,
+        clip,
+      } = value;
+      const ctx = getAudioContext();
+      const soundGain = 0.5;
+      const mixGain = 1;
+
+      const freq = getFrequencyFromValue(value, 24);
+      const f = getWorklet(ctx, 'goabd-freq-env-processor', {
+        begin: t,
+        end: t + pdecay,
+        freq0: freq * Math.pow(2, penv / 12),
+        freq1: freq,
+        pcurve: pcurve,
+      });
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 0;
+      f.connect(o.frequency);
+      const g = gainNode(soundGain);
+      let soundDuration = attack + hold + decay;
+      if (sustain > 0) {
+        soundDuration = Math.max(soundDuration, duration) + release;
+      }
+      if (attack > 0) {
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(soundGain, t + attack);
+      } else {
+        g.gain.setValueAtTime(soundGain, t);
+      }
+      if (hold > 0) {
+        g.gain.setValueAtTime(soundGain, t + attack + hold);
+      }
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0001, sustain), t + soundDuration - release);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + soundDuration);
+      o.start(t);
+
+      const mix = gainNode(mixGain);
+
+      onceEnded(o, () => {
+        releaseAudioNode(f);
+        releaseAudioNode(o);
+        releaseAudioNode(g);
+        releaseAudioNode(mix);
+        onended();
+      });
+
+      const node = o.connect(g).connect(mix);
+
+      // prevent clicking
+      let mixDuration = soundDuration;
+      if (clip != null) {
+        mixDuration = Math.min(clip * duration, mixDuration);
+      }
+      const mixEnd = t + mixDuration;
+      mix.gain.setValueAtTime(mixGain, mixEnd - 0.01);
+      mix.gain.linearRampToValueAtTime(0, mixEnd);
+
+      o.stop(mixEnd);
+
+      return {
+        node,
+        nodes: { source: [o] },
+        stop: (endTime) => {
+          o.stop(endTime);
+        },
+      };
+    },
+    { type: 'synth', prebake: true },
+  );
+
   [...noises].forEach((s) => {
     registerSound(
       s,
@@ -490,8 +568,10 @@ export function waveformN(partials, phases, type) {
     if (phase !== 0) {
       const c = Math.cos(PI2 * phase);
       const s = Math.sin(PI2 * phase);
-      R = c * R - s * I;
-      I = s * R + c * I;
+      const R0 = R;
+      const I0 = I;
+      R = c * R0 - s * I0;
+      I = s * R0 + c * I0;
     }
     real[n + 1] = R;
     imag[n + 1] = I;

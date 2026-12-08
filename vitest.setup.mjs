@@ -1,7 +1,8 @@
 import { afterEach } from 'vitest';
-import { useRNG } from './packages/core/signal.mjs';
+import { useRNG, setDefaultJoin } from './packages/pattern/index.mjs';
 
 afterEach(() => {
   // Avoid bleed between tests
   useRNG('legacy');
+  setDefaultJoin('in');
 });
