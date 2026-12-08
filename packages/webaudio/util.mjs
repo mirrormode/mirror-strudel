@@ -49,7 +49,7 @@ export function getExportCheckpoints(pattern, cps, begin, end, maxCheckpointDura
 
   const checkpoints = [];
 
-  for (var i = 0; i < cpsHaps.length - 1; i++) {
+  for (let i = 0; i < cpsHaps.length - 1; i++) {
     const checkpointA = cpsHaps[i];
     const checkpointB = cpsHaps[i + 1];
     if (checkpointA.cycle === checkpointB.cycle) {
@@ -60,7 +60,7 @@ export function getExportCheckpoints(pattern, cps, begin, end, maxCheckpointDura
       // Not at the start yet
       continue;
     }
-    var newCheckpoint;
+    let newCheckpoint;
     if (checkpointA.cycle <= begin && begin < checkpointB.cycle) {
       // Found the first checkpoint
       newCheckpoint = { cycle: begin, cps: checkpointA.cps };
@@ -94,7 +94,7 @@ export function getExportCheckpoints(pattern, cps, begin, end, maxCheckpointDura
 export function calculateContextLength(checkpoints, sampleRate) {
   console.assert(checkpoints.length >= 2, 'checkpoints must contain at least two entries');
 
-  var total = 0;
+  let total = 0;
 
   for (let i = 0; i < checkpoints.length - 1; i++) {
     const changeA = checkpoints[i];

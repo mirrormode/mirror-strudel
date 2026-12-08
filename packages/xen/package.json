@@ -33,8 +33,8 @@
     "@strudel/core": "workspace:*"
   },
   "devDependencies": {
-    "vite": "^6.0.11",
-    "vitest": "^3.0.4"
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
   },
   "engines": {
     "node": ">=18.0.0"

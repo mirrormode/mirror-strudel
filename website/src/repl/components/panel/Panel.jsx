@@ -180,7 +180,7 @@ function PanelCloseButton() {
   );
 }
 
-export function BottomPanel({ context }) {
+export function BottomPanel({ context, docs }) {
   const { isPanelOpen, activeFooter: tab } = useSettings();
   return (
     <PanelNav
@@ -195,14 +195,15 @@ export function BottomPanel({ context }) {
       </div>
       {isPanelOpen && (
         <div className="w-full h-full overflow-auto border-t border-muted">
-          <PanelContent context={context} tab={tab} />
+          <PanelContent context={context} tab={tab} docs={docs} />
         </div>
       )}
     </PanelNav>
   );
 }
 
-export function RightPanel({ context }) {
+//TODO
+export function RightPanel({ context, docs }) {
   const settings = useSettings();
   const { activeFooter: tab, isPanelOpen } = settings;
   if (!isPanelOpen) {
@@ -222,7 +223,7 @@ export function RightPanel({ context }) {
           <Tabs setTab={setTab} tab={tab} className="border-l border-muted" />
         </div>
         <div className="overflow-auto h-full">
-          <PanelContent context={context} tab={tab} />
+          <PanelContent context={context} tab={tab} docs={docs} />
         </div>
       </div>
     </PanelNav>
@@ -260,7 +261,7 @@ function PanelNav({ children, className, ...props }) {
   );
 }
 
-function PanelContent({ context, tab }) {
+function PanelContent({ context, tab, docs }) {
   useLogger();
   switch (tab) {
     case tabNames.patterns:
@@ -270,7 +271,7 @@ function PanelContent({ context, tab }) {
     case tabNames.sounds:
       return <SoundsTab />;
     case tabNames.reference:
-      return <Reference />;
+      return <Reference docs={docs} />;
     case tabNames.export:
       return <ExportTab handleExport={context.handleExport} />;
     case tabNames.settings:

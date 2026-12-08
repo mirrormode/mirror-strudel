@@ -4,7 +4,7 @@ import { getNoiseBuffer } from './noise.mjs';
 import { getNodeFromPool } from './nodePools.mjs';
 import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
 
-export const noises = ['pink', 'white', 'brown', 'crackle'];
+export const noises = ['pink', 'blue', 'white', 'brown', 'crackle'];
 
 export function gainNode(value, audioContext = getAudioContext()) {
   const node = audioContext.createGain();
@@ -376,6 +376,7 @@ export function getVibratoOscillator(param, value, t) {
     vibratoOscillator.start(t);
     return { stop: (t) => vibratoOscillator.stop(t), nodes: { vib: [vibratoOscillator], vib_gain: [gain] } };
   }
+  return undefined;
 }
 
 export function scheduleAtTime(callback, targetTime, audioContext = getAudioContext()) {

@@ -86,11 +86,13 @@ export async function initCode() {
             //console.log('load hash from database', hash);
             return data[0].code;
           }
+          return undefined;
         });
     }
   } catch (err) {
     console.warn('failed to decode', err);
   }
+  return undefined;
 }
 
 export const parseJSON = (json) => {
@@ -166,6 +168,7 @@ export function confirmAndReloadPage(onSuccess) {
         errorLogger(e);
       }
     }
+    return undefined;
   });
 }
 //RIP due to SPAM

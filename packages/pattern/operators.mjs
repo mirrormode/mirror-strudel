@@ -361,13 +361,13 @@ const setupAlignments = () => {
         // add methods to that function for each behaviour
         for (const [alignment, alignmentFunc] of Object.entries(ALIGNMENTS)) {
           wrapper[alignment.toLowerCase()] = function (...other) {
-            var howpat = pat;
+            let howpat = pat;
             other = sequence(other);
             if (preprocess) {
               howpat = preprocess(howpat);
               other = preprocess(other);
             }
-            var result;
+            let result;
             // hack to remove undefs when doing 'keepif'
             if (what === 'keepif') {
               // avoid union, as we want to throw away the value of 'b' completely

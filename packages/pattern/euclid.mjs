@@ -146,7 +146,7 @@ const _euclidRot = function (pulses, steps, rotation) {
 };
 
 const _euclidLegato = function (pulses, steps, rotation, pat) {
-  var bin_pat = _euclidRot(pulses, steps, 0);
+  let bin_pat = _euclidRot(pulses, steps, 0);
   // Because the `gapless` algorithm logic assumes the first entry in bin_pat is a 1,
   // we rotate the pattern so the first onset is at the start.
   const firstOnset = bin_pat.indexOf(1);

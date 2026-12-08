@@ -329,6 +329,7 @@ export function repl({
       updateState({ evalError: err, pending: false });
       onEvalError?.(err);
     }
+    return undefined;
   };
 
   const setCode = (code) => updateState({ code });

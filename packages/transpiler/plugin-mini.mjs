@@ -9,7 +9,7 @@ import { getLanguages, registerTranspilerPlugin } from './transpiler.mjs';
 const languageLiteral = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
-      if (!isLanguageLiteral(node)) return;
+      if (!isLanguageLiteral(node)) return undefined;
       context.miniLocations ??= [];
       const { options, miniLocations } = context;
       const { emitMiniLocations } = options;
@@ -30,7 +30,7 @@ const languageLiteral = {
 const tidal = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
-      if (!isTemplateLiteral(node, 'tidal')) return;
+      if (!isTemplateLiteral(node, 'tidal')) return undefined;
       context.miniLocations ??= [];
       const { options, miniLocations } = context;
       const { emitMiniLocations } = options;
@@ -49,12 +49,12 @@ const tidal = {
 const backtick = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
-      if (!isBackTickString(node, parent)) return;
+      if (!isBackTickString(node, parent)) return undefined;
       context.miniLocations ??= [];
       const { options, input, miniDisableRanges, miniLocations } = context;
       const { emitMiniLocations } = options;
       if (isMiniDisabled(node.start, miniDisableRanges)) {
-        return;
+        return undefined;
       }
       const { quasis } = node;
       const { raw } = quasis[0].value;
@@ -68,12 +68,12 @@ const backtick = {
 const doublequotes = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
-      if (!isStringWithDoubleQuotes(node)) return;
+      if (!isStringWithDoubleQuotes(node)) return undefined;
       context.miniLocations ??= [];
       const { options, input, miniDisableRanges, miniLocations } = context;
       const { emitMiniLocations } = options;
       if (isMiniDisabled(node.start, miniDisableRanges)) {
-        return;
+        return undefined;
       }
       const { value } = node;
       this.skip();

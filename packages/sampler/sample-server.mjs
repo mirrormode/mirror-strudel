@@ -99,7 +99,7 @@ const server = http.createServer(async (req, res) => {
   if (!isFound) {
     res.statusCode = 404;
     res.end('File not found');
-    return;
+    return undefined;
   }
   const readStream = createReadStream(filePath);
   readStream.on('error', (err) => {
@@ -108,6 +108,7 @@ const server = http.createServer(async (req, res) => {
     console.error(err);
   });
   readStream.pipe(res);
+  return undefined;
 });
 
 const IP_ADDRESS = '0.0.0.0';

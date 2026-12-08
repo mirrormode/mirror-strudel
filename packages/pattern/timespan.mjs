@@ -14,7 +14,7 @@ export class TimeSpan {
 
   get spanCycles() {
     const spans = [];
-    var begin = this.begin;
+    let begin = this.begin;
     const end = this.end;
     const end_sam = end.sam();
 
@@ -96,7 +96,7 @@ export class TimeSpan {
     // Like 'sect', but raises an exception if the timespans don't intersect.
     const result = this.intersection(other);
     if (result == undefined) {
-      throw 'TimeSpans do not intersect';
+      throw Error('TimeSpans do not intersect');
     }
     return result;
   }

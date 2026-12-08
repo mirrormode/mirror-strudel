@@ -17,12 +17,12 @@ const loadCache = {}; // string: Promise<ArrayBuffer>
 export const getCachedBuffer = (url) => bufferCache[url];
 
 function humanFileSize(bytes, si) {
-  var thresh = si ? 1000 : 1024;
+  let thresh = si ? 1000 : 1024;
   if (bytes < thresh) return bytes + ' B';
-  var units = si
+  let units = si
     ? ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
     : ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
-  var u = -1;
+  let u = -1;
   do {
     bytes /= thresh;
     ++u;
@@ -208,7 +208,7 @@ function getSamplesPrefixHandler(url) {
   if (handler) {
     return handler[1];
   }
-  return;
+  return undefined;
 }
 
 export async function fetchSampleMap(url) {
@@ -241,12 +241,12 @@ export async function fetchSampleMap(url) {
   }
   if (typeof fetch !== 'function') {
     // not a browser
-    return;
+    return undefined;
   }
   const base = getBaseURL(url);
   if (typeof fetch === 'undefined') {
     // skip fetch when in node / testing
-    return;
+    return undefined;
   }
   const json = await fetch(url)
     .then((res) => res.json())
@@ -286,6 +286,7 @@ export const samples = async (sampleMap, baseUrl = sampleMap._base || '', option
     },
     baseUrl,
   );
+  return undefined;
 };
 
 const cutGroups = [];
@@ -307,7 +308,7 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   // load sample
   if (speed === 0) {
     // no playback
-    return;
+    return undefined;
   }
   const ac = getAudioContext();
 
@@ -318,7 +319,7 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
 
   if (!bufferSource) {
     logger(`[sampler] could not load "${s}:${n}"`, 'error');
-    return;
+    return undefined;
   }
 
   // async stuff above took too long?
@@ -326,7 +327,7 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
     logger(`[sampler] loading sound "${s}:${n}" took too long`, 'highlight');
     // AudioBufferSourceNode will never be used. discard it
     releaseAudioNode(bufferSource);
-    return;
+    return undefined;
   }
 
   // vibrato
