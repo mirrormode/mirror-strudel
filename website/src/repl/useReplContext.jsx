@@ -106,14 +106,27 @@ export function useReplContext() {
         setVersionDefaultsFrom(code);
         return audioReady;
       },
-      afterEval: (all) => {
+      afterEval: async (all) => {
         const { code } = all;
         //post to iframe parent (like Udels) if it exists...
         window.parent?.postMessage(code);
 
         setLatestCode(code);
         try {
-          window.location.hash = '#' + code2hash(code);
+          // Compress the script and encode it with base64url
+          const encoded = new TextEncoder().encode(code);
+          //console.log('encoded',encoded);
+
+          const cs = new CompressionStream('deflate');
+          const writer = cs.writable.getWriter();
+          writer.write(encoded);
+          writer.close();
+          const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+          //console.log('compressed',compressed);
+
+          const baseurled = base64urlencode(compressed);
+          //console.log('baseurled',baseurled);
+          window.location.hash = '#~' + baseurled;
         } catch (e) {
           console.warn('[useReplContext] Failed to update hash:', e.message);
         }

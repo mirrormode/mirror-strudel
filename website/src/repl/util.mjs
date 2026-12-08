@@ -7,6 +7,7 @@ import './Repl.css';
 import { createClient } from '@supabase/supabase-js';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { $featuredPatterns } from '@src/user_pattern_utils.mjs';
+import { decode as base64urldecode } from 'base64url-universal';
 
 const { setVersionDefaults } = strudelWebaudio;
 const { code2hash, errorLogger, evalScope, hash2code, logger } = strudelCore;
