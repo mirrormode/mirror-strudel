@@ -5,9 +5,6 @@
 import OLAProcessor from './ola-processor';
 import FFT from './fft.js';
 import { getDistortionAlgorithm } from './helpers.mjs';
-import * as ugens from '@kabelsalat/lib/src/ugens.js';
-
-const UGENS = new Map(Object.entries(ugens));
 
 const blockSize = 128;
 const PI = Math.PI;
@@ -145,8 +142,18 @@ class LFOProcessor extends AudioWorkletProcessor {
   }
 
   process(_inputs, outputs, parameters) {
-    const begin = parameters['begin'][0];
-    const end = parameters['end'][0];
+    const getParam = (param, n) => {
+      // modulated parameters have different values for each n in the blocksize
+      // non-modulated parameters just have a single value at index 0
+      const p = parameters[param];
+      if (n < p.length) {
+        return p[n];
+      }
+      return p[0];
+    };
+
+    const begin = getParam('begin', 0);
+    const end = getParam('end', 0);
     if (currentTime >= end) {
       return false;
     }
@@ -155,32 +162,34 @@ class LFOProcessor extends AudioWorkletProcessor {
     }
 
     const output = outputs[0];
-    const frequency = parameters['frequency'][0];
-
-    const time = parameters['time'][0];
-    const depth = parameters['depth'][0];
-    const skew = parameters['skew'][0];
-    const phaseoffset = parameters['phaseoffset'][0];
-
-    const curve = parameters['curve'][0];
-
-    const dcoffset = parameters['dcoffset'][0];
-
-    const min = parameters['min'][0];
-    const max = parameters['max'][0];
-    const shape = waveShapeNames[parameters['shape'][0]];
-
     const blockSize = output[0].length ?? 0;
 
     if (this.phase == null) {
+      const frequency = getParam('frequency', 0);
+      const phaseoffset = getParam('phaseoffset', 0);
+      const time = getParam('time', 0);
+
       this.phase = ffrac(time * frequency + phaseoffset);
     }
-    const dt = frequency * INVSR;
+
     for (let n = 0; n < blockSize; n++) {
+      // These parameters can be controlled by other lfos, in which case they
+      // will have different values for each n
+      const depth = getParam('depth', n);
+      const skew = getParam('skew', n);
+      const dcoffset = getParam('dcoffset', n);
+      const curve = getParam('curve', n);
+      const frequency = getParam('frequency', n);
+      const dt = frequency * INVSR;
+      const shape = waveShapeNames[getParam('shape', n)];
+      const min = getParam('min', n);
+      const max = getParam('max', n);
+
+      let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
+      modval = Math.pow(modval, curve);
+      modval = clamp(modval, min, max);
       for (let i = 0; i < output.length; i++) {
-        let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
-        modval = Math.pow(modval, curve);
-        output[i][n] = clamp(modval, min, max);
+        output[i][n] = modval;
       }
       this.incrementPhase(dt);
     }
@@ -647,6 +656,7 @@ class PhaseVocoderProcessor extends OLAProcessor {
   }
 
   /** Apply Hann window in-place
+   * @param {number[]} input
    * @tags internals
    */
   applyHannWindow(input) {
@@ -695,6 +705,7 @@ class PhaseVocoderProcessor extends OLAProcessor {
   }
 
   /** Shift peaks and regions of influence by pitchFactor into new specturm
+   * @param {number} pitchFactor
    * @tags internals
    */
   shiftPeaks(pitchFactor) {
@@ -851,6 +862,8 @@ registerProcessor('pulse-oscillator', PulseOscillatorProcessor);
 
 /**  BYTE BEATS
  * @tags internals
+ * @global
+ * @typedef Chyx
  */
 const chyx = {
   /*bit*/ bitC: function (x, y, z) {
@@ -983,6 +996,49 @@ class ByteBeatProcessor extends AudioWorkletProcessor {
 }
 
 registerProcessor('byte-beat-processor', ByteBeatProcessor);
+
+class GoaBdFreqEnvProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      { name: 'begin', defaultValue: 0 },
+      { name: 'end', defaultValue: 0 },
+      { name: 'freq0', defaultValue: 55 * 64 },
+      { name: 'freq1', defaultValue: 55 },
+      { name: 'pcurve', defaultValue: 0.5 },
+    ];
+  }
+
+  constructor() {
+    super();
+    this.p0 = 0.006699687;
+    this.p1 = 0.00001884606;
+    this.time = 0;
+  }
+
+  process(_inputs, outputs, params) {
+    const begin = params['begin'][0];
+    const end = params['end'][0];
+    if (currentTime >= end) {
+      return false;
+    }
+    if (currentTime <= begin) {
+      return true;
+    }
+    const out = outputs[0][0];
+    const freq0 = params['freq0'][0];
+    const freq1 = params['freq1'][0];
+    const pcurve = params['pcurve'][0];
+    const p = (1 - pcurve) * this.p0 + pcurve * this.p1;
+    const dt = (INVSR * 1) / (end - begin);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = freq1 + (freq0 - freq1) / (1 + this.time / p);
+      this.time += dt;
+    }
+    return true;
+  }
+}
+
+registerProcessor('goabd-freq-env-processor', GoaBdFreqEnvProcessor);
 
 class EnvelopeProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
@@ -1492,81 +1548,3 @@ class TransientProcessor extends AudioWorkletProcessor {
 }
 
 registerProcessor('transient-processor', TransientProcessor);
-
-class GenericProcessor extends AudioWorkletProcessor {
-  constructor() {
-    super();
-    this.playPos = 0;
-    const channels = 16;
-    this.outputs = new Array(channels).fill(0);
-    this.sources = new Array(channels).fill(0);
-    this.gateEnded = false;
-    this.started = false;
-    this.port.onmessage = (event) => {
-      let {
-        src,
-        schema: { ugens, registers },
-        start,
-        gateEnd,
-        end,
-      } = event.data;
-      this.start = start;
-      this.gateEnd = gateEnd;
-      this.end = end;
-      this.registers = new Array(registers).fill(0);
-      this.src = `o.fill(0); // reset outputs\n${src}`;
-      this.nodes = [];
-      for (let i = 0; i < ugens.length; i++) {
-        const ugen = ugens[i];
-        const nodeClass = UGENS.get(ugen.type);
-        const node = new nodeClass(i, ugen, sampleRate);
-        if (node.type === 'cc' && ugen.inputs?.[0]?.includes('strudel-gate')) {
-          node.setValue(1);
-          this.gateNode = node;
-        }
-        this.nodes[i] = node;
-      }
-      this.genSample = new Function(
-        'time',
-        'nodes',
-        'input',
-        'r', // registers
-        'o', // outputs
-        's', // sources
-        this.src,
-      );
-    };
-  }
-  process(inputs, outputs) {
-    const input = inputs[0]?.[0];
-    if (currentTime >= this.end) {
-      return false;
-    } else if (this.genSample === undefined || currentTime < this.start) {
-      // pending
-      return true;
-    }
-    this.started = true;
-    if (!this.gateEnded && currentTime > this.gateEnd) {
-      this.gateNode?.setValue(0);
-      this.gateEnded = true;
-    }
-    const output = outputs[0];
-    const outL = output[0];
-    const outR = output[1];
-    for (let n = 0; n < blockSize; n++) {
-      this.genSample(this.playPos, this.nodes, input ? input[n] : 0, this.registers, this.outputs, this.sources);
-      const left = this.outputs[0];
-      const right = this.outputs[1];
-      // Spread to stereo if possible; else mixdown to mono
-      if (outR) {
-        outL[n] = left;
-        outR[n] = right;
-      } else {
-        outL[n] = 0.5 * (left + right);
-      }
-      this.playPos += 1 / sampleRate;
-    }
-    return true;
-  }
-}
-registerProcessor('generic-processor', GenericProcessor);

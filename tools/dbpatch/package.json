@@ -1,7 +1,7 @@
 {
   "name": "dbpatch",
   "dependencies": {
-    "csv": "^6.3.11"
+    "csv": "^6.6.4"
   },
   "engines": {
     "node": ">=18.0.0"

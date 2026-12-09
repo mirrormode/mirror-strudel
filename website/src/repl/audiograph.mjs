@@ -29,7 +29,7 @@ const initCache = JSON.stringify({
 let toggleOrig;
 
 function stackTrace() {
-  var err = new Error();
+  let err = new Error();
   const stacktrace = err.stack;
   const lines = stacktrace.split('\n');
   let lineIndex = lines.findIndex((line) => line !== 'Error' && !line.includes('audiograph.mjs'));
@@ -178,6 +178,7 @@ const drawDiagram = async function () {
                   '\n'
                 );
               }
+              return undefined;
             })
             .join('');
         }
@@ -199,6 +200,7 @@ const drawDiagram = async function () {
                   '\n'
                 );
               }
+              return undefined;
             })
             .join('');
         }
@@ -373,7 +375,7 @@ const svgExport = async () => {
   }
 
   // trigger download
-  var blob = new Blob([content], { type: 'image/svg+xml' }),
+  let blob = new Blob([content], { type: 'image/svg+xml' }),
     url = window.URL.createObjectURL(blob);
   a.href = url;
   a.download = 'audiograph.svg';
@@ -442,7 +444,7 @@ const defaultOptions = {
 //         needs a reload to be taken into account
 
 export const debugAudiograph = async (argOptions = {}) => {
-  const options = Object.assign({}, defaultOptions, argOptions);
+  const options = { ...defaultOptions, ...argOptions };
   const { StopAfterHapCount, hapsBatch, maxEdges, maxTextSize, audioAPIBreathingRoomSec } = options;
   const sm = window.strudelMirror;
   const code = sm.code;
@@ -557,9 +559,8 @@ export const debugAudiograph = async (argOptions = {}) => {
     // step 2: Load external modules
     ////////////////////////////////////////
 
-    const { default: mermaidModule } = await import(
-      'https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.mjs'
-    );
+    const { default: mermaidModule } =
+      await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.mjs');
     mermaid = mermaidModule;
 
     mermaid.initialize({
@@ -628,7 +629,7 @@ export const debugAudiograph = async (argOptions = {}) => {
 
   /*global all*/
   all((pat) =>
-    pat.onTrigger(async (hap, duration, cps, t) => {
+    pat.onSchedule(async (hap, t, cps) => {
       hap_count++;
       const key = Object.entries(hap.value)
         .map((param) => param.join('/'))
@@ -643,7 +644,7 @@ export const debugAudiograph = async (argOptions = {}) => {
         return;
       }
 
-      await webaudioOutput(hap, t, hap.duration / cps, cps, t);
+      await webaudioOutput(hap, t, cps);
 
       if (hapsBatch && hap_count % hapsBatch === 0) drawDiagram();
     }),

@@ -150,7 +150,7 @@ export const userPattern = {
   clearAll() {
     confirmDialog(`This will delete all your patterns. Are you really sure?`).then((r) => {
       if (r == false) {
-        return;
+        return undefined;
       }
       const viewingPatternData = getViewingPatternData();
       setUserPatterns({});

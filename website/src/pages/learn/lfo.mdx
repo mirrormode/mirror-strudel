@@ -45,7 +45,7 @@ Here, the LFO will modulate the low pass filter `.lpf`.
 
 ## Moving away from the default
 
-The following sections explain how pass parameters to `.lfo`. Similar to `._spectrum` above, almost all the configuration of `lfo` lives inside a json object, starting with `{` and ending with `}`.
+The following sections explain how to pass parameters to `.lfo`. Similar to `._spectrum` above, almost all the configuration of `lfo` lives inside a json object, starting with `{` and ending with `}`.
 All the parameters (except `id`) are written as `key: value` inside and separated by `,`.
 
 The reference refers to them as `config.key`, i.e. for the following one as `config.control` but you use them like below.
@@ -90,7 +90,7 @@ s("saw")
   .lpf(800)
   ._spectrum({height: 300, width: 800})`}
 />
-The alias of `rate` is `r`.{' '}
+The alias of `rate` is `r`.
 
 ## Sync
 
@@ -219,7 +219,7 @@ s("saw")
   .lfo({r: 2, sh: "<triangle square>/5", 
     skew: "<0 0.25 0.5 0.75 1>"}) `}
 />
-The alias of `skew` is `sk`.{' '}
+The alias of `skew` is `sk`.
 
 ## Curve
 

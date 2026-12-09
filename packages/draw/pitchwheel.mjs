@@ -77,12 +77,10 @@ export function pitchwheel({
           if (intLabels[degree]) {
             if (angle < 0.32 && angle > 0.125) {
               ctx.fillText(intLabels[degree], x - 34, y);
+            } else if (angle < 0.1 && angle > -1.125) {
+              ctx.fillText(intLabels[degree], x - 7, y - 12);
             } else {
-              if (angle < 0.1 && angle > -1.125) {
-                ctx.fillText(intLabels[degree], x - 7, y - 12);
-              } else {
-                ctx.fillText(intLabels[degree], x + 9, y);
-              }
+              ctx.fillText(intLabels[degree], x + 9, y);
             }
           }
         }
@@ -148,14 +146,16 @@ export function pitchwheel({
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
  * @tags visualization
- * @param {number} hapcircles
- * @param {number} circle
- * @param {number} edo
- * @param {string} root
- * @param {number} thickness
- * @param {number} hapRadius
- * @param {string} mode
- * @param {number} margin
+ * @param {object} options
+ * @param {number} options.hapcircles
+ * @param {number} options.circle
+ * @param {number} options.edo
+ * @param {string} options.root
+ * @param {number} options.thickness
+ * @param {number} options.hapRadius
+ * @param {string} options.mode
+ * @param {number} options.margin
+ * @returns {Pattern}
  * @example
  * n("0 .. 12").scale("C:chromatic")
  * .s("sawtooth")

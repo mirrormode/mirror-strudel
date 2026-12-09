@@ -1,10 +1,5 @@
-/* import { oscTriggerTauri } from '../desktopbridge/oscbridge.mjs';
+/* import { tauriOscOutput } from '../desktopbridge/oscbridge.mjs';
 import { isTauri } from '../desktopbridge/utils.mjs'; */
-import { oscTrigger } from './osc.mjs';
+// const output = /* isTauri() ? tauriOscOutput : */ oscOutput;
 
-const trigger = /* isTauri() ? oscTriggerTauri : */ oscTrigger;
-
-export const superdirtOutput = (hap, deadline, hapDuration, cps, targetTime) => {
-  const currentTime = performance.now() / 1000;
-  return trigger(hap, currentTime, cps, targetTime);
-};
+export { superdirtOutput } from './osc.mjs';
