@@ -449,16 +449,16 @@ describe('Pattern', () => {
     });
     it('defaults to accepting sequences', () => {
       expect(sequence('a', 'b', 'c').fast(sequence(1.5, 2)).sortHapsByPart().firstCycle()).toStrictEqual(
-        sequence('a', 'b', 'c').fast(1.5, 2).sortHapsByPart().firstCycle(),
+        sequence('a', 'b', 'c').fast(sequence(1.5, 2)).sortHapsByPart().firstCycle(),
       );
     });
     it('works as a static function', () => {
-      expect(sequence(1, 2, 3).fast(1, 2).firstCycle()).toStrictEqual(
+      expect(sequence(1, 2, 3).fast(sequence(1, 2)).firstCycle()).toStrictEqual(
         fast(sequence(1, 2), sequence(1, 2, 3)).firstCycle(),
       );
     });
     it('works as a curried static function', () => {
-      expect(sequence(1, 2, 3).fast(1, 2).firstCycle()).toStrictEqual(
+      expect(sequence(1, 2, 3).fast(sequence(1, 2)).firstCycle()).toStrictEqual(
         fast(sequence(1, 2))(sequence(1, 2, 3)).firstCycle(),
       );
     });
@@ -842,9 +842,11 @@ describe('Pattern', () => {
     });
     it('Can apply a pattern of functions', () => {
       expect(sequence('a', 'b').apply(fast(2)).firstCycle()).toStrictEqual(sequence('a', 'b').fast(2).firstCycle());
-      expect(sequence('a', 'b').apply(fast(2), fast(3)).firstCycle()).toStrictEqual(
-        sequence('a', 'b').fast(2, 3).firstCycle(),
-      );
+      expect(
+        sequence('a', 'b')
+          .apply(sequence(fast(2), fast(3)))
+          .firstCycle(),
+      ).toStrictEqual(sequence('a', 'b').fast(sequence(2, 3)).firstCycle());
     });
   });
   describe('layer', () => {
@@ -1183,22 +1185,25 @@ describe('Pattern', () => {
       expect(sameFirst(pure('a').drop(0), pure('a')));
     });
     it('can drop nothing, repeatedly', () => {
-      expect(sameFirst(pure('a').drop(0, 0), fastcat('a', 'a')));
+      expect(sameFirst(pure('a').drop(sequence(0, 0)), fastcat('a', 'a')));
       for (let i = 0; i < 100; ++i) {
-        expect(sameFirst(pure('a').drop(...Array(i).fill(0)), fastcat(...Array(i).fill('a'))));
+        expect(sameFirst(pure('a').drop(sequence(...Array(i).fill(0))), fastcat(...Array(i).fill('a'))));
       }
     });
   });
   describe('expand', () => {
     it('can expand four things in half', () => {
       expect(
-        sameFirst(sequence(0, 1, 2, 3).expand(1, 0.5), stepcat(sequence(0, 1, 2, 3), sequence(0, 1, 2, 3).expand(0.5))),
+        sameFirst(
+          sequence(0, 1, 2, 3).expand(sequence(1, 0.5)),
+          stepcat(sequence(0, 1, 2, 3), sequence(0, 1, 2, 3).expand(0.5)),
+        ),
       );
     });
     it('can expand five things in half', () => {
       expect(
         sameFirst(
-          sequence(0, 1, 2, 3, 4).expand(1, 0.5),
+          sequence(0, 1, 2, 3, 4).expand(sequence(1, 0.5)),
           stepcat(sequence(0, 1, 2, 3, 4), sequence(0, 1, 2, 3, 4).expand(0.5)),
         ),
       );
