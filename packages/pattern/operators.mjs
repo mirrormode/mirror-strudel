@@ -359,9 +359,9 @@ const setupAlignments = () => {
         const self = this;
 
         // create a function object that calls the default behavior
-        //     note that self[operator][DEFAULT_ALIGNMENT] in the body of this function
+        //     note that wrapper[DEFAULT_ALIGNMENT] in the body of this function
         //     is not yet defined at this time but its definition is added inside the loop below
-        const wrapper = (...otherArgs) => self[operator][DEFAULT_ALIGNMENT](...otherArgs);
+        const wrapper = (...otherArgs) => wrapper[DEFAULT_ALIGNMENT](...otherArgs);
 
         // add methods to that function object for each behaviour
         for (const [alignment, alignmentFunc] of Object.entries(ALIGNMENTS)) {
