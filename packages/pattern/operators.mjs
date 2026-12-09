@@ -45,6 +45,8 @@ const ALIGNMENTS = {
     return self.fmap((b) => otherPat.fmap((a) => func(a)(b))).polyJoin();
   },
 };
+// Add squeezein alias for squeeze
+ALIGNMENTS.squeezein = ALIGNMENTS.squeeze;
 
 let DEFAULT_ALIGNMENT = 'in';
 const ALIGNMENT_KEYS = Object.keys(ALIGNMENTS).map((how) => how.toLowerCase());
@@ -376,8 +378,6 @@ const setupAlignments = () => {
             }
           };
         }
-        // Add squeezein alias for squeeze
-        wrapper.squeezein = wrapper.squeeze;
 
         return wrapper;
       },
