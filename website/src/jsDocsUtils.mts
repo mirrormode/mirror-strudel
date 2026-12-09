@@ -50,7 +50,6 @@ export const docs: Record<string, JsDocEntity> = await (async () => {
     entity['examplesHtml'] = await examplesHtmlFromJsDocEntity(entity);
     functions[entity.longname] = entity;
   }
-  console.log(functions);
   //functions.sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
   return functions;
 })();
@@ -98,7 +97,6 @@ async function paramsHtmlFromJsDocEntity(entity) {
 
 async function returnsHtmlFromJsDocEntity(entity) {
   const types = entity.returns?.flatMap(({ type }) => type.names) ?? [];
-  console.log(types);
   return highlightCodeSnippet(types.join(' | '));
 }
 

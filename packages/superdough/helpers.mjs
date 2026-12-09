@@ -4,7 +4,7 @@ import { getNoiseBuffer } from './noise.mjs';
 import { getNodeFromPool } from './nodePools.mjs';
 import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
 
-export const noises = ['pink', 'white', 'brown', 'crackle'];
+export const noises = ['pink', 'blue', 'white', 'brown', 'crackle'];
 
 export function gainNode(value, audioContext = getAudioContext()) {
   const node = audioContext.createGain();

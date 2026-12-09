@@ -224,7 +224,7 @@ export function fastcat(...pats) {
  */
 export const parray = (pats) => {
   const pack = (...xs) => xs;
-  let acc = pure(curry(pack, null, pats.length));
+  let acc = pure(curry(pack, pats.length));
   for (const p of pats) acc = acc.appBoth(reify(p));
   return acc;
 };
