@@ -361,15 +361,11 @@ const setupAlignments = () => {
         // create a function object that calls the default behavior
         //     note that wrapper[DEFAULT_ALIGNMENT] in the body of this function
         //     is not yet defined at this time but its definition is added inside the loop below
-        const wrapper = (...otherArgs) => wrapper[DEFAULT_ALIGNMENT](...otherArgs);
-
+        // const wrapper = (other) => wrapper[DEFAULT_ALIGNMENT](other);
+        const wrapper = (other) => wrapper[DEFAULT_ALIGNMENT](other);
         // add methods to that function object for each behaviour
         for (const [alignment, alignmentFunc] of Object.entries(ALIGNMENTS)) {
-          wrapper[alignment.toLowerCase()] = function (...otherArgs) {
-            // we currently support "0 1".add(2, 3, 4) as an alternative for "0 1".add("2 3 4")
-            // so we wrap otherArgs in a sequence
-            const other = sequence(otherArgs);
-            // hack to remove undefs when doing 'keepif'
+          wrapper[alignment.toLowerCase()] = function (other) {
             if (operator === 'keepif') {
               // avoid union, as we want to throw away the value of 'b' completely
               return alignmentFunc(self, other, (a) => (b) => operatorFunc(a, b)).removeUndefineds();
@@ -408,7 +404,7 @@ setupAlignments();
 // Default op to 'set', e.g. pat.squeeze(pat2) = pat.set.squeeze(pat2)
 for (const alignment of ALIGNMENT_KEYS) {
   Pattern.prototype[alignment] = function (...args) {
-    return this.set[alignment](args);
+    return this.set[alignment](...args);
   };
 }
 // binary composers
