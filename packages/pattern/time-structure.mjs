@@ -40,11 +40,13 @@ export const { compressSpan, compressspan } = register(['compressSpan', 'compres
 });
 
 /**
- * fills in the gap between consecutive notes
+ * Fills in the gaps between consecutive notes.
+ *
+ * Warning: If the gaps between notes are extremely large, this function
+ * will demand more computing power.
  *
  * @name fillgaps
  * @memberof Pattern.prototype
- * @param {Pattern | number | Array} fill relative note length
  * @returns {Pattern}
  * @example
  * s("sawtooth").euclid(11,16).fillgaps().clip("<1 .5>")._pianoroll()
