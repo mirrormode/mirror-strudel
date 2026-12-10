@@ -45,6 +45,8 @@ const ALIGNMENTS = {
     return self.fmap((b) => otherPat.fmap((a) => func(a)(b))).polyJoin();
   },
 };
+// Add squeezein alias for squeeze
+ALIGNMENTS.squeezein = ALIGNMENTS.squeeze;
 
 let DEFAULT_ALIGNMENT = 'in';
 const ALIGNMENT_KEYS = Object.keys(ALIGNMENTS).map((how) => how.toLowerCase());
@@ -98,7 +100,7 @@ const OPERATORS = {
    * // it overrides the "sine" declared earlier
    * note("c a f e").s("sine").set(s("triangle"))
    */
-  set: [(a, b) => b],
+  set: (a, b) => b,
   /**
    * When called on a pattern `a`, with a input pattern `b` (`a.keep(b)`),
    * combines `a` and `b` such that anything defined in `a`,
@@ -123,8 +125,8 @@ const OPERATORS = {
    * // while "s", not defined, will be set to "piano"
    * note("c a f e").keep(note("e f a c").s("piano"))
    */
-  keep: [(a) => a],
-  keepif: [(a, b) => (b ? a : undefined)],
+  keep: (a) => a,
+  keepif: (a, b) => (b ? a : undefined),
 
   // numerical functions
   /**
@@ -144,7 +146,7 @@ const OPERATORS = {
    * // Behind the scenes, the notes are converted to midi numbers:
    * // note("48 52 55".add("<0 5 7 0>"))
    */
-  add: [numeralArgs((a, b) => a + b)], // support string concatenation
+  add: numeralArgs((a, b) => a + b), // support string concatenation
   /**
    *
    * Like add, but the given numbers are subtracted.
@@ -155,7 +157,7 @@ const OPERATORS = {
    * n("0 2 4".sub("<0 1 2 3>")).scale("C4:minor")
    * // See add for more information.
    */
-  sub: [numeralArgs((a, b) => a - b)],
+  sub: numeralArgs((a, b) => a - b),
   /**
    *
    * Multiplies each number by the given factor.
@@ -165,7 +167,7 @@ const OPERATORS = {
    * @example
    * "<1 1.5 [1.66, <2 2.33>]>*4".mul(150).freq()
    */
-  mul: [numeralArgs((a, b) => a * b)],
+  mul: numeralArgs((a, b) => a * b),
   /**
    *
    * Divides each number by the given factor.
@@ -173,7 +175,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  div: [numeralArgs((a, b) => a / b)],
+  div: numeralArgs((a, b) => a / b),
   /**
    *
    * Divides each number by the given factor and returns the remainder
@@ -181,7 +183,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  mod: [numeralArgs(_mod)],
+  mod: numeralArgs(_mod),
   /**
    *
    * Raises each number to the power of the given factor
@@ -189,7 +191,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  pow: [numeralArgs(Math.pow)],
+  pow: numeralArgs(Math.pow),
   /**
    *
    * Performs a bitwise `and` on each number and the given factor
@@ -197,7 +199,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  band: [numeralArgs((a, b) => a & b)],
+  band: numeralArgs((a, b) => a & b),
   /**
    *
    * Performs a bitwise `or` on each number and the given factor
@@ -205,7 +207,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  bor: [numeralArgs((a, b) => a | b)],
+  bor: numeralArgs((a, b) => a | b),
   /**
    *
    * Performs a bitwise `xor` on each number and the given factor
@@ -213,7 +215,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  bxor: [numeralArgs((a, b) => a ^ b)],
+  bxor: numeralArgs((a, b) => a ^ b),
   /**
    *
    * Performs a bitwise `left shift` on each number by the given factor
@@ -221,7 +223,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  blshift: [numeralArgs((a, b) => a << b)],
+  blshift: numeralArgs((a, b) => a << b),
   /**
    *
    * Performs a bitwise `right shift` on each number by the given factor
@@ -229,7 +231,7 @@ const OPERATORS = {
    * @memberof Pattern.prototype
    * @tags math
    */
-  brshift: [numeralArgs((a, b) => a >> b)],
+  brshift: numeralArgs((a, b) => a >> b),
 
   // TODO - force numerical comparison if both look like numbers?
   /**
@@ -241,7 +243,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  lt: [(a, b) => a < b],
+  lt: (a, b) => a < b,
   /**
    * performs a > b
    * @name gt
@@ -251,7 +253,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  gt: [(a, b) => a > b],
+  gt: (a, b) => a > b,
   /**
    * performs a <= b
    * @name lte
@@ -261,7 +263,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  lte: [(a, b) => a <= b],
+  lte: (a, b) => a <= b,
   /**
    * performs a >= b
    * @name gte
@@ -271,7 +273,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  gte: [(a, b) => a >= b],
+  gte: (a, b) => a >= b,
   /**
    * performs a == b
    * @name eq
@@ -281,7 +283,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  eq: [(a, b) => a == b],
+  eq: (a, b) => a == b,
   /**
    * performs a === b (strictly equal)
    * @name eqt
@@ -291,7 +293,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  eqt: [(a, b) => a === b],
+  eqt: (a, b) => a === b,
   /**
    * performs a != b
    * @name ne
@@ -301,7 +303,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  ne: [(a, b) => a != b],
+  ne: (a, b) => a != b,
   /**
    * performs a !== b (strictly not equal)
    * @name net
@@ -311,7 +313,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  net: [(a, b) => a !== b],
+  net: (a, b) => a !== b,
   /**
    * performs a && b
    * @name and
@@ -321,7 +323,7 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  and: [(a, b) => a && b],
+  and: (a, b) => a && b,
   /**
    * performs a || b
    * @name or
@@ -331,55 +333,51 @@ const OPERATORS = {
    * @param {any} b
    * @returns {Pattern} with boolean value(s)
    */
-  or: [(a, b) => a || b],
+  or: (a, b) => a || b,
 
   //  bitwise ops
-  func: [(a, b) => b(a)],
+  func: (a, b) => b(a),
 };
 
 const setupAlignments = () => {
-  // generate methods to do what and how
-  for (const [what, [op, preprocess]] of Object.entries(OPERATORS)) {
+  // generate a "matrix" of functions so each of the operators can be called
+  // with any of the alignments, e.g. "0 1".add.mix("2 3 4")
+  for (const [operator, operatorFunc] of Object.entries(OPERATORS)) {
     // make plain version, e.g. pat._add(value) adds that plain value
     // to all the values in pat
-    Pattern.prototype['_' + what] = function (value) {
-      return this.fmap((x) => op(x, value));
+    Pattern.prototype['_' + operator] = function (value) {
+      return this.fmap((x) => operatorFunc(x, value));
     };
 
     // make patternified monster version
-    Object.defineProperty(Pattern.prototype, what, {
+    Object.defineProperty(Pattern.prototype, operator, {
       // Set to configurable so we can update if the default alignment changes
       configurable: true,
       // a getter that returns a function, so 'pat' can be
       // accessed by closures that are methods of that function..
       get: function () {
-        const pat = this;
+        const self = this;
 
-        // wrap the 'in' function as default behaviour
-        const wrapper = (...other) => pat[what][DEFAULT_ALIGNMENT](...other);
+        // create a function object that calls the default behavior
+        //     note that wrapper[DEFAULT_ALIGNMENT] in the body of this function
+        //     is not yet defined at this time but its definition is added inside the loop below
+        const wrapper = (...otherArgs) => wrapper[DEFAULT_ALIGNMENT](...otherArgs);
 
-        // add methods to that function for each behaviour
+        // add methods to that function object for each behaviour
         for (const [alignment, alignmentFunc] of Object.entries(ALIGNMENTS)) {
-          wrapper[alignment.toLowerCase()] = function (...other) {
-            let howpat = pat;
-            other = sequence(other);
-            if (preprocess) {
-              howpat = preprocess(howpat);
-              other = preprocess(other);
-            }
-            let result;
+          wrapper[alignment.toLowerCase()] = function (...otherArgs) {
+            // we currently support "0 1".add(2, 3, 4) as an alternative for "0 1".add("2 3 4")
+            // so we wrap otherArgs in a sequence
+            const other = sequence(otherArgs);
             // hack to remove undefs when doing 'keepif'
-            if (what === 'keepif') {
+            if (operator === 'keepif') {
               // avoid union, as we want to throw away the value of 'b' completely
-              result = alignmentFunc(howpat, other, (a) => (b) => op(a, b));
-              result = result.removeUndefineds();
+              return alignmentFunc(self, other, (a) => (b) => operatorFunc(a, b)).removeUndefineds();
             } else {
-              result = alignmentFunc(howpat, other, (a) => (b) => _composeOp(a, b, op));
+              return alignmentFunc(self, other, (a) => (b) => _composeOp(a, b, operatorFunc));
             }
-            return result;
           };
         }
-        wrapper.squeezein = wrapper.squeeze;
 
         return wrapper;
       },
