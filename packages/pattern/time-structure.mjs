@@ -56,7 +56,7 @@ export const { compressSpan, compressspan } = register(['compressSpan', 'compres
 export const fillgaps = register('fillgaps', function (pat) {
   return new Pattern(function (state) {
     const defaultMargin = Fraction(1);
-    const maxSearchDistance = Fraction(1024);
+    const maxSearchDistance = Fraction(256);
     // Expand the query window by a default amount.
     // In most cases this will be all that's needed.
     const left = state.span.begin.sub(defaultMargin);
