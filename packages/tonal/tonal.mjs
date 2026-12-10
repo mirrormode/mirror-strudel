@@ -315,7 +315,7 @@ export const scale = register(
             if (offset != 0) scaleNote = Note.transpose(scaleNote, Interval.fromSemitones(offset));
           } catch (err) {
             errorLogger(err, 'tonal');
-            return; // will be removed
+            return undefined; // will be removed
           }
         }
         hap.value = isObject ? { ...otherValues, note: scaleNote } : scaleNote;

@@ -54,7 +54,7 @@ const getValue = (e) => {
  * @param {boolean} [options.hideNegative=0] hide notes with negative time (before starting playing the pattern) - 0 by default
  * @param {boolean} [options.smear=0] notes leave a solid trace - 0 by default
  * @param {boolean} [options.fold=0] notes takes the full value axis width - 0 by default
- * @param {string} [options.active=#FFCA28] hexadecimal or CSS color of the active notes - defaults to #FFCA28
+ * @param {string} [options.active='#FFCA28'] hexadecimal or CSS color of the active notes - defaults to #FFCA28
  * @param {string} [options.inactive='#7491D2'] hexadecimal or CSS color of the inactive notes - defaults to #7491D2
  * @param {string} [options.background='transparent'] hexadecimal or CSS color of the background - defaults to transparent
  * @param {string} [options.playheadColor='white'] hexadecimal or CSS color of the line representing the play head - defaults to white

@@ -10,11 +10,15 @@ import { loadModules, setVersionDefaultsFrom } from '../repl/util.mjs';
 import Claviature from '@components/Claviature';
 import useClient from '@src/useClient.mjs';
 
-let prebaked, modulesLoading, audioReady;
-if (typeof window !== 'undefined') {
-  prebaked = prebake();
-  modulesLoading = loadModules();
-  audioReady = initAudioOnFirstClick();
+let prebaked, modulesLoading, audioReady, initicated;
+
+export function initMiniRepl() {
+  if (typeof window !== 'undefined' && !initicated) {
+    prebaked = prebake();
+    modulesLoading = loadModules();
+    audioReady = initAudioOnFirstClick();
+    initicated = true;
+  }
 }
 
 export function MiniRepl({
@@ -44,6 +48,7 @@ export function MiniRepl({
   const [activeNotes, setActiveNotes] = useState([]);
 
   const init = useCallback(({ code, autodraw }) => {
+    initMiniRepl();
     const drawContext = canvasId ? document.querySelector('#' + canvasId)?.getContext('2d') : getDrawContext();
 
     const editor = new StrudelMirror({
@@ -85,7 +90,7 @@ export function MiniRepl({
         }
       },
       beforeStart: () => audioReady,
-      afterEval: ({ code }) => setVersionDefaultsFrom(code),
+      beforeEval: ({ code }) => setVersionDefaultsFrom(code),
       mondo,
     });
     // init settings

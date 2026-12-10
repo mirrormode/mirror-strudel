@@ -1,6 +1,7 @@
 {
   "name": "@strudel/dough",
-  "version": "1.3.2",
+  "version": "1.4.0",
+  "private": true,
   "description": "dough synth integration for strudel",
   "main": "dough.mjs",
   "type": "module",
@@ -34,7 +35,7 @@
     "dough-synth": "0.4.1"
   },
   "devDependencies": {
-    "vite": "^6.0.11"
+    "vite": "^6.4.6"
   },
   "engines": {
     "node": ">=18.0.0"

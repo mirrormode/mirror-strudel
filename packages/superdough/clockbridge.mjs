@@ -21,7 +21,7 @@ export class ClockBridge {
   getOffset() {
     const { contextTime, performanceTime } = this.audioContext.getOutputTimestamp();
     if (!contextTime || !performanceTime) {
-      return;
+      return undefined;
     }
     const offset = performanceTime - contextTime * 1000; // clock offset in ms
     const dt = performanceTime - (this.lastTime ?? performanceTime); // delta time since last hap

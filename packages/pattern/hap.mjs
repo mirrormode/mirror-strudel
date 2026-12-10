@@ -7,7 +7,7 @@ import Fraction from './fraction.mjs';
 import { stringifyValues } from './util.mjs';
 
 /**
- * @tags internal
+ * @tags internals
  * @class Event class, representing a discrete or samples event (or "happening").
  * This might be a fragment of an event, in which case the
  * timespan will be smaller than the 'whole' timespan, otherwise the
@@ -144,11 +144,11 @@ export class Hap {
           ? JSON.stringify(this.value).slice(1, -1).replaceAll('"', '').replaceAll(',', ' ')
           : JSON.stringify(this.value)
         : this.value;
-    var spans = '';
+    let spans = '';
     if (this.whole == undefined) {
       spans = '~' + this.part.show;
     } else {
-      var is_whole = this.whole.begin.equals(this.part.begin) && this.whole.end.equals(this.part.end);
+      let is_whole = this.whole.begin.equals(this.part.begin) && this.whole.end.equals(this.part.end);
       if (!this.whole.begin.equals(this.part.begin)) {
         spans = this.whole.begin.show() + ' ⇜ ';
       }

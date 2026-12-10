@@ -6,7 +6,18 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { logger, ClockCollator, cycleToSeconds } from '@strudel/pattern';
 
+/**
+ * @class NeonCyclist
+ */
 export class NeoCyclist {
+  /**
+   * event scheduler like cyclist, except recieves clock pulses from clockworker in order to sync across multiple instances.
+   * @param {object} options
+   * @param {function():number} options.getTime get absolute time
+   * @param {function(Hap,number,number):void} [options.onSchedule] onSchedule(hap, time, cps)
+   * @param {function(boolean)} [options.onToggle]
+   * @param {Function} [options.onTrigger] **Deprecated** use onSchedule(hap, time, cps) instead
+   */
   constructor({ onSchedule, onToggle, getTime, onTrigger }) {
     if (onTrigger) {
       throw new Error(
@@ -70,6 +81,10 @@ export class NeoCyclist {
     this.worker.port.postMessage({ type, payload, id: this.id });
   }
 
+  /**
+   * the current time as number of cycles
+   * @returns {number}
+   */
   now() {
     const gap = (this.getTime() - this.time_at_last_tick_message) * this.cps;
     return this.cycle + gap;

@@ -207,10 +207,10 @@ export class StrudelMirror {
           cleanupDraw(true, id);
         }
       },
-      beforeEval: async () => {
+      beforeEval: async (bag) => {
         cleanupDraw(true, id);
         await this.prebaked;
-        await replOptions?.beforeEval?.();
+        await replOptions?.beforeEval?.(bag);
       },
       afterEval: (options) => {
         // remember for when highlighting is toggled on

@@ -284,7 +284,6 @@
     "getIsStarted"
   ],
   "/packages/core/pattern.mjs": [
-    "calculateSteps",
     "setStringParser",
     "polyrhythm",
     "pr",

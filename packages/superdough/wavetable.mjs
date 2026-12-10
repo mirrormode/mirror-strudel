@@ -64,12 +64,12 @@ async function getPayload(url, label, frameLen = 2048) {
 }
 
 function humanFileSize(bytes, si) {
-  var thresh = si ? 1000 : 1024;
+  let thresh = si ? 1000 : 1024;
   if (bytes < thresh) return bytes + ' B';
-  var units = si
+  let units = si
     ? ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
     : ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
-  var u = -1;
+  let u = -1;
   do {
     bytes /= thresh;
     ++u;
@@ -165,6 +165,7 @@ const _processTables = (json, baseUrl, frameLen, options = {}) => {
     if (tables.length) {
       registerWaveTable(key, tables, { baseUrl, frameLen });
     }
+    return undefined;
   });
 };
 
@@ -204,11 +205,11 @@ export const tables = async (url, frameLen, json, options = {}) => {
   const base = getBaseURL(url);
   if (typeof fetch !== 'function') {
     // not a browser
-    return;
+    return undefined;
   }
   if (typeof fetch === 'undefined') {
     // skip fetch when in node / testing
-    return;
+    return undefined;
   }
   return fetch(url)
     .then((res) => res.json())
@@ -258,7 +259,7 @@ export async function onTriggerSynth(t, value, onended, tables, cps, frameLen) {
   source.port.postMessage({ type: 'initialize', payload });
   if (ac.currentTime > t) {
     logger(`[wavetable] still loading sound "${s}:${n}"`, 'highlight');
-    return;
+    return undefined;
   }
   const posADSRParams = [value.wtattack, value.wtdecay, value.wtsustain, value.wtrelease];
   const warpADSRParams = [value.warpattack, value.warpdecay, value.warpsustain, value.warprelease];

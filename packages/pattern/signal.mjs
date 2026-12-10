@@ -4,25 +4,16 @@ Copyright (C) 2024 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Hap } from './hap.mjs';
-import { Pattern, fastcat, pure, register, reify, silence, stack, sequenceP, isPattern } from './pattern.mjs';
-import { _mod, noteToMidi } from './util.mjs';
 import Fraction from './fraction.mjs';
+import TimeSpan from './timespan.mjs';
+import { Hap } from './hap.mjs';
+import { Pattern, isPattern } from './pattern.mjs';
+import { pure, reify, silence } from './atoms.mjs';
+import { fastcat, stack, sequence, sequenceP } from './composers.mjs';
+import { register } from './register.mjs';
+import { _mod, noteToMidi } from './util.mjs';
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
-import TimeSpan from './timespan.mjs';
-
-/**
- * A `signal` consisting of a constant value. Similar to `pure`, except that function
- * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
- * an discrete structure.
- *
- * @param {*} value The constant value of the resulting pattern
- * @returns {Pattern}
- */
-export function steady(value) {
-  return new Pattern((state) => [new Hap(undefined, state.span, value)]);
-}
 
 /**
  * Creates a "signal", an unstructured pattern consisting of a single value that changes over time.
@@ -1085,6 +1076,9 @@ export function _keyDown(keyname) {
     keyname = [keyname];
   }
   const keyState = getCurrentKeyboardState();
+  if (keyState === undefined) {
+    return false;
+  }
   return keyname.every((x) => {
     const keyName = keyAlias.get(x) ?? x;
     return keyState[keyName];
@@ -1311,3 +1305,60 @@ function __smoothHap(time, hapA, hapB) {
   const progress = time.sub(hapA.whole.begin).div(hapA.whole.end.sub(hapA.whole.begin));
   return new Hap(hapA.whole, hapA.part, a + (b - a) * (progress.lt(0) ? 0 : progress), context);
 }
+
+/**
+ * Creates a pattern of numbers in base b from a number or pattern of numbers
+ * limited to d digits long from the right
+ *
+ * @name base
+ * @tags generators
+ * @param {number | Pattern | number[]} n - number to convert
+ * @param {number | Pattern} b - base to convert to (defaults to 10)
+ * @param {number | Pattern} d - max number of digits to produce for each n (defaults to 0 for all)
+ * @returns {number | Pattern}
+ * @example
+ * $: note(base("7175 543", 10, 3)).scale("c:major").s("saw")
+ * // $: note("1 7 5 5 4 3").scale("c:major").s("saw")
+ */
+export const base = (n, b = 10, d = 0) => {
+  if (Array.isArray(n)) {
+    n = sequence(n);
+  }
+  n = reify(n);
+  b = reify(b);
+  d = reify(d);
+
+  return d
+    .withValue((e) => {
+      return b
+        .withValue((c) => {
+          return n
+            .withValue((v) => {
+              let digits = [];
+              let value = v;
+              while (value > 0) {
+                digits.unshift(value % c);
+                value = Math.floor(value / c);
+              }
+              if (e) {
+                const l = digits.length;
+                if (l > e) {
+                  digits = digits.slice(-1 * e);
+                }
+                /* 
+          if (l < e){
+            for (let i = l; i < e; i++) {
+              digits.unshift("~");//0); //Would like to be padding this but ~- doesn't work
+            }
+            console.log("digits", digits);
+          }
+          */
+              }
+              return sequence(digits);
+            })
+            .squeezeJoin();
+        })
+        .squeezeJoin();
+    })
+    .squeezeJoin();
+};

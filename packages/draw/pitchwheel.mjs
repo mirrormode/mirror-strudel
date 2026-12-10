@@ -59,7 +59,7 @@ export function pitchwheel({
     const degreeIndexes =
       haps.length >= 1 && haps[0].value && haps[0].value.degreeIndexes ? haps[0].value.degreeIndexes : null;
     const intLabels = haps.length >= 1 && haps[0].value && haps[0].value.intLabels ? haps[0].value.intLabels : null;
-    ctx.font = '20px sans-serif';
+    ctx.font = '15px monospace';
     const label = `${edo} EDO`;
     // Draw EDO label:
     ctx.fillText(label, centerX + radius - ctx.measureText(label).width + 15, centerY + radius);
@@ -77,12 +77,10 @@ export function pitchwheel({
           if (intLabels[degree]) {
             if (angle < 0.32 && angle > 0.125) {
               ctx.fillText(intLabels[degree], x - 34, y);
+            } else if (angle < 0.1 && angle > -1.125) {
+              ctx.fillText(intLabels[degree], x - 7, y - 12);
             } else {
-              if (angle < 0.1 && angle > -1.125) {
-                ctx.fillText(intLabels[degree], x - 7, y - 12);
-              } else {
-                ctx.fillText(intLabels[degree], x + 9, y);
-              }
+              ctx.fillText(intLabels[degree], x + 9, y);
             }
           }
         }

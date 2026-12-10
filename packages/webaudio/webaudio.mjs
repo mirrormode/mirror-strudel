@@ -102,9 +102,9 @@ export async function renderPatternAudio(
 async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
   logger(`[webaudio] preloading`);
 
-  var seconds = 0;
+  let seconds = 0;
 
-  for (var i = 0; i < checkpoints.length - 1; i++) {
+  for (let i = 0; i < checkpoints.length - 1; i++) {
     const checkpointA = checkpoints[i];
     const checkpointB = checkpoints[i + 1];
 
@@ -136,10 +136,10 @@ async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
 
   logger('[webaudio] start rendering');
 
-  var lastSuspend = 0;
-  var seconds = 0;
+  let lastSuspend = 0;
+  let seconds = 0;
 
-  for (var i = 0; i < checkpoints.length - 1; i++) {
+  for (let i = 0; i < checkpoints.length - 1; i++) {
     const checkpointA = checkpoints[i];
     const checkpointB = checkpoints[i + 1];
 
@@ -159,7 +159,7 @@ async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
       // According to the MDN docs, suspends should be scheduled while
       // the audioContext is not currently running for better precision.
       // So we schedule the suspend first, and await after resuming.
-      var suspendPromise;
+      let suspendPromise;
       if (!lastCycle) {
         suspendPromise = audioContext.suspend(seconds - gracePeriod);
         lastSuspend = seconds - gracePeriod;
@@ -234,12 +234,12 @@ Pattern.prototype.rawdsp = function () {
 function audioBufferToWav(buffer, opt) {
   opt = opt || {};
 
-  var numChannels = buffer.numberOfChannels;
-  var sampleRate = buffer.sampleRate;
-  var format = opt.float32 ? 3 : 1;
-  var bitDepth = format === 3 ? 32 : 16;
+  let numChannels = buffer.numberOfChannels;
+  let sampleRate = buffer.sampleRate;
+  let format = opt.float32 ? 3 : 1;
+  let bitDepth = format === 3 ? 32 : 16;
 
-  var result;
+  let result;
   if (numChannels === 2) {
     result = interleave(buffer.getChannelData(0), buffer.getChannelData(1));
   } else {
@@ -250,11 +250,11 @@ function audioBufferToWav(buffer, opt) {
 }
 
 function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
-  var bytesPerSample = bitDepth / 8;
-  var blockAlign = numChannels * bytesPerSample;
+  let bytesPerSample = bitDepth / 8;
+  let blockAlign = numChannels * bytesPerSample;
 
-  var buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
-  var view = new DataView(buffer);
+  let buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
+  let view = new DataView(buffer);
 
   /* RIFF identifier */
   writeString(view, 0, 'RIFF');
@@ -293,11 +293,11 @@ function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
 }
 
 function interleave(inputL, inputR) {
-  var length = inputL.length + inputR.length;
-  var result = new Float32Array(length);
+  let length = inputL.length + inputR.length;
+  let result = new Float32Array(length);
 
-  var index = 0;
-  var inputIndex = 0;
+  let index = 0;
+  let inputIndex = 0;
 
   while (index < length) {
     result[index++] = inputL[inputIndex];
@@ -308,20 +308,20 @@ function interleave(inputL, inputR) {
 }
 
 function writeFloat32(output, offset, input) {
-  for (var i = 0; i < input.length; i++, offset += 4) {
+  for (let i = 0; i < input.length; i++, offset += 4) {
     output.setFloat32(offset, input[i], true);
   }
 }
 
 function floatTo16BitPCM(output, offset, input) {
-  for (var i = 0; i < input.length; i++, offset += 2) {
-    var s = Math.max(-1, Math.min(1, input[i]));
+  for (let i = 0; i < input.length; i++, offset += 2) {
+    let s = Math.max(-1, Math.min(1, input[i]));
     output.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
 }
 
 function writeString(view, offset, string) {
-  for (var i = 0; i < string.length; i++) {
+  for (let i = 0; i < string.length; i++) {
     view.setUint8(offset + i, string.charCodeAt(i));
   }
 }

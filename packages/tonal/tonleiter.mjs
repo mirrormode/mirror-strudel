@@ -51,6 +51,7 @@ export const pitch2chroma = (x, defaultOctave) => {
     // expect midi
     return midi2chroma(x);
   }
+  return undefined;
 };
 
 export const step2semitones = (x) => {
@@ -68,6 +69,7 @@ export const x2midi = (x, defaultOctave) => {
   if (typeof x === 'string') {
     return noteToMidi(x, defaultOctave);
   }
+  return undefined;
 };
 
 // duplicate: util.mjs (does not support sharp flag)

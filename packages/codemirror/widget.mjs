@@ -64,8 +64,8 @@ export class BlockWidget extends WidgetType {
     super();
     this.widgetConfig = widgetConfig;
   }
-  eq() {
-    return true;
+  eq(other) {
+    return getWidgetID(this.widgetConfig) === getWidgetID(other.widgetConfig);
   }
   toDOM() {
     const id = getWidgetID(this.widgetConfig);

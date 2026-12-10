@@ -142,8 +142,18 @@ class LFOProcessor extends AudioWorkletProcessor {
   }
 
   process(_inputs, outputs, parameters) {
-    const begin = parameters['begin'][0];
-    const end = parameters['end'][0];
+    const getParam = (param, n) => {
+      // modulated parameters have different values for each n in the blocksize
+      // non-modulated parameters just have a single value at index 0
+      const p = parameters[param];
+      if (n < p.length) {
+        return p[n];
+      }
+      return p[0];
+    };
+
+    const begin = getParam('begin', 0);
+    const end = getParam('end', 0);
     if (currentTime >= end) {
       return false;
     }
@@ -152,32 +162,34 @@ class LFOProcessor extends AudioWorkletProcessor {
     }
 
     const output = outputs[0];
-    const frequency = parameters['frequency'][0];
-
-    const time = parameters['time'][0];
-    const depth = parameters['depth'][0];
-    const skew = parameters['skew'][0];
-    const phaseoffset = parameters['phaseoffset'][0];
-
-    const curve = parameters['curve'][0];
-
-    const dcoffset = parameters['dcoffset'][0];
-
-    const min = parameters['min'][0];
-    const max = parameters['max'][0];
-    const shape = waveShapeNames[parameters['shape'][0]];
-
     const blockSize = output[0].length ?? 0;
 
     if (this.phase == null) {
+      const frequency = getParam('frequency', 0);
+      const phaseoffset = getParam('phaseoffset', 0);
+      const time = getParam('time', 0);
+
       this.phase = ffrac(time * frequency + phaseoffset);
     }
-    const dt = frequency * INVSR;
+
     for (let n = 0; n < blockSize; n++) {
+      // These parameters can be controlled by other lfos, in which case they
+      // will have different values for each n
+      const depth = getParam('depth', n);
+      const skew = getParam('skew', n);
+      const dcoffset = getParam('dcoffset', n);
+      const curve = getParam('curve', n);
+      const frequency = getParam('frequency', n);
+      const dt = frequency * INVSR;
+      const shape = waveShapeNames[getParam('shape', n)];
+      const min = getParam('min', n);
+      const max = getParam('max', n);
+
+      let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
+      modval = Math.pow(modval, curve);
+      modval = clamp(modval, min, max);
       for (let i = 0; i < output.length; i++) {
-        let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
-        modval = Math.pow(modval, curve);
-        output[i][n] = clamp(modval, min, max);
+        output[i][n] = modval;
       }
       this.incrementPhase(dt);
     }

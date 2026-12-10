@@ -102,7 +102,7 @@ export const connectLFO = (id, params, nodeTracker) => {
     ...filteredParams
   } = params;
   const { targetParams, paramName } = getTargetParamsForControl(control, nodeTracker[fxi], subControl);
-  if (!targetParams.length) return;
+  if (!targetParams.length) return undefined;
   let currentValue = targetParams[0].value;
   currentValue = currentValue === 0 ? 1 : currentValue;
   const { min, max } = getRangeForParam(paramName, currentValue);
@@ -124,7 +124,7 @@ export const connectLFO = (id, params, nodeTracker) => {
 export const connectEnvelope = (id, params, nodeTracker) => {
   const { control, subControl, acurve, dcurve, rcurve, depth = 1, depthabs, fxi = 'main', ...filteredParams } = params;
   const { targetParams, paramName } = getTargetParamsForControl(control, nodeTracker[fxi], subControl);
-  if (!targetParams.length) return;
+  if (!targetParams.length) return undefined;
   let currentValue = targetParams[0].value;
   currentValue = currentValue === 0 ? 1 : currentValue;
   const { min, max } = getRangeForParam(paramName, currentValue);
