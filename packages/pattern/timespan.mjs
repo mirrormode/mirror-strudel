@@ -67,7 +67,7 @@ export class TimeSpan {
   }
   withDuration(func_time) {
     // Applies given function to the duration of the timespan
-    return new TimeSpan(this.begin, this.begin.add(func_time(this.duration)))
+    return new TimeSpan(this.begin, this.begin.add(func_time(this.duration)));
   }
 
   withCycle(func_time) {

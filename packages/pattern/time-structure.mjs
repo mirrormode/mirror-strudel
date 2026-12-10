@@ -39,76 +39,125 @@ export const { compressSpan, compressspan } = register(['compressSpan', 'compres
   return pat._compress(span.begin, span.end);
 });
 
-
 /**
  * fills in the gap between consecutive notes
  *
- * @name fill
+ * @name fillgaps
  * @memberof Pattern.prototype
  * @param {Pattern | number | Array} fill relative note length
- * @returns Pattern
+ * @returns {Pattern}
  * @example
- * s("sawtooth").euclid(11,16).fill("<1 .5>")._pianoroll()
+ * s("sawtooth").euclid(11,16).fillgaps().clip("<1 .5>")._pianoroll()
  * @example
- * // second array parameter is "lookahead" which is the number of cycles in the future to query for the next event
- * s("supersaw").euclid(7,16).fill("1:<1 .15>")._pianoroll()
+ * s("supersaw").euclid(7,16).fillgaps()._pianoroll()
  */
-export const fill = register('fill', function (legato, pat) {
-  let multiplier = legato;
-  let lookahead = 1;
-  if (Array.isArray(legato)) {
-    multiplier = legato[0] ?? 1;
-    lookahead = legato[1] ?? lookahead;
-  }
+export const fillgaps = register('fillgaps', function (pat) {
+  return new Pattern(function (state) {
+    const defaultMargin = Fraction(1);
+    const maxSearchDistance = Fraction(1024);
+    // Expand the query window by a default amount.
+    // In most cases this will be all that's needed.
+    const left = state.span.begin.sub(defaultMargin);
+    const right = state.span.end.add(defaultMargin);
+    const haps = pat
+      .query(state.setSpan(new TimeSpan(left, right)))
+      // haps with no whole cannot be filled
+      .filter((hap) => hap.whole !== undefined)
+      // sort haps
+      .sort((a, b) => a.whole.begin.compare(b.whole.begin));
 
-  let spanEnd;
-  let spanBegin; 
-  return pat
-    .withQuerySpan((span) => {
-      spanEnd = span.end;
-      spanBegin = span.begin;
-      
-      return span.withEnd((e) => {
-        return e.add(lookahead);
-      })
-      // .withBegin(e => e.sub(lookahead));
-    })
-    .withHaps((haps) => {
-      const newHaps = [];
-      haps
-        .sort((a, b) => {
-          return a.part.begin.sub(b.part.begin).valueOf();
-        })
-        .forEach((hap, i) => {
-          const nextHap = haps[i + 1];
-          const partbegin = hap.part.begin;
-          let partend = hap.part.end;
-          const wholebegin = hap.whole.begin;
-          // filter out haps that were not part of the original span
-          if (wholebegin.gte(spanEnd) || wholebegin.lt(spanBegin)) {
-            return;
-          }
-          let wholeend = hap.whole.end;
-          if (nextHap != null) {
-            partend = nextHap.part.begin;
-            wholeend = nextHap.whole.begin;
-          }
+    // If there's a gap at the start of the normal query window, search backwards to find a hap
+    if (haps.length === 0 || haps[0].whole.begin.gt(state.span.begin)) {
+      const firstHap = _searchBackward(pat, state, left, maxSearchDistance);
+      if (firstHap !== undefined) {
+        haps.unshift(firstHap);
+      } else {
+        // If a hap couldn't be found, simply accept that there's going to be a gap in the pattern
+      }
+    }
 
-          let wholeduration = wholeend.sub(wholebegin).mul(multiplier);
-          let partduration = partend.sub(partbegin).mul(multiplier);
+    const onsets = haps
+      .map((hap) => hap.whole.begin)
+      // make unique
+      .filter((x, i, arr) => i == arr.length - 1 || x.ne(arr[i + 1]));
 
-          partend = partbegin.add(partduration);
-          wholeend = wholebegin.add(wholeduration);
+    // If there's no onset after the normal query window, search forwards to find a hap
+    if (onsets.length === 0 || onsets[onsets.length - 1].lt(state.span.end)) {
+      const lastHap = _searchForward(pat, state, right, maxSearchDistance);
+      if (lastHap !== undefined) {
+        onsets.push(lastHap.whole.begin);
+      } else {
+        // If a hap couldn't be found, fall back to the max search distance
+        onsets.push(right.add(maxSearchDistance));
+      }
+    }
 
-          const newPart = new TimeSpan(partbegin, partend);
-          const newWhole = new TimeSpan(wholebegin, wholeend);
+    const newHaps = [];
+    for (const hap of haps) {
+      // Ignore if the part starts after the original query
+      if (hap.part.begin.gte(state.span.end)) {
+        continue;
+      }
 
-          newHaps.push(new Hap(newWhole, newPart, hap.value, hap.context));
-        });
-      return newHaps;
-    });
+      // Find the next onset, to use as an offset.
+      let next = onsets.find((onset) => onset.gte(hap.whole.end));
+
+      if (next === undefined) {
+        // In the extremely rare occasion that a next onset cannot be found
+        // even with the maxSearchDistance fallback, just use the hap's own whole.
+        // For this to happen, the current hap itself be longer than the maxSearchDistance.
+        next = hap.whole.end;
+      }
+
+      // Ignore if the part ended before the original query, and hasn't expanded inside
+      if (next.lte(state.span.begin)) {
+        continue;
+      }
+
+      const whole = new TimeSpan(hap.whole.begin, next);
+      // Constrain part to original query
+      const part = new TimeSpan(hap.part.begin.max(state.span.begin), next.min(state.span.end));
+      newHaps.push(new Hap(whole, part, hap.value, hap.context, hap.stateful));
+    }
+    return newHaps;
+  });
 });
 
+// Iteratively search backward from the given point in time to find the first hap that ends in the past.
+function _searchBackward(pat, state, from, max) {
+  let left = Fraction(1);
+  let right = Fraction(0);
+  let haps;
+  do {
+    // Multiple iterations are relatively cheap, because it means the pattern is empty
+    // So rarely any calculations happen inside.
+    haps = pat
+      .query(state.setSpan(new TimeSpan(from.sub(left), from.sub(right))))
+      .filter((hap) => hap.whole !== undefined && hap.whole.end.lt(from))
+      .sort((a, b) => a.whole.begin.compare(b.whole.begin));
+    right = left;
+    left = left.mul(2);
+  } while (haps.length === 0 && left.lte(max));
+  return haps[haps.length - 1];
+}
+
+// Iteratively search forward from the given point in time to find the first hap that starts in the future.
+function _searchForward(pat, state, from, max) {
+  let right = Fraction(1);
+  let left = Fraction(0);
+  let haps;
+  do {
+    // Multiple iterations are relatively cheap, because it means the pattern is empty
+    // So rarely any calculations happen inside.
+    haps = pat
+      .query(state.setSpan(new TimeSpan(from.add(left), from.add(right))))
+      .filter((hap) => hap.whole !== undefined && hap.whole.begin.gte(from))
+      .sort((a, b) => a.whole.begin.compare(b.whole.begin));
+    left = right;
+    right = right.mul(2);
+  } while (haps.length === 0 && right.lte(max));
+  return haps[0];
+}
 
 /**
  * speeds up a pattern like fast, but rather than it playing multiple times as fast would it instead leaves a gap in the remaining space of the cycle. For example, the following will play the sound pattern "bd sn" only once but compressed into the first half of the cycle, i.e. twice as fast.
