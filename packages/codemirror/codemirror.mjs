@@ -230,6 +230,11 @@ export class StrudelMirror {
         this.drawer.setDrawTime(drawTime);
         // invalidate drawer after we've set the appropriate drawTime
         this.drawer.invalidate(this.repl.scheduler);
+        // make sure drawer is running:
+        if (this.shouldAnimate()) {
+          this.drawer.stop();
+          this.drawer.start(this.repl.scheduler);
+        }
       },
     });
     this.editor = initEditor({
