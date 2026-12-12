@@ -208,7 +208,7 @@ Or repeat many times:
 
 You can also write `c!` instead of `c!2`, `c!!` instead of `c!3` and so on.
 
-## `*` and `/` to change time density
+## `*`  to increase tempo
 
 Use `*` to play something multiple times while keeping the original length:
 
@@ -233,6 +233,8 @@ The right side of `*` can also be patterned:
 <MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*<1 2 1 3>").n("4")`} cpm={150 / 4} />
 
 Outside of mini-notation, you can use [`.fast()`](/learn/time-modifiers/#fast).
+
+See [below](#understanding--and--as-changing-time-density) for advanced usage of `*`.
 
 ### Polymeter
 
@@ -278,7 +280,7 @@ $: sound("bd hh hh hh")`}
   punchcard
 />
 
-### `/` to divide
+## `/` to decrease tempo
 
 `/` can be used to slow a pattern down.
 For instance, if you want a chord progression to advance once every two cycles:
@@ -291,12 +293,15 @@ $: sound("oh\*4")`} cpm={150/4} />
 
 Outside of mini-notation, you can use [`.slow()`](/learn/time-modifiers/#slow).
 
-### Advanced `*` and `/`
+See next section for advanced usage of `/`.
 
-In most cases, `*x` can be thought of as "play this `x` times within the same time window" and `/x` as "play this `x` times slower".
-But there are stranger cases. Consider `/` applied to a subpattern:
+## Understanding `*` and `/` as changing time density
 
-<MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150 / 4} />
+We've introduced `*x` as "play this `x` times within the same time window" and `/x` as "play this `x` times slower", and this mental model works for most cases.
+In this section, we'll analyze what happens in stranger cases.
+Consider `/` applied to a subpattern:
+
+<MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150 / 4} punchcard />
 
 In fact, what `*` and `/` do is change the "time density" of the pattern they are applied to, without changing how much time
 this pattern is assigned.
@@ -304,12 +309,16 @@ this pattern is assigned.
 {/* This is equivalent to the intuitive definitions above if we are using `*` with whole numbers */}
 To understand the example, let's add rests so that we can cleanly cut the pattern in half:
 
-<MiniRepl client:idle tune={`s("bd [sd - hh - hh -]/2")`} cpm={150 / 4} />
+<MiniRepl client:idle tune={`s("bd [sd - hh - hh -]/2")`} cpm={150 / 4} punchcard />
 
 The first part of `[sd - hh - hh -]` plays in the first cycle, and the other in the second cycle.
 So we can write this as follows:
 
-<MiniRepl client:idle tune={`s("bd <[sd - hh] [- hh -]>")`} cpm={150 / 4} />
+<MiniRepl client:idle tune={`s("bd <[sd - hh] [- hh -]>")`} cpm={150 / 4} punchcard />
+
+As you know from math, `*` is just the opposite of `/`, so we can also write the original example as
+
+<MiniRepl client:idle tune={`s("bd [sd hh hh]*0.5")`} cpm={150 / 4} />
 
 In some cases, the pattern cannot be as cleanly separated in half, like the `d` note in the following example.
 When that happens, notes are not cut. Instead, the note is kept intact and we get some overlap:
@@ -332,12 +341,13 @@ We can apply `*` and `/` with arbitrary floats, abandoning the cycle grid altoge
 
 <MiniRepl
   client:idle
-  tune={`$: note("c*2.00").sound("gm_marimba")
-$: note("a*2.05").sound("gm_marimba")
-$: note("f*2.10").sound("gm_marimba")
-$: note("e*2.15").sound("gm_marimba")
+  tune={`$: note("a*2.00").sound("gm_marimba")
+$: note("f*2.05").sound("gm_marimba")
+$: note("e*2.10").sound("gm_marimba")
+$: note("c*2.15").sound("gm_marimba")
 `}
   cpm={150 / 4}
+  punchcard
 />
 
 ## `,` for simultaneous events
