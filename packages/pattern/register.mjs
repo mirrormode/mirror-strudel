@@ -29,11 +29,7 @@ export const strudelScope = {};
  *
  */
 export function register(name, func, patternify = true, preserveSteps = false, join = (x) => x.innerJoin()) {
-  if (isPattern(name)) {
-    throw new Error(
-      'Name argument for register is a pattern, try using single quotes (\'name\') instead of double quotes ("name")',
-    );
-  }
+  checkNameIsNotPattern(name);
 
   const arity = func.length;
 
@@ -51,6 +47,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
   if (Array.isArray(name)) {
     const result = {};
     for (const alias of name) {
+      checkNameIsNotPattern(alias);
       assignToPrototype(alias, rawFunc, pfunc, curried, arity, preserveSteps);
       result[alias] = curried;
     }
@@ -58,6 +55,14 @@ export function register(name, func, patternify = true, preserveSteps = false, j
   } else {
     assignToPrototype(name, rawFunc, pfunc, curried, arity, preserveSteps);
     return curried;
+  }
+}
+
+function checkNameIsNotPattern(name) {
+  if (isPattern(name)) {
+    throw new Error(
+      'Name argument for register is a pattern, try using single quotes (\'name\') instead of double quotes ("name")',
+    );
   }
 }
 
