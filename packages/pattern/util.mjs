@@ -502,3 +502,13 @@ export function stringifyValues(value, compact = false) {
       : JSON.stringify(value)
     : value;
 }
+
+export function throwUnknownArgs(name, args) {
+  const nrArgs = Object.entries(args).length;
+  if (nrArgs > 0) {
+    const unknownArgs = Object.entries(args)
+      .map(([key, value]) => `${key}: ${value}`)
+      .join(', ');
+    throw new Error(`${name}: Unknown argument${nrArgs !== 1 ? 's' : ''} { ${unknownArgs} }`);
+  }
+}

@@ -3491,7 +3491,7 @@ export const scrub = register(
       return pat.begin(beginVal).mul(speed(speedMultiplier)).clip(1);
     });
   },
-  false,
+  { patternify: false },
 );
 
 const subControlAliases = new Map();
@@ -4006,7 +4006,7 @@ export const slice = register(
       )
       .setSteps(ipat._steps);
   },
-  false, // turns off auto-patternification
+  { patternify: false },
 );
 
 /**
@@ -4038,7 +4038,7 @@ export const splice = register(
       );
     }).setSteps(ipat._steps);
   },
-  false, // turns off auto-patternification
+  { patternify: false },
 );
 
 /**

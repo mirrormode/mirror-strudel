@@ -16,8 +16,8 @@ import { late, early } from './time-structure.mjs';
 import { time } from './signal.mjs';
 
 // Like register, but defaults to stepJoin
-export function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
-  return register(name, func, patternify, preserveSteps, join);
+export function stepRegister(name, func, config = {}) {
+  return register(name, func, { ...config, join: (x) => x.stepJoin() });
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -446,18 +446,12 @@ export function stepalt(...groups) {
  * @example
  * sound("tha dhi thom nam").stepearly("<0 1>").pace(4).bank("mridangam")
  */
-export const stepearly = register(
-  'stepearly',
-  function (t, pat) {
-    if (!pat._steps) {
-      return pat;
-    }
-    return pat._late(Fraction(t).div(pat._steps));
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+export const stepearly = stepRegister('stepearly', function (t, pat) {
+  if (!pat._steps) {
+    return pat;
+  }
+  return pat._late(Fraction(t).div(pat._steps));
+});
 
 /**
  * *Experimental*
@@ -470,15 +464,9 @@ export const stepearly = register(
  * @example
  * sound("tha dhi thom nam").steplate("<0 1>").pace(4).bank("mridangam")
  */
-export const steplate = register(
-  'steplate',
-  function (t, pat) {
-    return pat._stepearly(Fraction(0).sub(t));
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+export const steplate = stepRegister('steplate', function (t, pat) {
+  return pat._stepearly(Fraction(0).sub(t));
+});
 
 /**
  * *Experimental*
@@ -736,24 +724,17 @@ export const growlist = (amount, pat) => pat.growlist(amount);
  * .shrink("1 -1").pace(8)
  *
  */
+export const shrink = stepRegister('shrink', function (amount, pat) {
+  if (!pat.hasSteps) {
+    return nothing;
+  }
 
-export const shrink = register(
-  'shrink',
-  function (amount, pat) {
-    if (!pat.hasSteps) {
-      return nothing;
-    }
-
-    const list = pat.shrinklist(amount);
-    const result = stepcat(...list);
-    // TODO is this calculation needed?
-    result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
-    return result;
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+  const list = pat.shrinklist(amount);
+  const result = stepcat(...list);
+  // TODO is this calculation needed?
+  result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
+  return result;
+});
 
 /**
  * *Experimental*
@@ -777,25 +758,18 @@ export const shrink = register(
  * note("0 1 2 3 4 5 6 7".scale("C:ritusen")).sound("folkharp")
  * .grow("1 -1").pace(8)
  */
+export const grow = stepRegister('grow', function (amount, pat) {
+  if (!pat.hasSteps) {
+    return nothing;
+  }
 
-export const grow = register(
-  'grow',
-  function (amount, pat) {
-    if (!pat.hasSteps) {
-      return nothing;
-    }
-
-    const list = pat.shrinklist(Fraction(0).sub(amount));
-    list.reverse();
-    const result = stepcat(...list);
-    // TODO is this calculation needed?
-    result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
-    return result;
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+  const list = pat.shrinklist(Fraction(0).sub(amount));
+  list.reverse();
+  const result = stepcat(...list);
+  // TODO is this calculation needed?
+  result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
+  return result;
+});
 
 /**
  * *Experimental*
