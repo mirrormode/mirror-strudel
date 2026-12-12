@@ -3826,7 +3826,7 @@ export const { juxFlipBy, juxflipby, fluxBy, fluxby } = register(
  * s("bd lt [~ ht] mt cp ~ bd hh").jux(iter(4))
  */
 export const jux = register('jux', function (func, pat) {
-  return pat._juxBy(1, func, pat);
+  return pat._juxBy(1, func);
 });
 
 /**
@@ -3841,7 +3841,7 @@ export const jux = register('jux', function (func, pat) {
  * s("bd lt [~ ht] mt cp ~ bd hh").juxFlip(iter(4))
  */
 export const { juxFlip, flux } = register(['juxFlip', 'juxflip', 'flux'], function (func, pat) {
-  return pat._juxFlipBy(1, func, pat);
+  return pat._juxFlipBy(1, func);
 });
 
 /**
