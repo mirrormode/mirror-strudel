@@ -46,7 +46,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
 
   // toplevel functions get curried as well as patternified
   // because pfunc uses spread args, we need to state the arity explicitly!
-  const curried = curry(pfunc, arity);
+  const curried = curryPattern(pfunc, arity);
 
   if (Array.isArray(name)) {
     const result = {};
@@ -78,7 +78,7 @@ function enforceArity(name, func, arity) {
     if (arity !== args.length) {
       throw new Error(`.${name}() expects ${arity} inputs but got ${args.length}.`);
     }
-    return func(...args, this);
+    return func(...mergePatternWithArgs(this, args));
   };
 }
 
@@ -86,17 +86,34 @@ function enforceArity(name, func, arity) {
 // This function is used to pluck that argument from the argument list in the relevant spots.
 // We may want to reorder the arguments in the future to put the pattern at the front
 // so we can support optional arguments.
-// This function serves as a singular spot to do that. Though currying does need to be updated as well.
-function getPatternFromArgs(args) {
-  return args[args.length - 1];
+// This function serves as a singular spot to do that.
+function splitPatternFromArgs(args) {
+  return [args[args.length - 1], args.slice(0, -1)];
+}
+
+// Similarly, this function is used to combine pat with the arguments again.
+// It is the reverse of splitPatternFromArgs
+function mergePatternWithArgs(pat, args) {
+  return [...args, pat];
+}
+
+// A curried version of a registered function takes the pattern as its final argument.
+// This function reorders those arguments so pat is in the right location.
+function curryPattern(func, arity) {
+  const wrapped = function (...args) {
+    const pat = args[args.length - 1];
+    const firstArgs = args.slice(0, -1);
+    return func(...mergePatternWithArgs(pat, firstArgs));
+  };
+  return curry(wrapped, arity);
 }
 
 // Creates the raw version of the registered function.
 // The arguments are not reified, and the function is not joined.
 function makeRawPatternFunction(func, preserveSteps) {
-  return function (...args) {
-    const pat = getPatternFromArgs(args);
-    const result = func(...args);
+  return function (...rawArgs) {
+    const [pat, args] = splitPatternFromArgs(rawArgs);
+    const result = func(...mergePatternWithArgs(pat, args));
     if (preserveSteps) {
       result.setSteps(pat._steps);
     }
@@ -108,10 +125,9 @@ function makeRawPatternFunction(func, preserveSteps) {
 // The arguments are reified, but the registered callback has the
 // responsibility of joining those patterns.
 function makeUnjoinedPatternFunction(func, preserveSteps) {
-  return function (...args) {
-    args = args.map(reify);
-    const pat = getPatternFromArgs(args);
-    const result = func(...args);
+  return function (...rawArgs) {
+    const [pat, args] = splitPatternFromArgs(rawArgs.map(reify));
+    const result = func(...mergePatternWithArgs(pat, args));
     if (preserveSteps) {
       result._steps = pat._steps;
     }
@@ -125,33 +141,28 @@ function makeUnjoinedPatternFunction(func, preserveSteps) {
 function makeJoinedPatternFunction(func, preserveSteps, join) {
   const arity = func.length;
 
-  return function (...args) {
-    args = args.map(reify);
-    const pat = getPatternFromArgs(args);
+  return function (...rawArgs) {
+    const [pat, args] = splitPatternFromArgs(rawArgs.map(reify));
     let result;
 
     if (arity === 1) {
       result = func(pat);
+    } else if (args.every((arg) => arg.__pure != undefined)) {
+      const pureArgs = args.map((arg) => arg.__pure);
+      const pureLocs = args.filter((arg) => arg.__pure_loc).map((arg) => arg.__pure_loc);
+      result = func(...mergePatternWithArgs(pat, pureArgs));
+      result = result.withContext((context) => {
+        const locations = (context.locations || []).concat(pureLocs);
+        return { ...context, locations };
+      });
     } else {
-      const firstArgs = args.slice(0, -1);
+      const [left, ...right] = args;
 
-      if (firstArgs.every((arg) => arg.__pure != undefined)) {
-        const pureArgs = firstArgs.map((arg) => arg.__pure);
-        const pureLocs = firstArgs.filter((arg) => arg.__pure_loc).map((arg) => arg.__pure_loc);
-        result = func(...pureArgs, pat);
-        result = result.withContext((context) => {
-          const locations = (context.locations || []).concat(pureLocs);
-          return { ...context, locations };
-        });
-      } else {
-        const [left, ...right] = firstArgs;
-
-        let mapFn = (...args) => {
-          return func(...args, pat);
-        };
-        mapFn = curry(mapFn, arity - 1);
-        result = join(right.reduce((acc, p) => acc.appLeft(p), left.fmap(mapFn)));
-      }
+      let mapFn = (...mapFnArgs) => {
+        return func(...mergePatternWithArgs(pat, mapFnArgs));
+      };
+      mapFn = curry(mapFn, arity - 1);
+      result = join(right.reduce((acc, p) => acc.appLeft(p), left.fmap(mapFn)));
     }
     if (preserveSteps) {
       result._steps = pat._steps;
