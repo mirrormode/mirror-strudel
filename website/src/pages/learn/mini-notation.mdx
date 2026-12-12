@@ -6,13 +6,13 @@ layout: ../../layouts/MainLayout.astro
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
 
-# Mini-Notation
+# Mini-notation
 
-Just like [Tidal Cycles](https://tidalcycles.org/), Strudel uses a so called "Mini-Notation", which is a custom language that is designed for writing rhythmic patterns using little amounts of text.
+Just like [Tidal Cycles](https://tidalcycles.org/), Strudel uses a so called "mini-notation", which is a custom language that is designed for writing rhythmic patterns using small amounts of text.
 
-This page is a reference explaining the entirety of the Mini-Notation syntax.
-If you are just getting started with Strudel, you can learn the basics of the Mini-Notation in a more practical manner in the [workshop](/workshop/first-sounds).
-This page is meant to serve as a detailed "API reference" for deeply understanding Mini-Notation and its edge cases.
+This page is a reference explaining the entirety of the mini-notation syntax.
+If you are just getting started with Strudel, you can learn the basics of the mini-notation in a more practical manner in the [workshop](/workshop/first-sounds).
+This page is meant to serve as a detailed reference for deeply understanding mini-notation and its edge cases.
 
 The examples here mostly use patterns with `sound` or `note` for simplicity,
 but remember that the power of Strudel comes from the fact that any property can be patterned:
@@ -39,6 +39,9 @@ The distinction exists because Strudel works by pre-processing the patterns into
 To concatenate events, separate them with a space:
 
 <MiniRepl client:idle tune={`sound("bd sd")`} cpm={150 / 4} />
+
+_Throughout this page, we will be using the term "event".
+Internally, Strudel uses "[hap](/learn/faq/#what-is-a-hap)" instead, to avoid conflict with the [JavaScript notion of events](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)._
 
 The pattern lasts one cycle no matter how many events it contains.
 That means adding more events makes them play faster:
@@ -107,7 +110,7 @@ Or even nested:
 
 <MiniRepl client:idle tune={`note("g3 <c3 <a3 b3 c4 [c4 b3]>>").sound("piano")`} punchcard cpm={150 / 4} />
 
-The best way to think about `<>` is that it starts off with internal counter pointing at its first event.
+One way to think about `<>` is that it starts off with internal counter pointing at its first event.
 When the `<>` is reached in the pattern, it outputs what the counter is pointing at, then advances the counter, looping if necessary.
 
 ## `@` to stretch
@@ -140,9 +143,11 @@ Or even
   cpm={150 / 4}
 />
 
+You can also write `c@` instead of `c@2`, `c@@` instead of `c@3` and so on.
+
 ## `_` to continue
 
-Similar to `@` but with a different notation, `_` means "hold the previous event for one more length of time".
+Nearly equivalent to `@` but with a different notation, `_` means "hold the previous event for one more length of time".
 Rewriting the example above using `_` we get:
 
 <MiniRepl
@@ -160,6 +165,11 @@ Note that this is different than `-`, which means "play no sound at all":
 .sound("saw").lpd(0.5).lpf(300)`}
   cpm={150 / 4}
 />
+
+You can also write `c _2` instead of `c _ _`, `c _@3` instead of `c _ _ _` and so on, although this is less common.
+Technically, the only difference between `@` and `_` is that `_` needs a space before a value, so `c@3` is valid but `c_3` is not.
+`c @3` and `c _3` are both valid.
+In practice, `@` tends to be written with a number suffix and `_` without one.
 
 ## `!` to replicate
 
@@ -196,7 +206,9 @@ Or repeat many times:
   cpm={150 / 4}
 />
 
-## `*` and `/` to change speed
+You can also write `c!` instead of `c!2`, `c!!` instead of `c!3` and so on.
+
+## `*` and `/` to change time density
 
 Use `*` to play something multiple times while keeping the original length:
 
@@ -231,12 +243,11 @@ $: note("<d5 g4 e4>*8")
 $: sound("bd hh hh hh")
 `}
   cpm={150 / 4}
+  punchcard
 />
 
 Notice that here we created a [polymeter](<https://en.wikipedia.org/wiki/Metre_(music)#Polymetre>)!
-The first pattern consists of three notes that play eight times per cycle (3/4 time),
-and the drums are in 4/4 time.
-That means they do not repeat in sync - notice that when we start the pattern, the `bd` plays at the same time as `d5`,
+That means that the steps are aligned, but the cycles are not. Notice that when we start the pattern, the `bd` plays at the same time as `d5`,
 but the second time around, `bd` plays with the `e4` note.
 Writing this out without `*` would be tedious:
 
@@ -250,6 +261,7 @@ $: note(\`<
 $: sound("bd hh hh hh")
 `}
   cpm={150 / 4}
+  punchcard
 />
 
 Strudel also allows you to write this polymeter using `{}%` as `note("{d5 g4 e4}%8")`,
@@ -261,6 +273,7 @@ but this notation is deprecated, since it's redundant with `<>*`.
 $: note("{d5 g4 e4}%8") // Deprecated, use "<d5 g4 e4>*8" instead
 $: sound("bd hh hh hh")`}
   cpm={150 / 4}
+  punchcard
 />
 
 ### `/` to divide
@@ -281,7 +294,7 @@ But there are stranger cases. Consider `/` applied to a subpattern:
 
 <MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150 / 4} />
 
-In fact, what `*` and `/` do is change the flow of time of the pattern they are applied to, without changing how much time
+In fact, what `*` and `/` do is change the "time density" of the pattern they are applied to, without changing how much time
 this pattern is assigned.
 
 {/* This is equivalent to the intuitive definitions above if we are using `*` with whole numbers */}
@@ -361,6 +374,8 @@ We can get instant reggaeton:
 
 <MiniRepl client:idle tune={`sound("bd(2,8),rim(3,8)")`} punchcard cpm={150 / 4} />
 
+The name [Euclidean rhythms](https://en.wikipedia.org/wiki/Euclidean_rhythm) comes from the fact that the algorithm to determine what "as evenly spaced a possible" means resembles the [Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm) for computing greatest common divisors.
+
 Everything can be patterned:
 
 <MiniRepl
@@ -378,9 +393,19 @@ For instance, `rim(3,8,1)` is `[- rim - - rim - - rim]`
 
 <MiniRepl client:idle tune={`sound("bd,rim(3,8,<0 1 2 3>/4)")`} punchcard cpm={150 / 4} />
 
-{/* note("e5(2,8) b4(3,8) d5(2,8) c5(3,8)").slow(2) */}
+When the first number is negative, the pattern is inverted, so these are equivalent:
 
-The name [Euclidean rhythms](https://en.wikipedia.org/wiki/Euclidean_rhythm) comes from the fact that the algorithm to determine what "as evenly spaced a possible" means resembles the [Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm) for computing greatest common divisors.
+
+<MiniRepl client:idle tune={`$: sound("rim(-3, 8)")\n$: sound("- rim rim - rim rim - rim")`} cpm={150 / 4} />
+
+When the second number is negative, the notes become legato, so these are equivalent:
+
+<MiniRepl client:idle tune={`$: note("c(3, -8)").dec(0.5) // compare with c(3, 8)
+$: note("c@@ c@@ c@").dec(0.5)`} cpm={150 / 4} />
+
+When the first number is larger than the second, the pattern stretches over multiple cycles to accommodate the number of hits, so these are equivalent:
+
+<MiniRepl client:idle tune={`$: sound("rim(17, 8)")\n$: sound("rim(17, 24)/3")`} cpm={150 / 4} />
 
 ## `?` to drop randomly
 
@@ -398,7 +423,7 @@ Alternatively, you can add more question marks - each one further halves the pro
 
 <MiniRepl
   client:idle
-  tune={`note("[f4 f5 c5 a4]?0.2*4, [f2 c2???]*2").sound("square").decay(0.3)`}
+  tune={`note("[f4 f5 c5 a4]?0.2*4, [f2 c2???]*2")\n.sound("square").decay(0.3)`}
   punchcard
   cpm={150 / 4}
 />
