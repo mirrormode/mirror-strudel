@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { isPattern, Pattern } from './pattern.mjs';
 import { reify } from './atoms.mjs';
-import { curry } from './util.mjs';
+import { curry, throwUnknownArgs } from './util.mjs';
 
 export const strudelScope = {};
 
@@ -16,10 +16,11 @@ export const strudelScope = {};
  * @tags functional
  * @param {string | string[]} name name of the function, or an array of names to be used as synonyms
  * @param {Function} func function with 1 or more params, where last is the current pattern
- * @param {boolean} [patternify=false] defaults to true; if set to false, you will have more control over the arguments to `func` as they will be
+ * @param {object} config a config object with more configuration options for the registered function
+ * @param {boolean} [config.patternify=true] defaults to true; if set to false, you will have more control over the arguments to `func` as they will be
  *   in their raw form and it will be up to you to patternify them and/or query them for values
- * @param {boolean} [preserveSteps=false]
- * @param {function(Pattern):Pattern} [join=(x) => x.innerJoin()]
+ * @param {boolean} [config.preserveSteps=false]
+ * @param {function(Pattern):Pattern} [config.join=(x) => x.innerJoin()]
  * @returns {object}
  * @example
  * const vlpf = register('vlpf', (freq, pat) => {
@@ -28,8 +29,10 @@ export const strudelScope = {};
  * s("saw").seg(8).velocity(rand).vlpf(800)
  *
  */
-export function register(name, func, patternify = true, preserveSteps = false, join = (x) => x.innerJoin()) {
+export function register(name, func, config = {}) {
   checkNameIsNotPattern(name);
+  const { patternify = true, preserveSteps = false, join = (x) => x.innerJoin(), ...rest } = config;
+  throwUnknownArgs(`register('${name}')`, rest);
 
   const arity = func.length;
 
