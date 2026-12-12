@@ -180,10 +180,10 @@ export const listRange = (min, max) => Array.from({ length: max - min + 1 }, (_,
 export function curry(func, arity = func.length) {
   const fn = function curried(...args) {
     if (args.length >= arity) {
-      return func.apply(this, args);
+      return func(...args);
     } else {
       const partial = function (...args2) {
-        return curried.apply(this, args.concat(args2));
+        return curried(...args, ...args2);
       };
       return partial;
     }
