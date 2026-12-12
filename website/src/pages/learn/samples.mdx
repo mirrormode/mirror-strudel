@@ -5,6 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Samples
 
@@ -329,62 +330,62 @@ Sampler effects are functions that can be used to change the behaviour of sample
 
 ### begin
 
-<JsDoc client:idle name="Pattern.begin" h={0} />
+<JsDoc client:idle entity={docs['Pattern#begin']} h={0} />
 
 ### end
 
-<JsDoc client:idle name="Pattern.end" h={0} />
+<JsDoc client:idle entity={docs['Pattern#end']} h={0} />
 
 ### loop
 
-<JsDoc client:idle name="loop" h={0} />
+<JsDoc client:idle entity={docs['Pattern#loop']} h={0} />
 
 ### loopBegin
 
-<JsDoc client:idle name="loopBegin" h={0} />
+<JsDoc client:idle entity={docs['Pattern#loopBegin']} h={0} />
 
 ### loopEnd
 
-<JsDoc client:idle name="loopEnd" h={0} />
+<JsDoc client:idle entity={docs['Pattern#loopEnd']} h={0} />
 
 ### cut
 
-<JsDoc client:idle name="cut" h={0} />
+<JsDoc client:idle entity={docs['Pattern#cut']} h={0} />
 
 ### clip
 
-<JsDoc client:idle name="clip" h={0} />
+<JsDoc client:idle entity={docs['Pattern#clip']} h={0} />
 
 ### loopAt
 
-<JsDoc client:idle name="Pattern.loopAt" h={0} />
+<JsDoc client:idle entity={docs['Pattern#loopAt']} h={0} />
 
 ### fit
 
-<JsDoc client:idle name="fit" h={0} />
+<JsDoc client:idle entity={docs['fit']} h={0} />
 
 ### chop
 
-<JsDoc client:idle name="Pattern.chop" h={0} />
+<JsDoc client:idle entity={docs['Pattern#chop']} h={0} />
 
 ### striate
 
-<JsDoc client:idle name="Pattern.striate" h={0} />
+<JsDoc client:idle entity={docs['Pattern#striate']} h={0} />
 
 ### slice
 
-<JsDoc client:idle name="Pattern.slice" h={0} />
+<JsDoc client:idle entity={docs['Pattern#slice']} h={0} />
 
 ### splice
 
-<JsDoc client:idle name="splice" h={0} />
+<JsDoc client:idle entity={docs['splice']} h={0} />
 
 ### scrub
 
-<JsDoc client:idle name="Pattern.scrub" h={0} />
+<JsDoc client:idle entity={docs['Pattern#scrub']} h={0} />
 
 ### speed
 
-<JsDoc client:idle name="speed" h={0} />
+<JsDoc client:idle entity={docs['Pattern#speed']} h={0} />
 
 After samples, let's see what [Synths](/learn/synths) afford us.

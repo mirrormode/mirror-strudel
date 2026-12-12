@@ -28,7 +28,7 @@ async function loadFont(name) {
     const url = `${soundfontUrl}/${name}.js`;
     const preset = await fetch(url).then((res) => res.text());
     let [_, data] = preset.split('={');
-    return eval('{' + data);
+    return new Function('return {' + data)().zones;
   };
   loadCache[name] = load();
   return loadCache[name];
@@ -110,7 +110,7 @@ async function getBuffer(zone, audioContext) {
     zone.buffer = audioContext.createBuffer(1, decoded.length / 2, zone.sampleRate);
     const float32Array = zone.buffer.getChannelData(0);
     let b1, b2, n;
-    for (var i = 0; i < decoded.length / 2; i++) {
+    for (let i = 0; i < decoded.length / 2; i++) {
       b1 = decoded.charCodeAt(i * 2);
       b2 = decoded.charCodeAt(i * 2 + 1);
       if (b1 < 0) {
@@ -125,20 +125,19 @@ async function getBuffer(zone, audioContext) {
       }
       float32Array[i] = n / 65536.0;
     }
-  } else {
-    if (zone.file) {
-      const datalen = zone.file.length;
-      const arraybuffer = new ArrayBuffer(datalen);
-      const view = new Uint8Array(arraybuffer);
-      const decoded = atob(zone.file);
-      let b;
-      for (let i = 0; i < decoded.length; i++) {
-        b = decoded.charCodeAt(i);
-        view[i] = b;
-      }
-      return new Promise((resolve) => audioContext.decodeAudioData(arraybuffer, resolve));
+  } else if (zone.file) {
+    const datalen = zone.file.length;
+    const arraybuffer = new ArrayBuffer(datalen);
+    const view = new Uint8Array(arraybuffer);
+    const decoded = atob(zone.file);
+    let b;
+    for (let i = 0; i < decoded.length; i++) {
+      b = decoded.charCodeAt(i);
+      view[i] = b;
     }
+    return new Promise((resolve) => audioContext.decodeAudioData(arraybuffer, resolve));
   }
+  return undefined;
 }
 
 export function registerSoundfonts() {

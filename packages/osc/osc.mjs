@@ -36,7 +36,7 @@ export function parseControlsFromHap(hap, cps) {
   hap.ensureObjectValue();
   const cycle = hap.wholeOrPart().begin.valueOf();
   const delta = hap.duration.valueOf() / cps;
-  const controls = Object.assign({}, { cps, cycle, delta }, hap.value);
+  const controls = { cps, cycle, delta, ...hap.value };
   // make sure n and note are numbers
   controls.n && (controls.n = parseNumeral(controls.n));
   if (typeof controls.note !== 'undefined') {
@@ -52,30 +52,94 @@ export function parseControlsFromHap(hap, cps) {
   controls.unit === 'c' && controls.speed != null && (controls.speed = controls.speed / cps);
   const channels = controls.channels;
   channels != undefined && (controls.channels = JSON.stringify(channels));
+
   return controls;
 }
 
-export async function oscTrigger(hap, currentTime, cps = 1, targetTime) {
-  const ws = await connect();
+let timeOrigin = performance.timeOrigin;
 
+function getOscTimestamp(targetTime) {
   const timeMs = getClockBridge().getPerformanceTime(targetTime);
   if (!timeMs) {
     logger('[osc] clockbridge not ready');
+    return undefined;
+  }
+  // when the system sleeps while the browser is open, performance.now() doesnt tick
+  // .. which means performance.timeOrigin + performance.now() doesnt land in the present
+  const deprivation = timeOrigin + performance.now() - Date.now();
+  if (Math.abs(deprivation) > 20) {
+    console.log(`[osc] snap with ${(deprivation / 1000).toFixed(2)}s deprivation`);
+    // shift time after microsleep
+    timeOrigin -= deprivation;
+  }
+  return timeOrigin + timeMs;
+}
+
+export async function oscOutput(hap, targetTime, cps = 1) {
+  const ws = await connect();
+  const ts = getOscTimestamp(targetTime);
+  if (!ts) {
     return;
   }
-  const ts = performance.timeOrigin + timeMs;
 
   const controls = parseControlsFromHap(hap, cps);
   const keyvals = Object.entries(controls).flat();
   const msg = { address: '/dirt/play', args: keyvals, timestamp: ts };
 
   if ('oschost' in hap.value) {
-    msg['host'] = hap.value['oschost'];
+    msg.oschost = hap.value.oschost;
   }
   if ('oscport' in hap.value) {
-    msg['port'] = hap.value['oscport'];
+    msg.oscport = hap.value.oscport;
   }
+
   ws.send(JSON.stringify(msg));
+}
+
+export async function superdirtOutput(hap, targetTime, cps = 1) {
+  const ws = await connect();
+  const ts = getOscTimestamp(targetTime);
+  if (!ts) {
+    return;
+  }
+
+  const controls = parseControlsFromHap(hap, cps);
+
+  const oschost = hap.value.oschost ?? '127.0.0.1';
+  const oscport = hap.value.oscport ?? 57120;
+  const bushost = oschost;
+  const busport = 57110;
+
+  // send SuperDirt bus/control messages first
+  for (const [key, busIdVal] of Object.entries(controls)) {
+    if (key.startsWith('^')) {
+      ws.send(
+        JSON.stringify({
+          oschost: bushost,
+          oscport: busport,
+          address: '/c_set',
+          args: busIdVal,
+          timestamp: ts,
+        }),
+      );
+      // so they aren't sent with trigger messages
+      delete controls[key];
+    }
+  }
+
+  // only trigger samples on haps that actually begin here
+  if (hap.hasOnset()) {
+    const keyvals = Object.entries(controls).flat();
+    ws.send(
+      JSON.stringify({
+        oschost,
+        oscport,
+        address: '/dirt/play',
+        args: keyvals,
+        timestamp: ts,
+      }),
+    );
+  }
 }
 
 /**
@@ -85,10 +149,14 @@ export async function oscTrigger(hap, currentTime, cps = 1, targetTime) {
  *
  * @name osc
  * @tags external_io
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const osc = register('osc', (pat) => {
   ensureMinimalOutput();
-  return pat.onTrigger(oscTrigger);
+  return pat.onSchedule(oscOutput);
+});
+export const superdirt = register('superdirt', (pat) => {
+  ensureMinimalOutput();
+  return pat._processParts().onSchedule(superdirtOutput);
 });

@@ -5,8 +5,8 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import * as krill from './krill-parser.js';
-import * as strudel from '@strudel/core';
-import Fraction, { lcm } from '@strudel/core/fraction.mjs';
+import * as strudel from '@strudel/pattern';
+import { Fraction, lcm } from '@strudel/pattern';
 
 const randOffset = 0.0003;
 
@@ -73,7 +73,15 @@ const applyOptions = (parent, enter) => (pat, i) => {
   return pat;
 };
 
-// expects ast from mini2ast + quoted mini string + optional callback when a node is entered
+/**
+ * expects ast from mini2ast + quoted mini string + optional callback when a node is entered
+ * @tags internals
+ * @param {*} ast
+ * @param {string} code
+ * @param {Function} onEnter
+ * @param {number} [offset=0]
+ * @returns {Pattern}
+ */
 export function patternifyAST(ast, code, onEnter, offset = 0) {
   onEnter?.(ast);
   const enter = (node) => patternifyAST(node, code, onEnter, offset);
@@ -177,7 +185,14 @@ export function patternifyAST(ast, code, onEnter, offset = 0) {
   }
 }
 
-// takes quoted mini string + leaf node within, returns source location of node (whitespace corrected)
+/**
+ * Akes quoted {@link mini} string + leaf node within, returns source location of node (whitespace corrected)
+ * @tags internals
+ * @param {string} code
+ * @param {Pattern} leaf
+ * @param {number} globalOffset
+ * @returns {number[]}
+ */
 export const getLeafLocation = (code, leaf, globalOffset = 0) => {
   // value is expected without quotes!
   const { start, end } = leaf.location_;
@@ -189,7 +204,14 @@ export const getLeafLocation = (code, leaf, globalOffset = 0) => {
   return [start.offset + offsetStart + globalOffset, end.offset - offsetEnd + globalOffset];
 };
 
-// takes quoted mini string, returns ast
+/**
+ * Takes quoted {@link mini} string, returns ast
+ * @tags internals
+ * @param {string} code
+ * @param {number} start
+ * @param {string} userCode
+ * @returns {Pattern}
+ */
 export const mini2ast = (code, start = 0, userCode = code) => {
   try {
     return krill.parse(code);
@@ -200,7 +222,14 @@ export const mini2ast = (code, start = 0, userCode = code) => {
   }
 };
 
-// takes quoted mini string, returns all nodes that are leaves
+/**
+ * takes quoted {@link mini} string, returns all nodes that are leaves
+ * @tags internals
+ * @param {string} code
+ * @param {number} start
+ * @param {string} userCode
+ * @returns {Pattern[]}
+ */
 export const getLeaves = (code, start, userCode) => {
   const ast = mini2ast(code, start, userCode);
   let leaves = [];
@@ -217,12 +246,35 @@ export const getLeaves = (code, start, userCode) => {
   return leaves;
 };
 
-// takes quoted mini string, returns locations [fromCol,toCol] of all leaf nodes
+/**
+ * takes quoted mini string, returns locations [fromCol,toCol] of all leaf nodes
+ * @tags internals
+ * @param {string} code
+ * @param {number} start
+ * @param {string} userCode
+ * @returns {Location[]}
+ */
 export const getLeafLocations = (code, start = 0, userCode) => {
   return getLeaves(code, start, userCode).map((l) => getLeafLocation(code, l, start));
 };
 
-// mini notation only (wraps in "")
+/**
+ * Converts strings in mini notation into {@link Pattern}.
+ *
+ * Inside the Repl strings in double airquotes are converted directly into Patterns.
+ *
+ * But if you are loading script from outside the Repl, you will have to do the conversion yourself by passing the string into this function.
+ *
+ * [Learn more about the Mini-Notation](https://strudel.cc/learn/mini-notation/)
+ *
+ * @function
+ * @tags internals
+ * @param {...string} strings
+ * @returns {Pattern}
+ * @example
+ * sound(mini('bd [hh hh]'))
+ * //-> sound("bd [hh hh]")
+ */
 export const mini = (...strings) => {
   const pats = strings.map((str) => {
     const code = `"${str}"`;
@@ -232,22 +284,38 @@ export const mini = (...strings) => {
   return strudel.sequence(...pats);
 };
 
-// turns str mini string (without quotes) into pattern
-// offset is the position of the mini string in the JS code
-// each leaf node will get .withLoc added
-// this function is used by the transpiler for double quoted strings
+/**
+ * Turns a {@link mini} string (without quotes) into {@link Pattern}
+ * each leaf node will get {@link Pattern#withLoc} added
+ * this function is used by the transpiler for double quoted strings
+ * @tags internals
+ * @param {string} str
+ * @param {number} offset the position of the mini string in the JS code
+ * @returns {Pattern}
+ */
 export const m = (str, offset) => {
   const code = `"${str}"`;
   const ast = mini2ast(code);
   return patternifyAST(ast, code, null, offset);
 };
 
-// includes haskell style (raw krill parsing)
+/**
+ * Turns a {@link mini} string in haskell style (raw krill parsing) into a {@link Pattern}.
+ * @tags internals
+ * @param {string} string
+ * @returns {Pattern}
+ */
 export const h = (string) => {
   const ast = mini2ast(string);
   return patternifyAST(ast, string);
 };
 
+/**
+ * Converts a string in {@link mini}-Notation into a {@link Pattern}. If the input is not a string, it gets passed on to {@link reify}.
+ * @tags internals
+ * @param {*} thing
+ * @returns {Pattern}
+ */
 export function minify(thing) {
   if (typeof thing === 'string') {
     return mini(thing);
@@ -255,7 +323,10 @@ export function minify(thing) {
   return strudel.reify(thing);
 }
 
-// calling this function will cause patterns to parse strings as mini notation by default
+/**
+ * Calling this function will cause {@link Pattern}s to parse strings as {@link mini} notation by default
+ * @tags internals
+ */
 export function miniAllStrings() {
   strudel.setStringParser(mini);
 }

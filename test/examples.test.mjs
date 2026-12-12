@@ -20,7 +20,6 @@ const skippedExamples = [
   'accelerationX',
   'defaultmidimap',
   'midimaps',
-  'clearScope',
   'bmod',
 ];
 
@@ -32,7 +31,7 @@ describe('runs examples', () => {
     }
     doc.examples?.forEach((example, i) => {
       it(`example "${doc.name}" example index ${i}`, async ({ expect }) => {
-        const haps = await queryCode(example, 4);
+        const haps = await queryCode(example, 4, true);
         expect(haps).toMatchSnapshot();
       });
     });

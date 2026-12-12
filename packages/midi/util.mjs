@@ -8,6 +8,7 @@ import { Input, Output } from 'webmidi';
 
 /**
  * Get a string listing device names for error messages.
+ * @global
  * @param {Input[] | Output[]} devices
  * @returns {string}
  */
@@ -18,6 +19,7 @@ export function getMidiDeviceNamesString(devices) {
 /**
  * Look up a device by index or name. Otherwise return a default device, or fail if none are connected.
  *
+ * @global
  * @param {string | number} indexOrName
  * @param {Input[] | Output[]} devices
  * @returns {Input | Output | undefined}

@@ -131,7 +131,7 @@ export class MondoParser {
     const args = chunks
       .map((chunk) => {
         if (!chunk.length) {
-          return; // useful for things like "$ s bd $ s hh*8" (first chunk is empty)
+          return undefined; // useful for things like "$ s bd $ s hh*8" (first chunk is empty)
         }
         if (chunk.length === 1) {
           // chunks of one element can be added to the stack as is
@@ -313,6 +313,7 @@ export class MondoParser {
       if (ast.loc) {
         locations.push(ast.loc);
       }
+      return undefined;
     };
     const ast = this.parse(code, offset);
     let locations = [];
@@ -396,7 +397,7 @@ export class MondoRunner {
     // (match (p1 e1) (p2 e2) ... (pn en))
     // = cond in lisp
     if (ast.children.length < 2) {
-      return;
+      return undefined;
     }
     const [_, ...body] = ast.children;
     for (let i = 0; i < body.length; ++i) {
@@ -414,7 +415,7 @@ export class MondoRunner {
   evaluate_if(ast, scope) {
     // if is a special case of match
     if (ast.children.length !== 4) {
-      return;
+      return undefined;
     }
     // (if predicate consequent alternative)
     const [_, predicate, consequent, alternative] = ast.children;

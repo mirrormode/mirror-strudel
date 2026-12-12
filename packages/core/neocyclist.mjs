@@ -4,11 +4,26 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { logger } from './logger.mjs';
-import { ClockCollator, cycleToSeconds } from './util.mjs';
+import { logger, ClockCollator, cycleToSeconds } from '@strudel/pattern';
 
+/**
+ * @class NeonCyclist
+ */
 export class NeoCyclist {
-  constructor({ onTrigger, onToggle, getTime }) {
+  /**
+   * event scheduler like cyclist, except recieves clock pulses from clockworker in order to sync across multiple instances.
+   * @param {object} options
+   * @param {function():number} options.getTime get absolute time
+   * @param {function(Hap,number,number):void} [options.onSchedule] onSchedule(hap, time, cps)
+   * @param {function(boolean)} [options.onToggle]
+   * @param {Function} [options.onTrigger] **Deprecated** use onSchedule(hap, time, cps) instead
+   */
+  constructor({ onSchedule, onToggle, getTime, onTrigger }) {
+    if (onTrigger) {
+      throw new Error(
+        'onTrigger has been dropped. use onSchedule(hap, time, cps) instead, see https://codeberg.org/uzu/strudel/pulls/2138',
+      );
+    }
     this.started = false;
     this.cps = 0.5;
     this.getTime = getTime; // get absolute time
@@ -43,8 +58,7 @@ export class NeoCyclist {
         if (hap.hasOnset()) {
           const timeUntilTrigger = cycleToSeconds(hap.whole.begin - this.cycle, this.cps);
           const targetTime = timeUntilTrigger + currentTime + this.latency;
-          const duration = cycleToSeconds(hap.duration, this.cps);
-          onTrigger?.(hap, 0, duration, this.cps, targetTime);
+          onSchedule?.(hap, targetTime, this.cps);
         }
       });
     };
@@ -67,6 +81,10 @@ export class NeoCyclist {
     this.worker.port.postMessage({ type, payload, id: this.id });
   }
 
+  /**
+   * the current time as number of cycles
+   * @returns {number}
+   */
   now() {
     const gap = (this.getTime() - this.time_at_last_tick_message) * this.cps;
     return this.cycle + gap;

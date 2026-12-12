@@ -13,7 +13,7 @@ import {
   getIsStarted,
   getPattern,
   getTime,
-  getTriggerFunc,
+  getScheduleFunc,
   isPattern,
   logger,
   ref,
@@ -36,7 +36,7 @@ function supportsMidi() {
 export function enableWebMidi(options = {}) {
   const { onReady, onConnected, onDisconnected, onEnabled } = options;
   if (WebMidi.enabled) {
-    return;
+    return undefined;
   }
   if (!supportsMidi()) {
     throw new Error('Your Browser does not support WebMIDI.');
@@ -113,6 +113,8 @@ function githubPath(base, subpath = '') {
 
 /**
  * configures the default midimap, which is used when no "midimap" port is set
+ * @global
+ * @param {*} mapping
  * @tags external_io, midi
  * @example
  * defaultmidimap({ lpf: 74 })
@@ -127,6 +129,8 @@ let loadCache = {};
 
 /**
  * Adds midimaps to the registry. Inside each midimap, control names (e.g. lpf) are mapped to cc numbers.
+ * @global
+ * @param {string | object} map
  * @tags external_io, midi
  * @example
  * midimaps({ mymap: { lpf: 74 } })
@@ -290,6 +294,12 @@ function sendNote(note, velocity, duration, device, midichan, timeMs) {
  * @tags external_io
  * @param {string | number} midiport MIDI device name or index defaulting to 0
  * @param {object} options Additional MIDI configuration options
+ * @param {boolean} options.isController sending notes for midi controllers. Default is false
+ * @param {number} options.noteOffsetMs note-off offset to prevent glitching in ms. Default is 10 or firefox and 1 otherwise
+ * @param {number} options.midichannel default is 1
+ * @param {number} options.velocity default is 0.9
+ * @param {number} options.gain default is 1
+ * @param {string} options.midimap default is 'default'
  * @example
  * note("c4").midichan(1).midi('IAC Driver Bus 1')
  */
@@ -342,7 +352,7 @@ Pattern.prototype.midi = function (midiport, options = {}) {
 
   ensureMinimalOutput();
 
-  return this.sortHapsByPart().onTrigger((hap, _currentTime, cps, targetTime) => {
+  return this.sortHapsByPart().onSchedule((hap, targetTime, cps) => {
     if (!WebMidi.enabled) {
       logger('Midi not enabled');
       return;
@@ -476,6 +486,9 @@ Pattern.prototype.midi = function (midiport, options = {}) {
 
 /**
  * Initialize a midi input device
+ * @global
+ * @param {string} input
+ * @returns {MidiInput}
  */
 async function _initializeInput(input) {
   if (isPattern(input)) {
@@ -516,9 +529,10 @@ const midiInputs = {};
  * The output is a function that accepts a midi cc value to query as well as (optionally) a midi channel
  *
  * @name midin
+ * @global
  * @tags external_io, midi
  * @param {string | number} input MIDI device name or index defaulting to 0
- * @returns {function(number, number=): Pattern} A function from (cc, channel?) to a pattern.
+ * @returns {Promise<function(number, number=): Pattern>} A function from (cc, channel?) to a pattern.
  *   When queried, the pattern will produces the most recently received midi value (normalized to 0 to 1)
  *   that came through that cc number (and channel, if provided)
  * @example
@@ -548,7 +562,7 @@ export async function midin(input) {
  * @name midikeys
  * @tags external_io, midi
  * @param {string | number} input MIDI device name or index defaulting to 0
- * @returns {function((number | Pattern)=): Pattern} A function that produces a pattern.
+ * @returns {Promise<function((number | Pattern)=): Pattern>} A function that produces a pattern.
  *   When queried, the pattern will produces the most recently played midi notes and velocities,
  *   lasting for the specified duration
  * @example
@@ -570,8 +584,8 @@ const kListeners = {};
 
 function _triggerKeyboard(input, cps, now, latencyCycles) {
   const pattern = getPattern();
-  const trigger = getTriggerFunc();
-  if (!pattern || !trigger) {
+  const schedule = getScheduleFunc();
+  if (!pattern || !schedule) {
     return false;
   }
   const t = now + latencyCycles;
@@ -588,8 +602,7 @@ function _triggerKeyboard(input, cps, now, latencyCycles) {
       return;
     }
     const t = ctxNow + (hap.whole.begin - now) / cps;
-    const duration = hap.duration / cps;
-    trigger(hap, t - ctxNow, duration, cps, t);
+    schedule(hap, t, cps);
   });
 
   return true;
@@ -624,7 +637,7 @@ export async function midikeys(input) {
     noteoff ||= noteon && velocity === 0; // handle devices which may use velocity = 0 to signal noteoff
     const key = `${input}_${note}`;
     const cps = getCps() ?? 0.5;
-    const triggerAvailable = !!(getPattern() && getTriggerFunc());
+    const triggerAvailable = !!(getPattern() && getScheduleFunc());
     const latencySeconds = triggerAvailable ? 0.01 : 0.06; // avoid missing notes due to cyclist / trigger latency
     const now = getTime();
     const t = now + latencySeconds * cps;

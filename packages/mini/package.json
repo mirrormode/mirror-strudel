@@ -1,6 +1,6 @@
 {
   "name": "@strudel/mini",
-  "version": "1.2.6",
+  "version": "1.3.0",
   "description": "Mini notation for strudel",
   "main": "index.mjs",
   "type": "module",
@@ -32,12 +32,12 @@
   },
   "homepage": "https://codeberg.org/uzu/strudel#readme",
   "dependencies": {
-    "@strudel/core": "workspace:*"
+    "@strudel/pattern": "workspace:*"
   },
   "devDependencies": {
     "peggy": "^4.2.0",
-    "vite": "^6.0.11",
-    "vitest": "^3.0.4"
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
   },
   "engines": {
     "node": ">=18.0.0"

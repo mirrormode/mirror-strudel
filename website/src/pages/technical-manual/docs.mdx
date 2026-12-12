@@ -3,6 +3,8 @@ title: Docs
 layout: ../../layouts/MainLayout.astro
 ---
 
+import { docs } from '../../jsDocsUtils.mjs';
+
 # Docs
 
 The docs page is built ontop of astro's [docs site](https://github.com/withastro/astro/tree/main/examples/docs).
@@ -46,7 +48,7 @@ import { JsDoc } from '../../docs/JsDoc';
 Usage:
 
 ```jsx
-<JsDoc client:idle name="bandf" h={0} />
+<JsDoc client:idle entity={docs['bandf']} h={0} />
 ```
 
 - `name`: function name, as named with `@name` in jsdoc

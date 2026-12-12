@@ -4,7 +4,7 @@ import { getNoiseBuffer } from './noise.mjs';
 import { getNodeFromPool } from './nodePools.mjs';
 import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
 
-export const noises = ['pink', 'white', 'brown', 'crackle'];
+export const noises = ['pink', 'blue', 'white', 'brown', 'crackle'];
 
 export function gainNode(value, audioContext = getAudioContext()) {
   const node = audioContext.createGain();
@@ -250,7 +250,7 @@ export function createFilter(context, start, end, params, cps, cycle) {
   } = params;
 
   let frequencyParam, filter;
-  if (model === 'ladder') {
+  if (model === 'ladder' && type === 'lowpass') {
     filter = getWorklet(context, 'ladder-processor', { frequency, q, drive });
     frequencyParam = filter.parameters.get('frequency');
   } else {
@@ -376,6 +376,7 @@ export function getVibratoOscillator(param, value, t) {
     vibratoOscillator.start(t);
     return { stop: (t) => vibratoOscillator.stop(t), nodes: { vib: [vibratoOscillator], vib_gain: [gain] } };
   }
+  return undefined;
 }
 
 export function scheduleAtTime(callback, targetTime, audioContext = getAudioContext()) {
@@ -442,7 +443,8 @@ export function applyFM(param, value, begin) {
       } else {
         control = `fmi${i}${j}`;
       }
-      const amt = value[control];
+      // If we can't find fm3/fm2/fm1/etc, fall back to fm32/fm21/fm10/etc
+      const amt = value[control] ?? (i === j + 1 ? value[`fmi${i}${j}`] : undefined);
       if (!amt) continue;
       let io = [];
       for (let [isMod, idx] of [
