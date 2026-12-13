@@ -174,9 +174,11 @@ const _euclidWithSteps = function (pulses, steps, rotation, pat, negateSteps = f
  * // The Cuban tresillo pattern.
  * note("c3").euclid(3,8)
  */
-export const euclid = register('euclid', (pulses, steps, pat) => _euclidWithSteps(pulses, steps, 0, pat), {
-  patternify: false,
-});
+export const euclid = register(
+  'euclid',
+  (pulses, steps, pat, rotation = 0) => _euclidWithSteps(pulses, steps, rotation, pat),
+  { patternify: false, optionalArgs: 1 },
+);
 
 /**
  * Like `euclidRot`, but the pulses, steps and rotation parameters are provided
@@ -206,6 +208,7 @@ export const bjork = register('bjork', function (euc, pat) {
  * Like `euclid`, but has an additional parameter for 'rotating' the resulting sequence.
  * @memberof Pattern.prototype
  * @name euclidRot
+ * @synonyms euclidrot
  * @tags temporal
  * @param {number} pulses the number of onsets/beats
  * @param {number} steps the number of steps to fill
@@ -227,19 +230,19 @@ export const { euclidrot, euclidRot } = register(
  *
  * A negative number of steps changes it into `euclid`.
  * @name euclidLegato
+ * @synonyms euclidlegato
  * @memberof Pattern.prototype
  * @tags temporal
  * @param {number} pulses the number of onsets/beats
  * @param {number} steps the number of steps to fill
- * @param rotation offset in steps
- * @param pat
+ * @param {number} [rotation=0] offset in steps
  * @example
  * note("c3").euclidLegato(3,8)
  */
-export const euclidLegato = register(
-  ['euclidLegato'],
-  (pulses, steps, pat) => _euclidWithSteps(pulses, steps, 0, pat, true),
-  { patternify: false },
+export const { euclidLegato, euclidlegato } = register(
+  ['euclidLegato', 'euclidlegato'],
+  (pulses, steps, pat, rotation = 0) => _euclidWithSteps(pulses, steps, rotation, pat, true),
+  { patternify: false, optionalArgs: 1 },
 );
 
 /**
@@ -249,6 +252,7 @@ export const euclidLegato = register(
  *
  * A negative number of steps changes it into `euclidRot`.
  * @name euclidLegatoRot
+ * @synonyms euclidlegatorot
  * @memberof Pattern.prototype
  * @tags temporal
  * @param {number} pulses the number of onsets/beats
@@ -257,8 +261,8 @@ export const euclidLegato = register(
  * @example
  * note("c3").euclidLegatoRot(3,5,2)
  */
-export const euclidLegatoRot = register(
-  ['euclidLegatoRot'],
+export const { euclidLegatoRot, euclidlegatorot } = register(
+  ['euclidLegatoRot', 'euclidlegatorot'],
   (pulses, steps, rotation, pat) => _euclidWithSteps(pulses, steps, rotation, pat, true),
   { patternify: false },
 );
