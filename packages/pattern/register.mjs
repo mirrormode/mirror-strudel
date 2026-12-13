@@ -66,12 +66,17 @@ export function register(name, func, config = {}, ...configArgs) {
 
   const arity = func.length;
 
-  const pfunc = patternify
-    ? makeJoinedPatternFunction(func, preserveSteps, join)
-    : makeUnjoinedPatternFunction(func, preserveSteps);
+  let pfunc = patternify ? makeJoinedPatternFunction(func, join) : makeUnjoinedPatternFunction(func);
 
-  // If there are patternified args, make a raw version.
-  const rawFunc = arity > 1 ? makeRawPatternFunction(func, preserveSteps) : undefined;
+  // Make a raw version
+  let rawFunc = arity > 1 ? func : undefined;
+
+  if (preserveSteps) {
+    pfunc = preservePatternSteps(pfunc);
+    if (rawFunc !== undefined) {
+      rawFunc = preservePatternSteps(rawFunc);
+    }
+  }
 
   // toplevel functions get curried as well as patternified
   // because pfunc uses spread args, we need to state the arity explicitly!
@@ -81,12 +86,12 @@ export function register(name, func, config = {}, ...configArgs) {
     const result = {};
     for (const alias of name) {
       checkNameIsNotPattern(alias);
-      assignToPrototype(alias, rawFunc, pfunc, curried, arity, preserveSteps);
+      assignToPrototype(alias, rawFunc, pfunc, curried, arity);
       result[alias] = curried;
     }
     return result;
   } else {
-    assignToPrototype(name, rawFunc, pfunc, curried, arity, preserveSteps);
+    assignToPrototype(name, rawFunc, pfunc, curried, arity);
     return curried;
   }
 }
@@ -120,17 +125,27 @@ function enforceArity(name, func, arity) {
   };
 }
 
-// Currently the pattern is passed in as the last argument to the registered callback.
-// This function is used to pluck that argument from the argument list in the relevant spots.
-// We may want to reorder the arguments in the future to put the pattern at the front
-// so we can support optional arguments.
-// This function serves as a singular spot to do that.
+function preservePatternSteps(func) {
+  return function (...args) {
+    const pat = getPatternFromArgs(args);
+    const result = func(...args);
+    result._steps = pat._steps;
+    return result;
+  };
+}
+
+// Get the pattern from the arguments.
+function getPatternFromArgs(args) {
+  return args[args.length - 1];
+}
+// Splits the pattern argument from the rest of the arguments.
+// It is the inverse of mergePatternWithArgs
 function splitPatternFromArgs(args) {
   return [args[args.length - 1], args.slice(0, -1)];
 }
 
-// Similarly, this function is used to combine pat with the arguments again.
-// It is the reverse of splitPatternFromArgs
+// Merge the pattern argument with the rest of the arguments.
+// It is the inverse of splitPatternFromArgs
 function mergePatternWithArgs(pat, args) {
   return [...args, pat];
 }
@@ -146,37 +161,19 @@ function curryPattern(func, arity) {
   return curry(wrapped, arity);
 }
 
-// Creates the raw version of the registered function.
-// The arguments are not reified, and the function is not joined.
-function makeRawPatternFunction(func, preserveSteps) {
-  return function (...rawArgs) {
-    const [pat, args] = splitPatternFromArgs(rawArgs);
-    const result = func(...mergePatternWithArgs(pat, args));
-    if (preserveSteps) {
-      result.setSteps(pat._steps);
-    }
-    return result;
-  };
-}
-
 // Creates an unjoined version of the registered function.
 // The arguments are reified, but the registered callback has the
 // responsibility of joining those patterns.
-function makeUnjoinedPatternFunction(func, preserveSteps) {
+function makeUnjoinedPatternFunction(func) {
   return function (...rawArgs) {
-    const [pat, args] = splitPatternFromArgs(rawArgs.map(reify));
-    const result = func(...mergePatternWithArgs(pat, args));
-    if (preserveSteps) {
-      result._steps = pat._steps;
-    }
-    return result;
+    return func(...rawArgs.map(reify));
   };
 }
 
 // Creates a joined version of the registered function.
 // The arguments are reified and then joined before their values
 // are passed on to the registered callback.
-function makeJoinedPatternFunction(func, preserveSteps, join) {
+function makeJoinedPatternFunction(func, join) {
   const arity = func.length;
 
   return function (...rawArgs) {
@@ -184,8 +181,10 @@ function makeJoinedPatternFunction(func, preserveSteps, join) {
     let result;
 
     if (arity === 1) {
+      // There is only one argument, so nothing needs to be done.
       result = func(pat);
     } else if (args.every((arg) => arg.__pure != undefined)) {
+      // All arguments have a pure value, so the function is called with those values directly.
       const pureArgs = args.map((arg) => arg.__pure);
       const pureLocs = args.filter((arg) => arg.__pure_loc).map((arg) => arg.__pure_loc);
       result = func(...mergePatternWithArgs(pat, pureArgs));
@@ -194,6 +193,7 @@ function makeJoinedPatternFunction(func, preserveSteps, join) {
         return { ...context, locations };
       });
     } else {
+      // At least one argument is a non-pure pattern, so the arguments must be joined.
       const [left, ...right] = args;
 
       let mapFn = (...mapFnArgs) => {
@@ -201,9 +201,6 @@ function makeJoinedPatternFunction(func, preserveSteps, join) {
       };
       mapFn = curry(mapFn, arity - 1);
       result = join(right.reduce((acc, p) => acc.appLeft(p), left.fmap(mapFn)));
-    }
-    if (preserveSteps) {
-      result._steps = pat._steps;
     }
     return result;
   };
