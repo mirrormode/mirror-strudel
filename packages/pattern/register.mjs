@@ -10,17 +10,40 @@ import { curry, throwUnknownArgs } from './util.mjs';
 
 export const strudelScope = {};
 
+// The register function takes a config object with named parameters as an argument.
+// For backwards compatibility with the old function signature, it also supports
+// specifying those old arguments as actual separate arguments.
+// The old signature looks like this:
+//
+//   `register(name, func, patternify, preserveSteps, join)`
+//
+// Because patternify is a boolean and the config is an object
+// we can easily disambiguate between the old and the new calling signature.
+//
+function parseConfigArguments(config, ...args) {
+  if (typeof config === 'object') {
+    return config;
+  } else {
+    return {
+      patternify: config,
+      preserveSteps: args[0],
+      join: args[1],
+    };
+  }
+}
+
 /**
  * Registers a new pattern method. The method is added to the Pattern class + the standalone function is returned from register.
  *
  * @tags functional
  * @param {string | string[]} name name of the function, or an array of names to be used as synonyms
- * @param {Function} func function with 1 or more params, where last is the current pattern
- * @param {object} config a config object with more configuration options for the registered function
+ * @param {Function} func function with 1 or more params, where the last is the current pattern
+ * @param {object} config an object with more options
  * @param {boolean} [config.patternify=true] defaults to true; if set to false, you will have more control over the arguments to `func` as they will be
- *   in their raw form and it will be up to you to patternify them and/or query them for values
- * @param {boolean} [config.preserveSteps=false]
- * @param {function(Pattern):Pattern} [config.join=(x) => x.innerJoin()]
+ *   in their raw pattern form and it will be up to you query them for values
+ * @param {boolean} [config.preserveSteps=false] copy the internal step count from the source pattern to the result
+ * @param {function(Pattern):Pattern} [config.join=(x) => x.innerJoin()] the join method used to flatten the pattern returned by `func`
+ * @param {*} configArgs used for backwards compatible calling signature: register(name, func, patternify, preserveSteps, join)
  * @returns {object}
  * @example
  * const vlpf = register('vlpf', (freq, pat) => {
@@ -29,9 +52,16 @@ export const strudelScope = {};
  * s("saw").seg(8).velocity(rand).vlpf(800)
  *
  */
-export function register(name, func, config = {}) {
+export function register(name, func, config = {}, ...configArgs) {
   checkNameIsNotPattern(name);
-  const { patternify = true, preserveSteps = false, join = (x) => x.innerJoin(), ...rest } = config;
+
+  const {
+    patternify = true,
+    preserveSteps = false,
+    join = (x) => x.innerJoin(),
+    ...rest
+  } = parseConfigArguments(config, ...configArgs);
+
   throwUnknownArgs(`register('${name}')`, rest);
 
   const arity = func.length;
