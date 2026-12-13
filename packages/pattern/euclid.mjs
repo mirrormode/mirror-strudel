@@ -68,11 +68,14 @@ export const bjorklund = function (ons, steps) {
  *
  * A negative number of steps changes it into `euclidLegato`.
  *
+ * An optional third parameter allows for 'rotating' the resulting sequence.
+ *
  * @memberof Pattern.prototype
  * @name euclid
  * @tags temporal
  * @param {number} pulses the number of onsets/beats
  * @param {number} steps the number of steps to fill
+ * @param {number} [rotation=0] offset in steps
  * @returns {Pattern}
  * @example
  * // The Cuban tresillo pattern.
@@ -80,7 +83,7 @@ export const bjorklund = function (ons, steps) {
  */
 
 /**
- * Like `euclid`, but has an additional parameter for 'rotating' the resulting sequence.
+ * Like `euclid`, but the parameter for 'rotating' the resulting sequence is required.
  * @memberof Pattern.prototype
  * @name euclidRot
  * @tags temporal
@@ -176,9 +179,13 @@ const _euclid = function (pulses, steps, rotation, pat) {
     .slow(cycles);
 };
 
-export const euclid = register('euclid', function (pulses, steps, pat) {
-  return _euclid(pulses, steps, 0, pat);
-});
+export const euclid = register(
+  'euclid',
+  function (pulses, steps, pat, rotation = 0) {
+    return _euclid(pulses, steps, rotation, pat);
+  },
+  { optionalArgs: 1 },
+);
 
 export const bjork = register('bjork', function (euc, pat) {
   if (!Array.isArray(euc)) {
@@ -202,15 +209,18 @@ export const { euclidrot, euclidRot } = register(['euclidrot', 'euclidRot'], fun
  * @tags temporal
  * @param {number} pulses the number of onsets/beats
  * @param {number} steps the number of steps to fill
- * @param rotation offset in steps
- * @param pat
+ * @param {number} [rotation=0] offset in steps
  * @example
  * note("c3").euclidLegato(3,8)
  */
 
-export const euclidLegato = register(['euclidLegato'], function (pulses, steps, pat) {
-  return _euclid(pulses, -steps, 0, pat);
-});
+export const { euclidLegato, euclidlegato } = register(
+  ['euclidLegato', 'euclidlegato'],
+  function (pulses, steps, pat, rotation = 0) {
+    return _euclid(pulses, -steps, rotation, pat);
+  },
+  { optionalArgs: 1 },
+);
 
 /**
  * Similar to `euclid`, but each pulse is held until the next pulse,
@@ -227,9 +237,12 @@ export const euclidLegato = register(['euclidLegato'], function (pulses, steps, 
  * @example
  * note("c3").euclidLegatoRot(3,5,2)
  */
-export const euclidLegatoRot = register(['euclidLegatoRot'], function (pulses, steps, rotation, pat) {
-  return _euclid(pulses, -steps, rotation, pat);
-});
+export const { euclidLegatoRot, euclidlegatorot } = register(
+  ['euclidLegatoRot', 'euclidlegatorot'],
+  function (pulses, steps, rotation, pat) {
+    return _euclid(pulses, -steps, rotation, pat);
+  },
+);
 
 /**
  * A 'euclid' variant with an additional parameter that morphs the resulting

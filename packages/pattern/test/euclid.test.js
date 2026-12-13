@@ -1,4 +1,4 @@
-import { bjorklund } from '../euclid.mjs';
+import { bjorklund, euclid, euclidLegato } from '../euclid.mjs';
 import { describe, expect, it } from 'vitest';
 import { fastcat } from '../composers.mjs';
 
@@ -28,6 +28,38 @@ describe('euclid', () => {
         .sort((a, b) => a.part.begin.sub(b.part.begin))
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '3/8 → 1/2: a', '5/8 → 3/4: a', '3/4 → 7/8: a']);
+  });
+  it('Accepts optional arguments', () => {
+    expect(
+      fastcat('a')
+        .euclid(3, 8, 2)
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '5/8 → 3/4: a']);
+    expect(
+      fastcat('a')
+        .euclid(5, 8, 2)
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '1/2 → 5/8: a', '5/8 → 3/4: a', '7/8 → 1/1: a']);
+  });
+  it('Can be curried without optional arguments', () => {
+    expect(
+      euclid(3)(8)(fastcat('a'))
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/8: a', '3/8 → 1/2: a', '3/4 → 7/8: a']);
+  });
+  it('Can be curried with optional arguments', () => {
+    expect(
+      euclid(3)(8)(2, fastcat('a'))
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '5/8 → 3/4: a']);
   });
   it('Can create euclidLegato using negative steps', () => {
     expect(
@@ -104,6 +136,38 @@ describe('euclidLegato', () => {
         .sort((a, b) => a.part.begin.sub(b.part.begin))
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/4: a', '1/4 → 3/8: a', '3/8 → 5/8: a', '5/8 → 3/4: a', '3/4 → 1/1: a']);
+  });
+  it('Accepts optional arguments', () => {
+    expect(
+      fastcat('a')
+        .euclidLegato(3, 8, 2)
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/4: a', '1/4 → 5/8: a', '5/8 → 1/1: a']);
+    expect(
+      fastcat('a')
+        .euclidLegato(5, 8, 2)
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/4: a', '1/4 → 1/2: a', '1/2 → 5/8: a', '5/8 → 7/8: a', '7/8 → 1/1: a']);
+  });
+  it('Can be curried without optional arguments', () => {
+    expect(
+      euclidLegato(3)(8)(fastcat('a'))
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 3/8: a', '3/8 → 3/4: a', '3/4 → 1/1: a']);
+  });
+  it('Can be curried with optional arguments', () => {
+    expect(
+      euclidLegato(3)(8)(2, fastcat('a'))
+        .firstCycle()
+        .sort((a, b) => a.part.begin.sub(b.part.begin))
+        .map((a) => a.showWhole(true)),
+    ).toStrictEqual(['0/1 → 1/4: a', '1/4 → 5/8: a', '5/8 → 1/1: a']);
   });
   it('Can create euclid using negative steps', () => {
     expect(
