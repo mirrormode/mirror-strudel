@@ -4,8 +4,10 @@ import cowsay from 'cowsay';
 import { createReadStream, existsSync } from 'fs';
 import { readdir } from 'fs/promises';
 import http from 'http';
-import { join, resolve, sep } from 'path';
+import { join, resolve, sep, basename } from 'path';
 import os from 'os';
+
+import { isNote, isNoteWithOctave } from '@strudel/core';
 
 const LOG = !!process.env.LOG || false;
 const PORT = process.env.PORT || 5432;
@@ -18,10 +20,11 @@ for (const arg of process.argv.slice(2)) {
   if (arg === '--json') args.json = true;
   if (arg === '--flat') args.flat = true;
   if (arg === '--dir') args.dir = process.argv[process.argv.indexOf(arg) + 1];
+  if (arg === '--pitched') args.withPitch = true;
 }
 
 const directory = resolve(args.dir || process.cwd());
-const banks = await getBanks(directory, args.flat);
+const banks = await getBanks(directory, args.flat, args.withPitch);
 
 // if --json, output banks and exit
 if (args.json) {
@@ -60,7 +63,11 @@ async function getFilesInDirectory(directory) {
   return files;
 }
 
-async function getBanks(directory, flat) {
+function pitchFromFile(file) {
+  return basename(file).split('.')[0];
+}
+
+async function getBanks(directory, flat = false, withPitch = false) {
   const banks = {};
   const files = await getFilesInDirectory(directory);
   directory = directory.split(sep).join('/');
@@ -74,6 +81,18 @@ async function getBanks(directory, flat) {
     banks[bank].push(subDir);
     return subDir;
   });
+
+  if (withPitch) {
+    for (const [key, bank] of Object.entries(banks)) {
+      if (banks[key].every((file) => isNoteWithOctave(pitchFromFile(file)))) {
+        banks[key] = banks[key].reduce((result, path) => {
+          const name = basename(path).split('.').at(0);
+          result[name] = path;
+          return result;
+        }, {});
+      }
+    }
+  }
   return banks;
 }
 
