@@ -559,8 +559,9 @@ export const debugAudiograph = async (argOptions = {}) => {
     // step 2: Load external modules
     ////////////////////////////////////////
 
-    const { default: mermaidModule } =
-      await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.mjs');
+    const { default: mermaidModule } = await import(
+      'https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.mjs'
+    );
     mermaid = mermaidModule;
 
     mermaid.initialize({
