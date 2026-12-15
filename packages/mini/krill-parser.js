@@ -1208,13 +1208,13 @@ function peg$parse(input, options) {
     }
     if (s1 !== peg$FAILED) {
       s2 = peg$parsews();
-      s3 = peg$parseslice_with_ops();
+      s3 = peg$parsesequence();
       if (s3 !== peg$FAILED) {
         s4 = peg$parsews();
         s5 = peg$parsecomma();
         if (s5 !== peg$FAILED) {
           s6 = peg$parsews();
-          s7 = peg$parseslice_with_ops();
+          s7 = peg$parsesequence();
           if (s7 !== peg$FAILED) {
             s8 = peg$parsews();
             s9 = peg$parsecomma();
@@ -1222,7 +1222,7 @@ function peg$parse(input, options) {
               s9 = null;
             }
             s10 = peg$parsews();
-            s11 = peg$parseslice_with_ops();
+            s11 = peg$parsesequence();
             if (s11 === peg$FAILED) {
               s11 = null;
             }
