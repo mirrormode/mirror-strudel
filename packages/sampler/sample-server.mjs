@@ -4,7 +4,7 @@ import cowsay from 'cowsay';
 import { createReadStream, existsSync } from 'fs';
 import { readdir } from 'fs/promises';
 import http from 'http';
-import { join, resolve, sep, basename } from 'path';
+import { join, resolve, sep, parse } from 'path';
 import os from 'os';
 
 import { isNote, isNoteWithOctave } from '@strudel/core';
@@ -63,8 +63,9 @@ async function getFilesInDirectory(directory) {
   return files;
 }
 
+// given a file like a3.wav or name-a3.wav, return the pitch value
 function pitchFromFile(file) {
-  return basename(file).split('.')[0];
+  return parse(file).name.split(/[- _]/).at(-1);
 }
 
 async function getBanks(directory, flat = false, withPitch = false) {
@@ -86,7 +87,7 @@ async function getBanks(directory, flat = false, withPitch = false) {
     for (const [key, bank] of Object.entries(banks)) {
       if (banks[key].every((file) => isNoteWithOctave(pitchFromFile(file)))) {
         banks[key] = banks[key].reduce((result, path) => {
-          const name = basename(path).split('.').at(0);
+          const name = pitchFromFile(path);
           result[name] = path;
           return result;
         }, {});
