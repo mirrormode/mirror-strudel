@@ -1212,39 +1212,35 @@ function peg$parse(input, options) {
       if (s3 !== peg$FAILED) {
         s4 = peg$parsews();
         s5 = peg$parsecomma();
-        if (s5 !== peg$FAILED) {
-          s6 = peg$parsews();
-          s7 = peg$parsesequence();
-          if (s7 !== peg$FAILED) {
-            s8 = peg$parsews();
-            s9 = peg$parsecomma();
-            if (s9 === peg$FAILED) {
-              s9 = null;
-            }
-            s10 = peg$parsews();
-            s11 = peg$parsesequence();
-            if (s11 === peg$FAILED) {
-              s11 = null;
-            }
-            s12 = peg$parsews();
-            if (input.charCodeAt(peg$currPos) === 41) {
-              s13 = peg$c15;
-              peg$currPos++;
-            } else {
-              s13 = peg$FAILED;
-              if (peg$silentFails === 0) { peg$fail(peg$e26); }
-            }
-            if (s13 !== peg$FAILED) {
-              peg$savedPos = s0;
-              s0 = peg$f10(s3, s7, s11);
-            } else {
-              peg$currPos = s0;
-              s0 = peg$FAILED;
-            }
-          } else {
-            peg$currPos = s0;
-            s0 = peg$FAILED;
-          }
+        if (s5 === peg$FAILED) {
+          s5 = null;
+        }
+        s6 = peg$parsews();
+        s7 = peg$parsesequence();
+        if (s7 === peg$FAILED) {
+          s7 = null;
+        }
+        s8 = peg$parsews();
+        s9 = peg$parsecomma();
+        if (s9 === peg$FAILED) {
+          s9 = null;
+        }
+        s10 = peg$parsews();
+        s11 = peg$parsesequence();
+        if (s11 === peg$FAILED) {
+          s11 = null;
+        }
+        s12 = peg$parsews();
+        if (input.charCodeAt(peg$currPos) === 41) {
+          s13 = peg$c15;
+          peg$currPos++;
+        } else {
+          s13 = peg$FAILED;
+          if (peg$silentFails === 0) { peg$fail(peg$e26); }
+        }
+        if (s13 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f10(s3, s7, s11);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;

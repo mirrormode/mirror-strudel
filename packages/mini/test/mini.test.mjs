@@ -106,6 +106,10 @@ describe('mini', () => {
       'a: 7/8 - 9/8',
     ]);
   });
+  it('supports seg', () => {
+    expect(minS('<a b>(2)*2')).toEqual(minS('a a b b'));
+    expect(minS('[a <b c>/2(1) a a]*4')).toEqual(minS('a b a a  a b a a  a c a a  a c a a'));
+  });
   it("reproduces Toussaint's example euclidean algorithms", () => {
     const checkEuclid = function (spec, target) {
       expect(minS(`x(${spec[0]},${spec[1]})`)).toEqual(minS(target));
