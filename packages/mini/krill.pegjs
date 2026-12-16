@@ -144,7 +144,7 @@ op_replicate = ws "!" a:number?
                 }
   }
 
-op_bjorklund = "(" ws p:sequence ws comma ws s:sequence ws comma? ws r:sequence? ws ")"
+op_bjorklund = "(" ws p:sequence ws comma? ws s:sequence? ws comma? ws r:sequence? ws ")"
   { return x => x.options_['ops'].push({ type_: "bjorklund", arguments_ :{ pulse: p, step:s, rotation:r }}) }
 
 op_slow = "/"a:slice
