@@ -84,6 +84,12 @@ describe('mini', () => {
   it('supports patterning euclidean rhythms', () => {
     expect(minS('[a(<3 5>, <8 16>)]*2')).toEqual(minS('a(3,8) a(5,16)'));
   });
+  it('supports operators on patterned euclidean rhythms', () => {
+    expect(minS('[a(<3 5>/2, <8 16>)]*4')).toEqual(minS('a(3,8) a(3,16) a(5,8) a(5,16)'));
+  });
+  it('supports sequenced euclidean rhythms', () => {
+    expect(minS('a(3 5,8 16)')).toEqual(minS('a([3 5],[8 16])'));
+  });
   it('supports inverted euclidean rhythms', () => {
     expect(minS('a(-3, 8)')).toEqual(['a: 1/8 - 1/4', 'a: 1/4 - 3/8', 'a: 1/2 - 5/8', 'a: 5/8 - 3/4', 'a: 7/8 - 1']);
   });
