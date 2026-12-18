@@ -15,4 +15,3 @@ body:
       options:
         - label: I have read Strudel's [post-AI policy](https://codeberg.org/uzu/strudel/src/branch/main/POLICY.md#post-ai-humane-policy-for-live-coding-development) and have followed it
           required: true
-
