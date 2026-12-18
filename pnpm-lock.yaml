@@ -589,6 +589,9 @@ importers:
 
   packages/sampler:
     dependencies:
+      '@strudel/core':
+        specifier: workspace:*
+        version: link:../core
       cowsay:
         specifier: ^1.6.0
         version: 1.6.0

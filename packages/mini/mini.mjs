@@ -34,10 +34,14 @@ const applyOptions = (parent, enter) => (pat, i) => {
           break;
         }
         case 'bjorklund': {
-          if (op.arguments_.rotation) {
-            pat = pat.euclidRot(enter(op.arguments_.pulse), enter(op.arguments_.step), enter(op.arguments_.rotation));
+          if (op.arguments_.step) {
+            if (op.arguments_.rotation) {
+              pat = pat.euclidRot(enter(op.arguments_.pulse), enter(op.arguments_.step), enter(op.arguments_.rotation));
+            } else {
+              pat = pat.euclid(enter(op.arguments_.pulse), enter(op.arguments_.step));
+            }
           } else {
-            pat = pat.euclid(enter(op.arguments_.pulse), enter(op.arguments_.step));
+            pat = pat.seg(enter(op.arguments_.pulse));
           }
           break;
         }
@@ -210,7 +214,7 @@ export const getLeafLocation = (code, leaf, globalOffset = 0) => {
  * @param {string} code
  * @param {number} start
  * @param {string} userCode
- * @returns {Pattern}
+ * @returns {*} AST
  */
 export const mini2ast = (code, start = 0, userCode = code) => {
   try {
