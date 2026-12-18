@@ -208,7 +208,7 @@ Or repeat many times:
 
 You can also write `c!` instead of `c!2`, `c!!` instead of `c!3` and so on.
 
-## `*`  to increase tempo
+## `*` to increase tempo
 
 Use `*` to play something multiple times while keeping the original length:
 
@@ -415,13 +415,16 @@ For instance, `rim(3,8,1)` is `[- rim - - rim - - rim]`
 
 When the first number is negative, the pattern is inverted, so these are equivalent:
 
-
 <MiniRepl client:idle tune={`$: sound("rim(-3, 8)")\n$: sound("- rim rim - rim rim - rim")`} cpm={150 / 4} />
 
 When the second number is negative, the notes become legato, so these are equivalent:
 
-<MiniRepl client:idle tune={`$: note("c(3, -8)").dec(0.5) // compare with c(3, 8)
-$: note("c@@ c@@ c@").dec(0.5)`} cpm={150 / 4} />
+<MiniRepl
+  client:idle
+  tune={`$: note("c(3, -8)").dec(0.5) // compare with c(3, 8)
+$: note("c@@ c@@ c@").dec(0.5)`}
+  cpm={150 / 4}
+/>
 
 When the first number is larger than the second, the pattern stretches over multiple cycles to accommodate the number of hits, so these are equivalent:
 
