@@ -69,6 +69,9 @@ module.exports = {
               },
               code: {
                 color: 'var(--foreground) !important',
+                backgroundColor: 'var(--lineHighlight)',
+                padding: '3px 5px',
+                borderRadius: '3px',
               },
             },
           },
