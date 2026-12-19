@@ -370,7 +370,7 @@ export function base64ToUnicode(base64String) {
  * @returns {string}
  */
 export async function code2hash(code) {
-  console.log('original',code)
+  //console.log('original',code)
   // Compress the script and encode it with base64url
   const encoded = new TextEncoder().encode(code);
   //console.log('encoded',encoded);
@@ -383,7 +383,7 @@ export async function code2hash(code) {
   //console.log('compressed',compressed);
 
   const baseurled = base64urlencode(compressed);
-  console.log('baseurled',baseurled);
+  //console.log('baseurled',baseurled);
 
   return '~' + baseurled;
 
