@@ -594,6 +594,11 @@ export const morse = stepRegister('morse', function (amount, pat) {
   }
   const n = pat._steps;
 
+  //algorithm only works for n > 0
+  if (n.lte(0)) {
+    return pat;
+  }
+
   //the i-th step is the sum of the digits of i in base n
   const sumDigitsModN = (i) => {
     let sum = 0;
