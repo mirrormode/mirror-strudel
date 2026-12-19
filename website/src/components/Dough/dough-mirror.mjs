@@ -25,7 +25,7 @@ if (typeof window !== 'undefined') {
   try {
     const codeParam = window.location.href.split('#')[1] || '';
     if (codeParam) {
-      const codeFromHash = hash2code(codeParam);
+      const codeFromHash = await hash2code(codeParam);
       code.set(codeFromHash);
     }
   } catch (err) {
@@ -77,7 +77,7 @@ export class DoughMirror {
     this.flash();
     await this.prebaked;
     const { miniLocations } = await this.repl.evaluate(this.code);
-    window.location.hash = '#' + code2hash(this.code);
+    window.location.hash = '#' + (await code2hash(this.code));
     updateMiniLocations(this.editor, miniLocations);
   }
   stop() {

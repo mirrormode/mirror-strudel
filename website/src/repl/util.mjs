@@ -7,7 +7,6 @@ import './Repl.css';
 import { createClient } from '@supabase/supabase-js';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { $featuredPatterns } from '@src/user_pattern_utils.mjs';
-import { decode as base64urldecode } from 'base64url-universal';
 
 const { setVersionDefaults } = strudelWebaudio;
 const { code2hash, errorLogger, evalScope, hash2code, logger } = strudelCore;
@@ -38,38 +37,6 @@ export async function initCode() {
     const hash = initialUrl.split('?')[1]?.split('#')?.[0]?.split('&')[0];
     const codeParam = window.location.href.split('#')[1] || '';
     if (codeParam) {
-      if (codeParam[0] === '~') {
-        // Encoded using base64url and compressed
-        const baseurled = codeParam.substring(1);
-        //console.log('baseurled', baseurled);
-        const compressed = base64urldecode(baseurled);
-        //console.log('compressed', compressed);
-
-        const cs = new DecompressionStream('deflate');
-        const writer = cs.writable.getWriter();
-        writer.write(compressed);
-        writer.close();
-        const encoded = await new Response(cs.readable).arrayBuffer();
-        //console.log('encoded', encoded);
-
-        const decoded = new TextDecoder().decode(encoded);
-        //console.log('decoded', decoded);
-        return decoded;
-      }
-      if (codeParam[0] === '_') {
-        const url = decodeURIComponent(codeParam.substring(1));
-        try {
-          const response = await fetch(url);
-          if (!response.ok) {
-            throw new Error(`Response status: ${response.status}`);
-          }
-          console.log('Response', response);
-          return await response.text();
-        } catch (error) {
-          return `/* ERROR LOADING SCRIPT. ${error.message} */`;
-        }
-      }
-
       // looking like https://strudel.cc/#ImMzIGUzIg%3D%3D (hash length depends on code length)
       return hash2code(codeParam);
     } else if (hash) {
@@ -209,7 +176,7 @@ export function confirmAndReloadPage(onSuccess) {
 
 export async function shareCode(codeToShare) {
   try {
-    const hash = '#' + code2hash(codeToShare);
+    const hash = '#' + (await code2hash(codeToShare));
     const shareUrl = window.location.origin + window.location.pathname + hash;
     if (isTauri()) {
       await writeText(shareUrl);

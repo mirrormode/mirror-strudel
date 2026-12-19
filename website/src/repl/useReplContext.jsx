@@ -38,7 +38,6 @@ import { getRandomTune, initCode, loadModules, shareCode } from './util.mjs';
 import './Repl.css';
 import { setInterval, clearInterval } from 'worker-timers';
 import { getMetadata } from '../metadata_parser';
-import { encode as base64urlencode } from 'base64url-universal';
 import { debugAudiograph } from './audiograph';
 
 const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
@@ -113,20 +112,7 @@ export function useReplContext() {
 
         setLatestCode(code);
         try {
-          // Compress the script and encode it with base64url
-          const encoded = new TextEncoder().encode(code);
-          //console.log('encoded',encoded);
-
-          const cs = new CompressionStream('deflate');
-          const writer = cs.writable.getWriter();
-          writer.write(encoded);
-          writer.close();
-          const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
-          //console.log('compressed',compressed);
-
-          const baseurled = base64urlencode(compressed);
-          //console.log('baseurled',baseurled);
-          window.location.hash = '#~' + baseurled;
+          window.location.hash = '#' + (await code2hash(code));
         } catch (e) {
           console.warn('[useReplContext] Failed to update hash:', e.message);
         }
