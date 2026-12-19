@@ -170,10 +170,16 @@ function makeUnjoinedPatternFunction(func) {
   };
 }
 
-// Creates a joined version of the registered function.
-// The arguments are reified and then joined before their values
-// are passed on to the registered callback.
-function makeJoinedPatternFunction(func, join) {
+/**
+ * Creates a joined version of the registered function.
+ * The arguments are reified and then joined before their values
+ * are passed on to the registered callback.
+ *
+ * @param {Function} func a callback with a set number of arguments, where the last argument is the pattern to apply it to
+ * @param {Function} join the function used to join the results returned by `func`
+ * @returns {Pattern}
+ */
+export function makeJoinedPatternFunction(func, join) {
   const arity = func.length;
 
   return function (...rawArgs) {
