@@ -5,6 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { getPerformanceTimeSeconds, logger, silence } from '@strudel/core';
+import { code2hash } from '@src/hashing.mjs';
 import { getDrawContext } from '@strudel/draw';
 import { transpiler, evaluate } from '@strudel/transpiler';
 import {
@@ -17,7 +18,7 @@ import {
   resetDefaults,
   initAudio,
 } from '@strudel/webaudio';
-import { setVersionDefaultsFrom, code2hash } from './util.mjs';
+import { setVersionDefaultsFrom } from './util.mjs';
 import { StrudelMirror, defaultSettings } from '@strudel/codemirror';
 import { clearHydra } from '@strudel/hydra';
 import { useCallback, useEffect, useRef, useState } from 'react';

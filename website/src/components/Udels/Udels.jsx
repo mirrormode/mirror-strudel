@@ -1,4 +1,4 @@
-import { code2hash } from './util.mjs';
+import { code2hash } from '@src/hashing.mjs';
 
 import { UdelFrame } from './UdelFrame';
 import { useState } from 'react';

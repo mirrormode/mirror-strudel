@@ -10,7 +10,7 @@ import {
   highlightMiniLocations,
 } from '@strudel/codemirror';
 import { evalScope } from '@strudel/core';
-import { hash2code, code2hash } from './utils.mjs';
+import { code2hash, hash2code } from '@src/hashing.mjs';
 import { Framer } from '@strudel/draw';
 import { persistentAtom } from '@nanostores/persistent';
 import { DoughRepl } from './dough-repl.mjs';
