@@ -549,13 +549,13 @@ export const drop = stepRegister('drop', function (i, pat) {
 export const at = stepRegister('at', function (i, pat) {
   //Has to be a stepwise pattern
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
   const n = pat._steps;
 
   //pattern with 0 or less steps always returns nothing
   if (n.lte(0)) {
-    return nothing;
+    return pat;
   }
 
   //adding n to support negative numbers (-1 = n-1)
@@ -569,7 +569,7 @@ export const at = stepRegister('at', function (i, pat) {
 
 /**
  * Returns a pattern with the amount of steps.
- * Uses {@link Pattern.at} to pick the step of the {@link Pattern} based on the [Prouhet–Thue–Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
+ * Uses {@link Pattern.at} to pick the step of the {@link Pattern} based on the [Prouhet‐Thue‐Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
  *
  * The longer the sequence the more "random" it becomes.
  *
@@ -590,7 +590,7 @@ export const at = stepRegister('at', function (i, pat) {
 export const morse = stepRegister('morse', function (amount, pat) {
   //Has to be a stepwise pattern
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
   const n = pat._steps;
 
