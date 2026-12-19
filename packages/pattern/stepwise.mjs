@@ -452,8 +452,10 @@ export const steplate = register(
 /**
  * *Experimental*
  *
- * Takes the given number of steps from a pattern (dropping the rest).
- * A positive number will take steps from the start of a pattern, and a negative number from the end.
+ * Takes the given number of steps from a {@link Pattern} (dropping the rest).
+ * A positive number will take steps from the start of a {@link Pattern}, and a negative number from the end.
+ *
+ * Can be used with {@link Pattern.drop} for a stepwise slice, or {@link Pattern.at} for a single step.
  * @tags stepwise
  * @name take
  * @memberof Pattern.prototype
@@ -499,8 +501,10 @@ export const take = stepRegister('take', function (i, pat) {
 /**
  * *Experimental*
  *
- * Drops the given number of steps from a pattern.
- * A positive number will drop steps from the start of a pattern, and a negative number from the end.
+ * Drops the given number of steps from a {@link Pattern}.
+ * A positive number will drop steps from the start of a {@link Pattern}, and a negative number from the end.
+ *
+ * Can be used with {@link Pattern.take} for a stepwise slice.
  * @name drop
  * @tags stepwise
  * @returns {Pattern}
@@ -524,6 +528,84 @@ export const drop = stepRegister('drop', function (i, pat) {
     return pat.take(pat._steps.add(i));
   }
   return pat.take(Fraction(0).sub(pat._steps.sub(i)));
+});
+
+/**
+ * *Experimental*
+ *
+ * Returns a single step of the {@link Pattern}. Similar to how you migh use `array[n]` to get the n-th element.
+ *
+ * The index will just loop around:
+ * `"bd hh cp ~".at(1)` returns `hh`. But so does `"bd hh cp ~".at(-3)` and `"bd hh cp ~".at(5)`
+ *
+ * Similar to {@link Pattern.pick} but selects stepwise. Use {@link Pattern.drop} and {@link Pattern.take} to take more then one step at once.
+ * @name at
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * "bd hh cp ~".at("0 1 2 3 -1 -2 -3 -4").sound()
+ */
+export const at = stepRegister('at', function (i, pat) {
+  //Has to be a stepwise pattern
+  if (!pat.hasSteps) {
+    return nothing;
+  }
+  const n = pat._steps;
+
+  //pattern with 0 or less steps always returns nothing
+  if (n.lte(0)) {
+    return nothing;
+  }
+
+  //adding n to support negative numbers (-1 = n-1)
+  i = Fraction(i);
+  const start = i.mod(n).add(n).mod(n).div(n);
+  const end = i.mod(n).add(n).mod(n).add(1).div(n);
+
+  //taking the slice out of the pie
+  return pat.zoom(start, end);
+});
+
+/**
+ * Returns a pattern with the amount of steps.
+ * Uses {@link Pattern.at} to pick the step of the {@link Pattern} based on the [Prouhet–Thue–Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
+ *
+ * The longer the sequence the more "random" it becomes.
+ *
+ * @name morse
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @param {number} amount of steps of the new pattern
+ * @example
+ * "bd hh cp [~ hh]".morse(4).sound() //nothing changes: "bd hh cp [~ hh]"
+ * @example
+ * "bd hh cp [~ hh]".morse(8).sound() //"bd hh cp hh hh cp [~ hh] bd"
+ * @example
+ * "bd hh cp [~ hh]".morse(12).sound() //"bd hh cp hh hh cp [~ hh] bd cp [~ hh] bd hh"
+ * @example
+ * "bd hh cp [~ hh]".morse(64).sound()
+ */
+export const morse = stepRegister('morse', function (amount, pat) {
+  //Has to be a stepwise pattern
+  if (!pat.hasSteps) {
+    return nothing;
+  }
+  const n = pat._steps;
+
+  //the i-th step is the sum of the digits of i in base n
+  const sumDigitsModN = (i) => {
+    let sum = 0;
+    let x = Math.floor(i);
+    while (x > 0) {
+      sum += x % n;
+      x = Math.floor(x / n);
+    }
+    return sum % n;
+  };
+
+  return seq(Array.from({ length: amount }, (_, i) => pat.at(sumDigitsModN(i)))).pace(n);
 });
 
 /**
