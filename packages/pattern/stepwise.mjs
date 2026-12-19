@@ -11,7 +11,7 @@ import { uniqsortr, pairs, removeUndefineds } from './util.mjs';
 import { Pattern } from './pattern.mjs';
 import { reify, gap, silence, nothing } from './atoms.mjs';
 import { register } from './register.mjs';
-import { fastcat, slowcat, stack, sequence } from './composers.mjs';
+import { fastcat, slowcat, stack, sequence, seq } from './composers.mjs';
 import { late, early } from './time-structure.mjs';
 
 // Like register, but defaults to stepJoin
@@ -581,9 +581,9 @@ export const at = stepRegister('at', function (i, pat) {
  * @example
  * "bd hh cp [~ hh]".morse(4).sound() //nothing changes: "bd hh cp [~ hh]"
  * @example
- * "bd hh cp [~ hh]".morse(8).sound() //"bd hh cp hh hh cp [~ hh] bd"
+ * "bd hh cp [~ hh]".morse(8).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd"
  * @example
- * "bd hh cp [~ hh]".morse(12).sound() //"bd hh cp hh hh cp [~ hh] bd cp [~ hh] bd hh"
+ * "bd hh cp [~ hh]".morse(12).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh"
  * @example
  * "bd hh cp [~ hh]".morse(64).sound()
  */
