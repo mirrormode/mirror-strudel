@@ -472,7 +472,7 @@ export const steplate = register(
  */
 export const take = stepRegister('take', function (i, pat) {
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
   if (pat._steps.lte(0)) {
     return nothing;
@@ -520,7 +520,7 @@ export const take = stepRegister('take', function (i, pat) {
  */
 export const drop = stepRegister('drop', function (i, pat) {
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
 
   i = Fraction(i);
