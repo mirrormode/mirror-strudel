@@ -11,7 +11,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { silence } from './atoms.mjs';
-import { register } from './register.mjs';
+import { makeJoinedPatternFunction, register } from './register.mjs';
 import { timeCat } from './stepwise.mjs';
 import { _morph } from './time-structure.mjs';
 import { fastcat } from './composers.mjs';
@@ -44,15 +44,19 @@ const _bjorklund = function (n, x) {
   return Math.min(ons, offs) <= 1 ? [n, x] : _bjorklund(...(ons > offs ? left(n, x) : right(n, x)));
 };
 
-export const bjorklund = function (ons, steps) {
-  const inverted = ons < 0;
+export const bjorklund = function (ons, steps, rotation = 0) {
+  const invert = ons < 0;
   const absOns = Math.abs(ons);
   const offs = steps - absOns;
   const ones = Array(absOns).fill([1]);
   const zeros = Array(offs).fill([0]);
   const result = _bjorklund([absOns, offs], [ones, zeros]);
   const pattern = result[1][0].flat().concat(result[1][1].flat());
-  return inverted ? pattern.map((x) => 1 - x) : pattern;
+  const inverted = invert ? pattern.map((x) => 1 - x) : pattern;
+  if (rotation) {
+    return rotate(inverted, -rotation);
+  }
+  return inverted;
 };
 
 /**
@@ -138,16 +142,8 @@ export const bjorklund = function (ons, steps) {
  * note("c3").euclidRot(13,24,5)
  */
 
-const _euclidRot = function (pulses, steps, rotation) {
-  const b = bjorklund(pulses, steps);
-  if (rotation) {
-    return rotate(b, -rotation);
-  }
-  return b;
-};
-
 const _euclidLegato = function (pulses, steps, rotation, pat) {
-  let bin_pat = _euclidRot(pulses, steps, 0);
+  let bin_pat = bjorklund(pulses, steps, 0);
   // Because the `gapless` algorithm logic assumes the first entry in bin_pat is a 1,
   // we rotate the pattern so the first onset is at the start.
   const firstOnset = bin_pat.indexOf(1);
@@ -161,6 +157,7 @@ const _euclidLegato = function (pulses, steps, rotation, pat) {
   return pat.struct(timeCat(...gapless).late(Fraction(rotation + firstOnset).div(steps)));
 };
 
+// Internal euclid function that uses pure values
 const _euclid = function (pulses, steps, rotation, pat) {
   if (steps === 0 || pulses === 0) {
     return silence;
@@ -172,12 +169,27 @@ const _euclid = function (pulses, steps, rotation, pat) {
   }
   return pat
     .fast(cycles)
-    .struct(fastcat(..._euclidRot(pulses, totalSteps, rotation)))
+    .struct(fastcat(...bjorklund(pulses, totalSteps, rotation)))
     .slow(cycles);
 };
 
-export const euclid = register('euclid', function (pulses, steps, pat) {
-  return _euclid(pulses, steps, 0, pat);
+// Internal euclid function that uses pattern values
+const _joinedEuclid = makeJoinedPatternFunction(_euclid, (x) => x.innerJoin());
+
+// Internal euclid function that properly applies the internal step count of the pattern where possible
+const _euclidWithSteps = function (pulses, steps, rotation, pat, negateSteps = false) {
+  // A negative step count swaps between normal and legato euclid.
+  // To preserve the `steps.__pure` value we can't call `.mul(-1)` earlier,
+  // so we use an additional boolean arg instead.
+  const result = _joinedEuclid(pulses, negateSteps ? steps.mul(-1) : steps, rotation, pat);
+  if (steps.__pure !== undefined) {
+    result._steps = Math.abs(steps.__pure);
+  }
+  return result;
+};
+
+export const euclid = register('euclid', (pulses, steps, pat) => _euclidWithSteps(pulses, steps, 0, pat), {
+  patternify: false,
 });
 
 export const bjork = register('bjork', function (euc, pat) {
@@ -188,9 +200,11 @@ export const bjork = register('bjork', function (euc, pat) {
   return _euclid(pulses, steps, rot, pat);
 });
 
-export const { euclidrot, euclidRot } = register(['euclidrot', 'euclidRot'], function (pulses, steps, rotation, pat) {
-  return _euclid(pulses, steps, rotation, pat);
-});
+export const { euclidrot, euclidRot } = register(
+  ['euclidrot', 'euclidRot'],
+  (pulses, steps, rotation, pat) => _euclidWithSteps(pulses, steps, rotation, pat),
+  { patternify: false },
+);
 
 /**
  * Similar to `euclid`, but each pulse is held until the next pulse,
@@ -208,9 +222,11 @@ export const { euclidrot, euclidRot } = register(['euclidrot', 'euclidRot'], fun
  * note("c3").euclidLegato(3,8)
  */
 
-export const euclidLegato = register(['euclidLegato'], function (pulses, steps, pat) {
-  return _euclid(pulses, -steps, 0, pat);
-});
+export const euclidLegato = register(
+  ['euclidLegato'],
+  (pulses, steps, pat) => _euclidWithSteps(pulses, steps, 0, pat, true),
+  { patternify: false },
+);
 
 /**
  * Similar to `euclid`, but each pulse is held until the next pulse,
@@ -227,9 +243,11 @@ export const euclidLegato = register(['euclidLegato'], function (pulses, steps, 
  * @example
  * note("c3").euclidLegatoRot(3,5,2)
  */
-export const euclidLegatoRot = register(['euclidLegatoRot'], function (pulses, steps, rotation, pat) {
-  return _euclid(pulses, -steps, rotation, pat);
-});
+export const euclidLegatoRot = register(
+  ['euclidLegatoRot'],
+  (pulses, steps, rotation, pat) => _euclidWithSteps(pulses, steps, rotation, pat, true),
+  { patternify: false },
+);
 
 /**
  * A 'euclid' variant with an additional parameter that morphs the resulting
@@ -250,7 +268,21 @@ export const euclidLegatoRot = register(['euclidLegatoRot'], function (pulses, s
  * sound("hh").euclidish(7,12,sine.slow(8))
  * .pan(sine.slow(8))
  */
-export const { euclidish, eish } = register(['euclidish', 'eish'], function (pulses, steps, perc, pat) {
-  const morphed = _morph(bjorklund(pulses, steps), new Array(pulses).fill(1), perc);
-  return pat.struct(morphed).setSteps(steps);
-});
+export const { euclidish, eish } = register(
+  ['euclidish', 'eish'],
+  function (pulses, steps, perc, pat) {
+    const result = _euclidishJoined(pulses, steps, perc, pat);
+    if (steps.__pure !== undefined) {
+      result._steps = Math.abs(steps.__pure);
+    }
+    return result;
+  },
+  { patternify: false },
+);
+const _euclidishJoined = makeJoinedPatternFunction(
+  function (pulses, steps, perc, pat) {
+    const morphed = _morph(bjorklund(pulses, steps), new Array(pulses).fill(1), perc);
+    return pat.struct(morphed).setSteps(steps);
+  },
+  (x) => x.innerJoin(),
+);
