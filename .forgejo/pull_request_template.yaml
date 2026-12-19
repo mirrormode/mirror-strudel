@@ -1,0 +1,17 @@
+name: Pull request
+about: Submit changes to this project
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      placeholder: Leave a comment
+    validations:
+      required: true
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Contributor policy
+      options:
+        - label: I have read Strudel's [post-AI policy](https://codeberg.org/uzu/strudel/src/branch/main/POLICY.md#post-ai-humane-policy-for-live-coding-development) and have followed it
+          required: true
