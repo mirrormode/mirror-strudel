@@ -573,21 +573,22 @@ export const at = stepRegister('at', function (i, pat) {
  *
  * The longer the sequence the more "random" it becomes.
  *
- * @name morse
+ * @name norgard
  * @tags stepwise
+ * @synonyms thueMorse, thue
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @param {number} amount of steps of the new pattern
  * @example
- * "bd hh cp [~ hh]".morse(4).sound() //nothing changes: "bd hh cp [~ hh]"
+ * "bd hh cp [~ hh]".norgard(4).sound() //nothing changes: "bd hh cp [~ hh]"
  * @example
- * "bd hh cp [~ hh]".morse(8).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd"
+ * "bd hh cp [~ hh]".norgard(8).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd"
  * @example
- * "bd hh cp [~ hh]".morse(12).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh"
+ * "bd hh cp [~ hh]".norgard(12).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh"
  * @example
- * "bd hh cp [~ hh]".morse(64).sound()
+ * "bd hh cp [~ hh]".norgard(64).sound()
  */
-export const morse = stepRegister('morse', function (amount, pat) {
+export const norgard = stepRegister(['norgard', 'thue', 'thueMorse'], function (amount, pat) {
   //Has to be a stepwise pattern
   if (!pat.hasSteps) {
     return pat;
