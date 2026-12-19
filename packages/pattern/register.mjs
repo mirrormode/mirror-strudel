@@ -125,6 +125,7 @@ function enforceArity(name, func, arity) {
   };
 }
 
+// Preserves the internal step count from the source pattern to the result
 function preservePatternSteps(func) {
   return function (...args) {
     const pat = getPatternFromArgs(args);
