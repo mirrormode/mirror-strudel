@@ -68,7 +68,7 @@ export function WelcomeTab({ context }) {
         <a href="https://opencollective.com/tidalcycles" target="_blank">
           support this project
         </a>{' '}
-        to ensure ongoing development 💖
+         to ensure ongoing development 💖
       </p>
     </div>
   );
