@@ -1,4 +1,4 @@
-import { code2hash } from '@strudel/core';
+import { code2hash } from './util.mjs';
 
 import { UdelFrame } from './UdelFrame';
 import { useState } from 'react';
