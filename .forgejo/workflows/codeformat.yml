@@ -26,13 +26,13 @@ jobs:
 
       - name: Format and commit
         run: |
+          git config user.name "auto-formatter"
+          git config user.email "forgejo-action@strudel.cc"
           pnpm run codeformat
           git add -u
-          if git diff --quiet; then
+          if git diff --cached --quiet; then
             echo "Formatted correctly!"
             exit 0
           fi
-          git config user.name "auto-formatter"
-          git config user.email "forgejo-action@strudel.cc"
           git commit -m "formatting (pnpm run codeformat)"
           git push origin "HEAD:refs/heads/${{ github.ref_name }}"
