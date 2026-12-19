@@ -8,257 +8,496 @@ import { JsDoc } from '../../docs/JsDoc';
 
 # Mini-notation
 
-Just like [Tidal Cycles](https://tidalcycles.org/), Strudel uses a so called "Mini-Notation", which is a custom language that is designed for writing rhythmic patterns using little amounts of text.
+Just like [Tidal Cycles](https://tidalcycles.org/), Strudel uses a so called "mini-notation", which is a custom language that is designed for writing rhythmic patterns using small amounts of text.
 
-## Note
+This page is a reference explaining the entirety of the mini-notation syntax.
+If you are just getting started with Strudel, you can learn the basics of the mini-notation in a more practical manner in the [workshop](/workshop/first-sounds).
+This page is meant to serve as a detailed reference for deeply understanding mini-notation and its edge cases.
 
-This page just explains the entirety of the Mini-Notation syntax.
-If you are just getting started with Strudel, you can learn the basics of the Mini-Notation in a more practical manner in the [workshop](/workshop/first-sounds).
-After that, you can come back here if you want to understand every little detail.
-
-## Example
-
-Before diving deeper into the details, here is a flavour of how the Mini-Notation looks like:
+The examples here mostly use patterns with `sound` or `note` for simplicity,
+but remember that the power of Strudel comes from the fact that any property can be patterned:
 
 <MiniRepl
   client:idle
-  tune={`note(\`<
-[e5 [b4 c5] d5 [c5 b4]]
-[a4 [a4 c5] e5 [d5 c5]]
-[b4 [~ c5] d5 e5]
-[c5 a4 a4 ~]
-[[~ d5] [~ f5] a5 [g5 f5]]
-[e5 [~ c5] e5 [d5 c5]]
-[b4 [b4 c5] d5 e5]
-[c5 a4 a4 ~]
-,
-[[e2 e3]*4]
-[[a2 a3]*4]
-[[g#2 g#3]*2 [e2 e3]*2]
-[a2 a3 a2 a3 a2 a3 b1 c2]
-[[d2 d3]*4]
-[[c2 c3]*4]
-[[b1 b2]*2 [e2 e3]*2]
-[[a1 a2]*4]
->\`)`}
+  tune={`
+n("[7 <6 5 4 <3 2>>]*4").scale("G:<major mixolydian>")
+.scaleTranspose("<0 1 5!2>")
+.sound("piano@3 sine")
+.vib("<0 0 0 4>")
+.room("<0 0.3 0.6 1>/4")`}
+  cpm={150 / 4}
 />
 
-## Mini Notation Format
+## Basics
 
-The snippet above is enclosed in backticks (`), which allows you to write multi-line strings.
+Unlike in JavaScript, single quotes and double quotes mean different things.
+Double quotes `"x"` are used for patterns and single quotes `'x'` are reserved for string literals, used for instance by the `samples()` function.
+Backticks `\`x\`` allow you to write multi-line patterns.
 
-You can also use regular double quotes (`"`) for single line mini-notation, as we have done already.
+The distinction exists because Strudel works by pre-processing the patterns into regular JavaScript, and it needs to know which strings should be interpreted as patterns and converted, and which are just plain old strings.
 
-If you do just want to get a regular string that is _not_ parsed as mini-notation, use single quotes (`'`).
+To concatenate events, separate them with a space:
 
-## Sequences of events in a cycle
+<MiniRepl client:idle tune={`sound("bd sd")`} cpm={150 / 4} />
 
-We can play more notes by separating them with spaces:
+_Throughout this page, we will be using the term "event".
+Internally, Strudel uses "[hap](/learn/faq/#what-is-a-hap)" instead, to avoid conflict with the [JavaScript notion of events](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)._
 
-<MiniRepl client:idle tune={`note("c e g b")`} punchcard />
+The pattern lasts one cycle no matter how many events it contains.
+That means adding more events makes them play faster:
 
-Here, those four notes are squashed into one cycle, so each note is a quarter second long.
-Try adding or removing notes and notice how the tempo changes!
+<MiniRepl client:idle tune={`sound("oh hh hh hh")`} cpm={150 / 4} />
 
-<MiniRepl client:idle tune={`note("c d e f g a b")`} punchcard />
+This also makes it easy to use unusual time signatures, here 5/4:
 
-Note that the overall duration of time does not change, and instead each note length decreases.
-This is a key idea, as it illustrates the 'Cycle' in TidalCycles!
+<MiniRepl client:idle tune={`sound("bd hh sd hh hh")`} cpm={150 / 4} />
 
-Each space-separated note in this sequence is an _event_.
-The time duration of each event is based on the speed or tempo of the cycle, and how many events are present.
-Taking the two examples above, we have four and eight events respectively, and since they have the same cycle duration, they each have to fit their events inside the same amount of time.
+## `-~` for rests
 
-This is perhaps counter-intuitive if you are used to adding notes in a sequencer or piano roll and the overall length increasing.
-But, it will begin to make sense as we go through more elements of mini-notation.
+You can use `-` or `~` to add a rest where nothing plays. The two are equivalent.
 
-## Multiplication
+<MiniRepl client:idle tune={`sound("bd - - sd bd - sd -")`} cpm={150 / 4} />
 
-A sequence can be sped up by multiplying it by a number using the asterisk symbol (`*`):
+## `[]` to group
 
-<MiniRepl client:idle tune={`note("[e5 b4 d5 c5]*2")`} punchcard />
+Enclosing a sequence into square brackets `[]` makes it play for the duration of a single event of the outer sequence.
+For instance:
 
-The multiplication by two here means that the sequence will play twice per cycle.
+<MiniRepl client:idle tune={`note("e5 [b4 c5] d5 [c5 b4]")`} punchcard />
 
-Multiplications can also be decimal (`*2.75`):
+Brackets can be nested to subdivide further:
 
-<MiniRepl client:idle tune={`note("[e5 b4 d5 c5]*2.75")`} punchcard />
+<MiniRepl client:idle tune={`note("e5 [b4 [c5 b4]] d5 [c5 [- b4]]")`} punchcard />
 
-## Division
+## `<>` to switch between cycles
 
-Contrary to multiplication, division can slow the sequence down by enclosing it in brackets and dividing it by a number (`/2`):
+Enclosing a sequence into angle brackets `<>` alternates between its events each time it's reached.
+In the simplest case, that means it plays one event every cycle:
 
-<MiniRepl client:idle tune={`note("[e5 b4 d5 c5]/2")`} punchcard />
+<MiniRepl
+  client:idle
+  tune={`$: sound("<bd sd>")
+$: sound("- hh - hh") // One-cycle pattern for reference`}
+  cpm={150 / 4}
+/>
 
-The division by two means that the sequence will be played over the course of two cycles.
-You can also use decimal numbers for any tempo you like (`/2.75`).
+Sequences with more events will therefore also last longer, with square brackets or without any brackets at all:
 
-<MiniRepl client:idle tune={`note("[e5 b4 d5 c5]/2.75")`} punchcard />
+<MiniRepl
+  client:idle
+  tune={`$: sound("<bd oh sd oh crow>")
+$: sound("- hh - hh") // One-cycle pattern for reference`}
+  cpm={150 / 4}
+/>
 
-## Angle Brackets
+You can use square brackets `[]` to group the sub-sequences within `<>`.
+This is useful for creating complex patterns that last longer than one cycle:
 
-Using angle brackets `<>`, we can define the sequence length based on the number of events:
+<MiniRepl client:idle tune={`$: note(\`
+<[e5 [b4 c5] d5 [c5 b4]]
+[a4 [a4 c5] e5 [d5 c5]] 
+[b4 [- c5] d5 e5]
+[c5 a4 a4 -]>\`)
 
-<MiniRepl client:idle tune={`note("<e5 b4 d5 c5>")`} punchcard />
+$: sound("- [hh] - [hh hh]") // One-cycle pattern for reference
+.coarse(20).gain(0.6)`} punchcard />
 
-The above snippet is the same as:
+Angle brackets don't have to be the outermost wrapper. They can also be used as inside of other patterns:
 
-<MiniRepl client:idle tune={`note("[e5 b4 d5 c5]/4")`} punchcard />
+<MiniRepl client:idle tune={`note("[b3 c4] <b4 a4 g4 e4>").sound("piano")`} punchcard cpm={150 / 4} />
 
-The advantage of the angle brackets, is that we can add more events without needing to change the number at the end.
+Or even nested:
 
-<MiniRepl client:idle tune={`note("<e5 b4 d5 c5 e5>")`} punchcard />
+<MiniRepl client:idle tune={`note("g3 <c3 <a3 b3 c4 [c4 b3]>>").sound("piano")`} punchcard cpm={150 / 4} />
 
-<MiniRepl client:idle tune={`note("<e5 b4 d5 c5 e5 b4>")`} punchcard />
+One way to think about `<>` is that it starts off with internal counter pointing at its first event.
+When the `<>` is reached in the pattern, it outputs what the counter is pointing at, then advances the counter, looping if necessary.
 
-This is more similar to traditional music sequencers and piano rolls, where adding a note increases the perceived overall duration.
-We can also play a certain number of notes per cycle by using angle brackets with multiplication:
+## `@` to stretch
 
-<MiniRepl client:idle tune={`note("<e5 b4 d5 c5 a4 c5>*8")`} punchcard />
+Using `@` changes the relative time allocated to an event in a pattern.
+Here is a familiar bassline in 5/4 time:
 
-Now we are playing 8 notes per cycle!
+<MiniRepl
+  client:idle
+  tune={`$: note("g1@3 g1@3 <bb1 f1>@2 <c2 gb1>@2")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
 
-## Subdividing time with bracket nesting
+Since this is relative timing, the above can be also written as
 
-To create more interesting rhythms, you can _nest_ or _enclose_ sequences (put sequences inside sequences) with brackets `[]`, like this:
+<MiniRepl
+  client:idle
+  tune={`$: note("g1@1.5 g1@1.5 <bb1 f1> <c2 gb1>")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
 
-Compare the difference between the following:
+Or even
 
-<MiniRepl client:idle tune={`note("e5 b4 c5 d5 c5 b4")`} />
-<MiniRepl client:idle tune={`note("e5 [b4 c5] d5 c5 b4")`} />
-<MiniRepl client:idle tune={`note("e5 [b4 c5] d5 [c5 b4]")`} />
-<MiniRepl client:idle tune={`note("e5 [b4 c5] d5 [c5 b4 d5 e5]")`} />
-<MiniRepl client:idle tune={`note("e5 [b4 c5] d5 [c5 b4 [d5 e5]]")`} />
+<MiniRepl
+  client:idle
+  tune={`$: note("g1 g1 <[bb1 c2] [f1 gb1]>@1.4")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
 
-What's going on here? When we nest/enclose multiple events inside brackets (`[]`), their duration becomes the length of one event in the outer sequence.
+You can also write `c@` instead of `c@2`, `c@@` instead of `c@3` and so on.
 
-This is a very simple change to make, but it has profound consequences.
-Remember what we said earlier about how the cycles in tidal stay the same length, and the individual event lengths are divided up in this cycle?
-Well, what this means is that in TidalCycles, not only can you divide time any way you want, and you can also subdivide time any way you want!
+## `_` to continue
 
-## Rests
+Nearly equivalent to `@` but with a different notation, `_` means "hold the previous event for one more length of time".
+Rewriting the example above using `_` we get:
 
-The "~" represents a rest, and will create silence between other events:
+<MiniRepl
+  client:idle
+  tune={`$: note("g1 _ _ g1 _ _ <bb1 f1> _ <c2 gb1> _")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
 
-<MiniRepl client:idle tune={`note("[b4 [~ c5] d5 e5]")`} punchcard />
+Note that this is different than `-`, which means "play no sound at all":
 
-Alternatively, "-" can be used instead of "~". It means the same thing.
+<MiniRepl
+  client:idle
+  tune={`$: note("g1 - - g1 - - <bb1 f1> - <c2 gb1> -")
+.sound("saw").lpd(0.5).lpf(300)`}
+  cpm={150 / 4}
+/>
 
-## Parallel / polyphony
+You can also write `c _2` instead of `c _ _`, `c _@3` instead of `c _ _ _` and so on, although this is less common.
+Technically, the only difference between `@` and `_` is that `_` needs a space before a value, so `c@3` is valid but `c_3` is not.
+`c @3` and `c _3` are both valid.
+In practice, `@` tends to be written with a number suffix and `_` without one.
 
-Using commas, we can play chords.
-The following are the same:
+## `!` to replicate
 
-<MiniRepl client:idle tune={`note("[g3,b3,e4]")`} />
-<MiniRepl client:idle tune={`note("g3,b3,e4")`} punchcard canvasHeight={80} />
+`e!3` is a shorthand for `e e e` - repeating three times without speeding up.
 
-But to play multiple chords in a sequence, we have to wrap them in brackets:
+<MiniRepl
+  client:idle
+  tune={`note("e!3 f").sound("gm_harmonica")\n// Equivalent to note("e e e f").sound("gm_harmonica")`}
+  cpm={150 / 4}
+/>
 
-<MiniRepl client:idle tune={`note("<[g3,b3,e4] [a3,c3,e4] [b3,d3,f#4] [b3,e4,g4]>*2")`} punchcard />
+Compare this to `*`, which squeezes the three repetitions:
 
-## Elongation
+<MiniRepl client:idle tune={`note("e*3 f").sound("gm_harmonica")`} cpm={150 / 4} />
 
-With the "@" symbol, we can specify temporal "weight" of a sequence child:
+This can save a lot of typing if you want to replicate a longer sequence:
 
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]@2 [a3,c3,e4] [b3,d3,f#4]>*2")`} punchcard />
+<MiniRepl
+  client:idle
+  tune={`$: note(\`
+<[d4      c4 f3 - [a3,f4] - [a3,f4] -]!2
+ [d4      c4 f3 - [a3,f4] - d3      -]
+ [[a3,f4] -  e3 - [g3,e4] - [g3,e4] -]>\`)`}
+  cpm={150 / 4}
+/>
 
-Here, the first chord has a weight of 2, making it twice the length of the other chords. The default weight is 1.
+Or repeat many times:
+{/* Vaguely a cover of Self Tape by Quiet Light */}
 
-## Replication
+<MiniRepl
+  client:idle
+  tune={`$: note(\`<e2!5 a2@2 e2 d1!7 gb1!8 d1!9>*8\`)
+.sound("supersaw").spread(0.2).lpf(1000).lpd(0.4).room(0.3)`}
+  cpm={150 / 4}
+/>
 
-Using "!" we can repeat without speeding up:
+You can also write `c!` instead of `c!2`, `c!!` instead of `c!3` and so on.
 
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]!2 [a3,c3,e4] [b3,d3,f#4]>*2")`} punchcard />
+## `*` to increase tempo
 
-## Randomness
+Use `*` to play something multiple times while keeping the original length:
 
-Events with a "?" placed after them will have a 50% chance of being removed from the pattern:
+<MiniRepl client:idle tune={`sound("bd casio*3 sd casio*2").n("3")`} cpm={150 / 4} />
 
-<MiniRepl client:idle tune={`note("[g3,b3,e4]*8?")`} punchcard />
+The above is equivalent to:
 
-Adding a number between 0 and 1 after the "?" will affect the likelihood of the event being removed. For example, events with "?0.1" placed after them will have a 10% chance of being removed:
+<MiniRepl client:idle tune={`sound("bd [casio casio casio] sd [casio casio]").n("3")`} cpm={150 / 4} />
 
-<MiniRepl client:idle tune={`note("[g3,b3,e4]*8?0.1")`} punchcard />
+`*` can also be applied to patterns enclosed in `[]`:
 
-Events separated by a "|" will be chosen from at random:
+<MiniRepl
+  client:idle
+  tune={`
+$: sound("[bd - - rim] [- casio]*3")
+$: sound("hh*4")`}
+  cpm={150 / 4}
+/>
 
-<MiniRepl client:idle tune={`note("[g3,b3,e4] | [a3,c3,e4] | [b3,d3,f#4]")`} punchcard />
+The right side of `*` can also be patterned:
 
-## Mini-notation review
+<MiniRepl client:idle tune={`sound("bd <[- bd] -> sd bd*<1 2 1 3>").n("4")`} cpm={150 / 4} />
 
-To recap what we've learned so far, compare the following patterns:
+Outside of mini-notation, you can use [`.fast()`](/learn/time-modifiers/#fast).
 
-<MiniRepl client:idle tune={`note("<g3 b3 e4 [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4] [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]/2 [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]*2 [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4] _ [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]@2 [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]!2 [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3,b3,e4]? [a3,c3,e4] [b3,d3,f#4]>*2")`} />
-<MiniRepl client:idle tune={`note("<[g3|b3|e4] [a3,c3,e4] [b3,d3,f#4]>*2")`} />
+See [below](#understanding--and--as-changing-time-density) for advanced usage of `*`.
 
-## Euclidian rhythms
+### Polymeter
 
-Using round brackets after an event, we can create rhythmical sub-divisions based on three parameters: `beats`, `segments` and `offset`.
-This algorithm can be found in many different types of music software, and is often referred to as a [Euclidean rhythm](https://en.wikipedia.org/wiki/Euclidean_rhythm) sequencer, after computer scientist Godfriend Toussaint.
-Why is it interesting? Well, consider the following simple example:
+`*` can also be applied to patterns in `<>`:
 
-<MiniRepl client:idle tune={`s("bd(3,8,0)")`} punchcard canvasHeight={50} />
+<MiniRepl
+  client:idle
+  tune={`
+$: note("<d5 g4 e4>*8")
+$: sound("bd hh hh hh")
+`}
+  cpm={150 / 4}
+  punchcard
+/>
 
-Sound familiar?
-This is a popular Euclidian rhythm going by various names, such as "Pop Clave".
-These rhythms can be found in all musical cultures, and the Euclidian rhythm algorithm allows us to express them extremely easily.
-Writing this rhythm out in full require describing:
+Notice that here we created a [polymeter](<https://en.wikipedia.org/wiki/Metre_(music)#Polymetre>)!
+That means that the steps are aligned, but the cycles are not. Notice that when we start the pattern, the `bd` plays at the same time as `d5`,
+but the second time around, `bd` plays with the `e4` note.
+Writing this out without `*` would be tedious:
 
-<MiniRepl client:idle tune={`s("bd ~ ~ bd ~ ~ bd ~")`} punchcard canvasHeight={50} />
+<MiniRepl
+  client:idle
+  tune={`
+$: note(\`<
+[d5 g4 e4 d5 g4 e4 d5 g4]
+[e4 d5 g4 e4 d5 g4 e4 d5]
+[g4 e4 d5 g4 e4 d5 g4 e4]>\`)
+$: sound("bd hh hh hh")
+`}
+  cpm={150 / 4}
+  punchcard
+/>
 
-But using the Euclidian rhythm notation, we only need to express "3 beats over 8 segments, starting on position 1".
+Strudel also allows you to write this polymeter using `{}%` as `note("{d5 g4 e4}%8")`,
+but this notation is deprecated, since it's redundant with `<>*`.
 
-This makes it easy to write patterns with interesting rhythmic structures and variations that still sound familiar:
+<MiniRepl
+  client:idle
+  tune={`
+$: note("{d5 g4 e4}%8") // Deprecated, use "<d5 g4 e4>*8" instead
+$: sound("bd hh hh hh")`}
+  cpm={150 / 4}
+  punchcard
+/>
 
-<MiniRepl client:idle tune={`note("e5(2,8) b4(3,8) d5(2,8) c5(3,8)").slow(2)`} punchcard canvasHeight={50} />
+## `/` to decrease tempo
 
-Note that since the example above does not use the third `offset` parameter, it can be written simply as `"(3,8)"`.
+`/` can be used to slow a pattern down.
+For instance, if you want a chord progression to advance once every two cycles:
 
-<MiniRepl client:idle tune={`s("bd(3,8)")`} punchcard canvasHeight={50} />
+<MiniRepl client:idle tune={`
+$: chord("<F Eb Bb F>/2").voicing().sound("piano")
 
-Let's look at those three parameters in detail.
+$: sound("- clap")
+$: sound("oh\*4")`} cpm={150/4} />
 
-### Beats
+Outside of mini-notation, you can use [`.slow()`](/learn/time-modifiers/#slow).
 
-`beats`: the first parameter controls how may beats will be played.
-Compare these:
+See next section for advanced usage of `/`.
 
-<MiniRepl client:idle tune={`s("bd(2,8)")`} punchcard canvasHeight={50} />
-<MiniRepl client:idle tune={`s("bd(5,8)")`} punchcard canvasHeight={50} />
-<MiniRepl client:idle tune={`s("bd(7,8)")`} punchcard canvasHeight={50} />
+## Understanding `*` and `/` as changing time density
 
-### Segments
+We've introduced `*x` as "play this `x` times within the same time window" and `/x` as "play this `x` times slower", and this mental model works for most cases.
+In this section, we'll analyze what happens in stranger cases.
+Consider `/` applied to a subpattern:
 
-`segments`: the second parameter controls the total amount of segments the beats will be distributed over:
+<MiniRepl client:idle tune={`s("bd [sd hh hh]/2")`} cpm={150 / 4} punchcard />
 
-<MiniRepl client:idle tune={`s("bd(3,4)")`} punchcard canvasHeight={50} />
-<MiniRepl client:idle tune={`s("bd(3,8)")`} punchcard canvasHeight={50} />
-<MiniRepl client:idle tune={`s("bd(3,13)")`} punchcard canvasHeight={50} />
+In fact, what `*` and `/` do is change the "time density" of the pattern they are applied to, without changing how much time
+this pattern is assigned.
 
-### Offsets
+{/* This is equivalent to the intuitive definitions above if we are using `*` with whole numbers */}
+To understand the example, let's add rests so that we can cleanly cut the pattern in half:
 
-`offset`: the third (optional) parameter controls the starting position for distributing the beats.
-We need a secondary rhythm to hear the difference:
+<MiniRepl client:idle tune={`s("bd [sd - hh - hh -]/2")`} cpm={150 / 4} punchcard />
 
-<MiniRepl client:idle tune={`s("bd(3,8,0), hh cp")`} punchcard />
-<MiniRepl client:idle tune={`s("bd(3,8,3), hh cp")`} punchcard />
-<MiniRepl client:idle tune={`s("bd(3,8,5), hh cp")`} punchcard />
+The first part of `[sd - hh - hh -]` plays in the first cycle, and the other in the second cycle.
+So we can write this as follows:
 
-## Mini-notation exercise
+<MiniRepl client:idle tune={`s("bd <[sd - hh] [- hh -]>")`} cpm={150 / 4} punchcard />
 
-The most fun thing about the mini-notation, is that everything you have just learned can be combined in various ways!
+As you know from math, `*` is just the opposite of `/`, so we can also write the original example as
 
-Starting with this one `n`, can you make a _pattern string_ that uses every single mini-notation element above?
+<MiniRepl client:idle tune={`s("bd [sd hh hh]*0.5")`} cpm={150 / 4} />
 
-<MiniRepl client:idle tune={`n("60")`} />
+In some cases, the pattern cannot be as cleanly separated in half, like the `d` note in the following example.
+When that happens, notes are not cut. Instead, the note is kept intact and we get some overlap:
 
-<br />
+<MiniRepl client:idle tune={`$: note("b [c d e]/2")`} punchcard cpm={150 / 4} />
 
-Next: How do [Samples](/learn/samples) play into this?
+Multiplying with a non-integer value works similarly.
+
+<MiniRepl client:idle tune={`$: s("bd hh*1.5")`} cpm={150 / 4} />
+
+It helps to rewrite as `*3` followed by `/2` (yes, this works!)
+
+<MiniRepl client:idle tune={`$: s("bd hh*3/2")`} cpm={150 / 4} />
+
+And then we can rewrite similarly to what we did earlier:
+
+<MiniRepl client:idle tune={`$: s("bd <[hh - hh] [- hh -]>")`} cpm={150 / 4} />
+
+We can apply `*` and `/` with arbitrary floats, abandoning the cycle grid altogether:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("a*2.00").sound("gm_marimba")
+$: note("f*2.05").sound("gm_marimba")
+$: note("e*2.10").sound("gm_marimba")
+$: note("c*2.15").sound("gm_marimba")
+`}
+  cpm={150 / 4}
+  punchcard
+/>
+
+## `,` for simultaneous events
+
+To play multiple events simultaneously, use `,`.
+This is useful for chords:
+
+<MiniRepl client:idle tune={`note("<[g3,b3,e4] [a3,c3,e4] [b3,d3,f#4] [b3,e4,g4]>")`} cpm={150 / 4} />
+
+`,` can also be useful for playing multiple drum hits at once:
+
+<MiniRepl client:idle tune={`sound("[bd - - rim - - - -],hh*4")`} cpm={150 / 4} />
+
+Or playing the same melody with multiple instruments:
+
+<MiniRepl client:idle tune={`note("f a c e").sound("gm_fulte,piano")`} cpm={150 / 4} />
+
+Outside of mini-notation, you can use [`.stack()`](/learn/factories/#stack).
+
+## `:` for multiple values
+
+Certain functions accept patterns with multiple values in each event.
+These can be passed via `:`.
+The most common is `sound`, which events with up to three values: the sound, sample number (`n`), and gain.
+
+<MiniRepl client:idle tune={`sound("bd hh:1 hh:2 hh:3 hh:4:0.2 hh:4:0.4 hh:4:0.6 hh:4:0.8")`} cpm={150 / 4} />
+
+Of course, everything can be patterned:
+
+<MiniRepl client:idle tune={`sound("<bd*4 hh*4>:<1 2 3 4>:[0.2 0.4 0.8 1]")`} cpm={150 / 4} />
+
+Other functions that accept multiple values include `distort` (distortion:volume),
+`lpf` (cutoff:resonance:lpenv) and `vibrato` (vib:vibmod); there are several others.
+
+The most general is `as`, which allows interpreting multi-value patterns as a combination of properties of our choosing:
+
+<MiniRepl client:idle tune={`"<440 330:-10 220:-10 550:20>".as("freq:penv")`} cpm={150 / 4} />
+
+## (n,m) for Euclidian rhythms
+
+`rim(3,8)` means "divide time into 8 beats and play `rim` in 3 of these, spaced as evenly as possible".
+This ends up being `[rim - - rim - - rim -]`.
+We can get instant reggaeton:
+
+<MiniRepl client:idle tune={`sound("bd(2,8),rim(3,8)")`} punchcard cpm={150 / 4} />
+
+The name [Euclidean rhythms](https://en.wikipedia.org/wiki/Euclidean_rhythm) comes from the fact that the algorithm to determine what "as evenly spaced a possible" means resembles the [Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm) for computing greatest common divisors.
+
+Everything can be patterned:
+
+<MiniRepl
+  client:idle
+  tune={`n(\`
+  <-7 -5 -8 -9>(<7 5>,16),
+  <-3 -5 -3 -6>(9,16)\`)
+.scale("A4:minor").s("gm_violin:8")`}
+  punchcard
+  cpm={120 / 4}
+/>
+
+A third argument can be passed to rotate the rhythm.
+For instance, `rim(3,8,1)` is `[- rim - - rim - - rim]`
+
+<MiniRepl client:idle tune={`sound("bd,rim(3,8,<0 1 2 3>/4)")`} punchcard cpm={150 / 4} />
+
+When the first number is negative, the pattern is inverted, so these are equivalent:
+
+<MiniRepl client:idle tune={`$: sound("rim(-3, 8)")\n$: sound("- rim rim - rim rim - rim")`} cpm={150 / 4} />
+
+When the second number is negative, the notes become legato, so these are equivalent:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("c(3, -8)").dec(0.5) // compare with c(3, 8)
+$: note("c@@ c@@ c@").dec(0.5)`}
+  cpm={150 / 4}
+/>
+
+When the first number is larger than the second, the pattern stretches over multiple cycles to accommodate the number of hits, so these are equivalent:
+
+<MiniRepl client:idle tune={`$: sound("rim(17, 8)")\n$: sound("rim(17, 24)/3")`} cpm={150 / 4} />
+
+Outside of mini-notation, you can use [`.euclid()`](/learn/time-modifiers/#euclid), [`.euclidRot()`](/learn/time-modifiers/#euclidrot), and [`.euclidLegato()`](/learn/time-modifiers/#euclidlegato).
+
+## `?` to drop randomly
+
+Use `?` to drop any event in the pattern with a 50% probability.
+
+<MiniRepl
+  client:idle
+  tune={`note("[f4 f5 c5 a4]?*4, [f2 c2?]*2").sound("square").decay(0.3)`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+To change the probability, you can use e.g. `?0.6` to filter out 60% of events.
+Alternatively, you can add more question marks - each one further halves the probability of keeping an event.
+
+<MiniRepl
+  client:idle
+  tune={`note("[f4 f5 c5 a4]?0.2*4, [f2 c2???]*2")\n.sound("square").decay(0.3)`}
+  punchcard
+  cpm={150 / 4}
+/>
+
+Due to a quirk with the random number generator, `?????` and onwards no longer produces any notes. This can be fixed with `useRNG('precise')`:
+
+<MiniRepl client:idle tune={`useRNG('precise')\nnote("[f4 f5 c5 a4]?????*16, [f2 -@7]")`} punchcard cpm={150 / 4} />
+
+Note that `?` uses seeded randomness to guarantee that songs sound the same on every replay.
+The decision of whether to keep an event is a deterministic function of time and the position of the `?` in the pattern.
+
+A gotcha that follows from this is that across patterns, this randomness is correlated.
+In the following, notice that the `bd?` plays in exactly the same cycles as the `hh?`.
+
+<MiniRepl client:idle tune={`$: sound("bd?")\n$: sound("- hh? - oh?")`} cpm={150 / 4} />
+
+We can decorrelate the randomness by using `.seed()` for one of the patterns:
+
+<MiniRepl client:idle tune={`$: sound("bd?").seed(37)\n$: sound("- hh? - oh?")`} cpm={150 / 4} />
+
+Outside of mini-notation, you can use `.degrade()` and similar functions, refer to the [Random Modifiers](/learn/random-modifiers/) section for details.
+
+## `|` to pick randomly
+
+`|` can be used to randomly select between multiple options:
+
+<MiniRepl client:idle tune={`note("c4 e4 [[f4|e4], [a4|b4|[c5 b4]]]")`} punchcard cpm={150 / 4} />
+
+Note that `|` uses seeded randomness to guarantee that songs sound the same on every replay.
+The decision of which option to select a deterministic function of time and the position of the `|` in the pattern.
+
+A gotcha that follows from this is that across patterns, this randomness is correlated.
+In the following, notice that the `e3` is chosen in exactly the same cycles as `e4` in the other pattern,
+`f3` as `f4` and `g3` as `g4`:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("e3|f3|g3")
+$: note("- [e4|f4|g4]")`}
+  cpm={150 / 4}
+/>
+
+We can decorrelate the randomness by using `.seed()` for one of the patterns:
+
+<MiniRepl
+  client:idle
+  tune={`$: note("e3|f3|g3").seed(40)
+$: note("- [e4|f4|g4]")`}
+  cpm={150 / 4}
+/>
+
+Outside of mini-notation, you can use `.choose()` and similar functions, refer to the [Random Modifiers](/learn/random-modifiers/) section for details.
