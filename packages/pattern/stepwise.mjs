@@ -13,6 +13,7 @@ import { reify, gap, silence, nothing } from './atoms.mjs';
 import { register } from './register.mjs';
 import { fastcat, slowcat, stack, sequence, seq } from './composers.mjs';
 import { late, early } from './time-structure.mjs';
+import { time } from './signal.mjs';
 
 // Like register, but defaults to stepJoin
 export function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
@@ -112,6 +113,35 @@ export function _polymeterListSteps(steps, ...args) {
   }
   return stack(...pats);
 }
+
+/**
+ * *Experimental*
+ *
+ * Allows the 'steps' of a pattern to be re-arranged, according to a callback function
+ * that takes a 'target' step number and (optionally) the number of steps per cycle as
+ * input, and returns the 'source' step.
+ * @param {Function} args
+ * @tags temporal, stepwise, internals
+ * @returns {Pattern}
+ *
+ * @example
+ * // Plays the steps backwards, the same as "[e f] [c d] [a b]"
+ * note("[a3 b3] [c4 d4] [e4 f4]")
+ *   .withStep((step) => -1 - step)
+ *   .sound("folkharp")
+ */
+export const withStep = register('withStep', function (f, pat) {
+  const cycles = time.segment(1).fmap(Math.floor);
+  const steps = cycles._fast(pat._steps);
+  // Makes a pattern with values that are patterns shifted relative to the step count
+  return steps
+    .fmap(function (step) {
+      // Passes both the step number and the number of steps in the pattern
+      const newstep = f(step, pat._steps);
+      return pat._late((step - newstep) / pat._steps);
+    })
+    .innerJoin(); // Join the pattern of patterns back into a pattern
+});
 
 /**
  * *Experimental*
