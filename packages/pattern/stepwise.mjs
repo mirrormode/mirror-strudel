@@ -580,15 +580,15 @@ export const at = stepRegister('at', function (i, pat) {
  * @memberof Pattern.prototype
  * @param {number} amount of steps of the new pattern
  * @example
- * "bd hh cp [~ hh]".norgard(4).sound() //nothing changes: "bd hh cp [~ hh]"
+ * "bd hh cp [~ hh]".fairShare(4).sound() //nothing changes: "bd hh cp [~ hh]"
  * @example
- * "bd hh cp [~ hh]".norgard(8).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd"
+ * "bd hh cp [~ hh]".fairShare(8).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd"
  * @example
- * "bd hh cp [~ hh]".norgard(12).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh"
+ * "bd hh cp [~ hh]".fairShare(12).sound() //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh"
  * @example
- * "bd hh cp [~ hh]".norgard(64).sound()
+ * "bd hh cp [~ hh]".fairShare(64).sound()
  */
-export const norgard = stepRegister(['norgard', 'thue', 'thueMorse'], function (amount, pat) {
+export const fairShare = stepRegister(['fairShare', 'norgard', 'thue', 'thueMorse'], function (pat) {
   //Has to be a stepwise pattern
   if (!pat.hasSteps) {
     return pat;
@@ -611,267 +611,266 @@ export const norgard = stepRegister(['norgard', 'thue', 'thueMorse'], function (
     return sum % n;
   };
 
-  return seq(Array.from({ length: amount }, (_, i) => pat.at(sumDigitsModN(i)))).pace(n);
-});
+  return pat.withStep(sumDigitsModN);
 
-/**
- * *Experimental*
- *
- * `extend` is similar to `fast` in that it increases its density, but it also increases the step count
- * accordingly. So `stepcat("a b".extend(2), "c d")` would be the same as `"a b a b c d"`, whereas
- * `stepcat("a b".fast(2), "c d")` would be the same as `"[a b] [a b] c d"`.
- * @name extend
- * @tags stepwise
- * @memberof Pattern.prototype
- * @example
- * stepcat(
- *   sound("bd bd - <cp hh>").extend(2),
- *   sound("bd - sd -")
- * ).pace(8)
- */
-export const extend = stepRegister('extend', function (factor, pat) {
-  return pat.fast(factor).expand(factor);
-});
+  /**
+   * *Experimental*
+   *
+   * `extend` is similar to `fast` in that it increases its density, but it also increases the step count
+   * accordingly. So `stepcat("a b".extend(2), "c d")` would be the same as `"a b a b c d"`, whereas
+   * `stepcat("a b".fast(2), "c d")` would be the same as `"[a b] [a b] c d"`.
+   * @name extend
+   * @tags stepwise
+   * @memberof Pattern.prototype
+   * @example
+   * stepcat(
+   *   sound("bd bd - <cp hh>").extend(2),
+   *   sound("bd - sd -")
+   * ).pace(8)
+   */
+  export const extend = stepRegister('extend', function (factor, pat) {
+    return pat.fast(factor).expand(factor);
+  });
 
-/**
- * *Experimental*
- *
- * `replicate` is similar to `extend`, except that `replicate` will "replicate" the thing being extended. This will only differ from `extend` when the input pattern differs from cycle to cycle.
- *
- * @tags stepwise
- * @memberof Pattern.prototype
- * @example
- * stepcat(
- *   sound("bd bd - <cp hh>").replicate(2),
- *   sound("bd - sd -")
- * ).pace(8)
- */
-export const replicate = stepRegister('replicate', function (factor, pat) {
-  return pat.repeatCycles(factor).fast(factor).expand(factor);
-});
+  /**
+   * *Experimental*
+   *
+   * `replicate` is similar to `extend`, except that `replicate` will "replicate" the thing being extended. This will only differ from `extend` when the input pattern differs from cycle to cycle.
+   *
+   * @tags stepwise
+   * @memberof Pattern.prototype
+   * @example
+   * stepcat(
+   *   sound("bd bd - <cp hh>").replicate(2),
+   *   sound("bd - sd -")
+   * ).pace(8)
+   */
+  export const replicate = stepRegister('replicate', function (factor, pat) {
+    return pat.repeatCycles(factor).fast(factor).expand(factor);
+  });
 
-/**
- * *Experimental*
- *
- * Expands the step size of the pattern by the given factor.
- * @name expand
- * @tags stepwise
- * @memberof Pattern.prototype
- * @example
- * sound("tha dhi thom nam").bank("mridangam").expand("3 2 1 1 2 3").pace(8)
- */
-export const expand = stepRegister('expand', function (factor, pat) {
-  return pat.withSteps((t) => t.mul(Fraction(factor)));
-});
+  /**
+   * *Experimental*
+   *
+   * Expands the step size of the pattern by the given factor.
+   * @name expand
+   * @tags stepwise
+   * @memberof Pattern.prototype
+   * @example
+   * sound("tha dhi thom nam").bank("mridangam").expand("3 2 1 1 2 3").pace(8)
+   */
+  export const expand = stepRegister('expand', function (factor, pat) {
+    return pat.withSteps((t) => t.mul(Fraction(factor)));
+  });
 
-/**
- * *Experimental*
- *
- * Contracts the step size of the pattern by the given factor. See also `expand`.
- * @tags stepwise
- * @name contract
- * @memberof Pattern.prototype
- * @example
- * sound("tha dhi thom nam").bank("mridangam").contract("3 2 1 1 2 3").pace(8)
- */
-export const contract = stepRegister('contract', function (factor, pat) {
-  return pat.withSteps((t) => t.div(Fraction(factor)));
-});
+  /**
+   * *Experimental*
+   *
+   * Contracts the step size of the pattern by the given factor. See also `expand`.
+   * @tags stepwise
+   * @name contract
+   * @memberof Pattern.prototype
+   * @example
+   * sound("tha dhi thom nam").bank("mridangam").contract("3 2 1 1 2 3").pace(8)
+   */
+  export const contract = stepRegister('contract', function (factor, pat) {
+    return pat.withSteps((t) => t.div(Fraction(factor)));
+  });
 
-Pattern.prototype.shrinklist = function (amount) {
-  const pat = this;
+  Pattern.prototype.shrinklist = function (amount) {
+    const pat = this;
 
-  if (!pat.hasSteps) {
-    return [pat];
-  }
-
-  let [amountv, times] = Array.isArray(amount) ? amount : [amount, pat._steps];
-  amountv = Fraction(amountv);
-
-  if (times === 0 || amountv === 0) {
-    return [pat];
-  }
-
-  const fromstart = amountv > 0;
-  const ranges = [];
-  if (fromstart) {
-    const seg = Fraction(1).div(pat._steps).mul(amountv);
-    for (let i = 0; i < times; ++i) {
-      const s = seg.mul(i);
-      if (s.gt(1)) {
-        break;
-      }
-      ranges.push([s, 1]);
-    }
-  } else {
-    amountv = Fraction(0).sub(amountv);
-    const seg = Fraction(1).div(pat._steps).mul(amountv);
-    for (let i = 0; i < times; ++i) {
-      const e = Fraction(1).sub(seg.mul(i));
-      if (e.lt(0)) {
-        break;
-      }
-      ranges.push([Fraction(0), e]);
-    }
-  }
-  return ranges.map((x) => pat.zoom(...x));
-};
-
-export const shrinklist = (amount, pat) => pat.shrinklist(amount);
-
-Pattern.prototype.growlist = function (amount) {
-  return this.shrinklist(amount).reverse();
-};
-export const growlist = (amount, pat) => pat.growlist(amount);
-
-/**
- * *Experimental*
- *
- * Progressively shrinks the pattern by 'n' steps until there's nothing left, or if a second value is given (using mininotation list syntax with `:`),
- * that number of times.
- * A positive number will progressively drop steps from the start of a pattern, and a negative number from the end.
- * @tags stepwise
- * @returns {Pattern}
- * @name shrink
- * @memberof Pattern.prototype
- * @example
- * "tha dhi thom nam".shrink("1").sound()
- * .bank("mridangam")
- * @example
- * "tha dhi thom nam".shrink("-1").sound()
- * .bank("mridangam")
- * @example
- * "tha dhi thom nam".shrink("1 -1").sound().bank("mridangam").pace(4)
- * @example
- * note("0 1 2 3 4 5 6 7".scale("C:ritusen")).sound("folkharp")
- * .shrink("1 -1").pace(8)
- *
- */
-
-export const shrink = register(
-  'shrink',
-  function (amount, pat) {
     if (!pat.hasSteps) {
-      return nothing;
+      return [pat];
     }
 
-    const list = pat.shrinklist(amount);
-    const result = stepcat(...list);
-    // TODO is this calculation needed?
-    result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
-    return result;
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+    let [amountv, times] = Array.isArray(amount) ? amount : [amount, pat._steps];
+    amountv = Fraction(amountv);
 
-/**
- * *Experimental*
- *
- * Progressively grows the pattern by 'n' steps until the full pattern is played, or if a second value is given (using mininotation list syntax with `:`),
- * that number of times.
- * A positive number will progressively grow steps from the start of a pattern, and a negative number from the end.
- * @tags stepwise
- * @returns {Pattern}
- * @name grow
- * @memberof Pattern.prototype
- * @example
- * "tha dhi thom nam".grow("1").sound()
- * .bank("mridangam")
- * @example
- * "tha dhi thom nam".grow("-1").sound()
- * .bank("mridangam")
- * @example
- * "tha dhi thom nam".grow("1 -1").sound().bank("mridangam").pace(4)
- * @example
- * note("0 1 2 3 4 5 6 7".scale("C:ritusen")).sound("folkharp")
- * .grow("1 -1").pace(8)
- */
-
-export const grow = register(
-  'grow',
-  function (amount, pat) {
-    if (!pat.hasSteps) {
-      return nothing;
+    if (times === 0 || amountv === 0) {
+      return [pat];
     }
 
-    const list = pat.shrinklist(Fraction(0).sub(amount));
-    list.reverse();
-    const result = stepcat(...list);
-    // TODO is this calculation needed?
-    result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
-    return result;
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
-
-/**
- * *Experimental*
- *
- * Inserts a pattern into a list of patterns. On the first repetition it will be inserted at the end of the list, then moved backwards through the list
- * on successive repetitions. The patterns are added together stepwise, with all repetitions taking place over a single cycle. Using `pace` to set the
- * number of steps per cycle is therefore usually recommended.
- *
- * @param {Pattern} pat
- * @param {...any} many
- * @tags stepwise
- * @returns {Pattern}
- * @name tour
- * @memberof Pattern.prototype
- * @example
- * "[c g]".tour("e f", "e f g", "g f e c").note()
- * .sound("folkharp")
- * .pace(8)
- */
-export const tour = function (pat, ...many) {
-  return pat.tour(...many);
-};
-
-Pattern.prototype.tour = function (...many) {
-  return stepcat(
-    ...[].concat(
-      ...many.map((x, i) => [...many.slice(0, many.length - i), this, ...many.slice(many.length - i)]),
-      this,
-      ...many,
-    ),
-  );
-};
-
-/**
- * *Experimental*
- *
- * 'zips' together the steps of the provided patterns. This can create a long repetition, taking place over a single, dense cycle.
- * Using `pace` to set the number of steps per cycle is therefore usually recommended.
- *
- * @param {...any} pats
- * @global
- * @tags stepwise
- * @returns {Pattern}
- * @example
- * zip("e f", "e f g", "g [f e] a f4 c").note()
- * .sound("folkharp")
- * .pace(8)
- */
-export const zip = function (...pats) {
-  pats = pats.filter((pat) => pat.hasSteps);
-  const zipped = slowcat(...pats.map((pat) => pat._slow(pat._steps)));
-  const steps = lcm(...pats.map((x) => x._steps));
-  return zipped._fast(steps).setSteps(steps);
-};
-
-const multiPatternFunctions = {
-  stackLeft,
-  stackRight,
-  stackCenter,
-  stackCentre,
-  stackRepeat,
-};
-
-for (const [name, func] of Object.entries(multiPatternFunctions)) {
-  Pattern.prototype[name] = function (...pats) {
-    return func(this, ...pats);
+    const fromstart = amountv > 0;
+    const ranges = [];
+    if (fromstart) {
+      const seg = Fraction(1).div(pat._steps).mul(amountv);
+      for (let i = 0; i < times; ++i) {
+        const s = seg.mul(i);
+        if (s.gt(1)) {
+          break;
+        }
+        ranges.push([s, 1]);
+      }
+    } else {
+      amountv = Fraction(0).sub(amountv);
+      const seg = Fraction(1).div(pat._steps).mul(amountv);
+      for (let i = 0; i < times; ++i) {
+        const e = Fraction(1).sub(seg.mul(i));
+        if (e.lt(0)) {
+          break;
+        }
+        ranges.push([Fraction(0), e]);
+      }
+    }
+    return ranges.map((x) => pat.zoom(...x));
   };
-}
+
+  export const shrinklist = (amount, pat) => pat.shrinklist(amount);
+
+  Pattern.prototype.growlist = function (amount) {
+    return this.shrinklist(amount).reverse();
+  };
+  export const growlist = (amount, pat) => pat.growlist(amount);
+
+  /**
+   * *Experimental*
+   *
+   * Progressively shrinks the pattern by 'n' steps until there's nothing left, or if a second value is given (using mininotation list syntax with `:`),
+   * that number of times.
+   * A positive number will progressively drop steps from the start of a pattern, and a negative number from the end.
+   * @tags stepwise
+   * @returns {Pattern}
+   * @name shrink
+   * @memberof Pattern.prototype
+   * @example
+   * "tha dhi thom nam".shrink("1").sound()
+   * .bank("mridangam")
+   * @example
+   * "tha dhi thom nam".shrink("-1").sound()
+   * .bank("mridangam")
+   * @example
+   * "tha dhi thom nam".shrink("1 -1").sound().bank("mridangam").pace(4)
+   * @example
+   * note("0 1 2 3 4 5 6 7".scale("C:ritusen")).sound("folkharp")
+   * .shrink("1 -1").pace(8)
+   *
+   */
+
+  export const shrink = register(
+    'shrink',
+    function (amount, pat) {
+      if (!pat.hasSteps) {
+        return nothing;
+      }
+
+      const list = pat.shrinklist(amount);
+      const result = stepcat(...list);
+      // TODO is this calculation needed?
+      result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
+      return result;
+    },
+    true,
+    false,
+    (x) => x.stepJoin(),
+  );
+
+  /**
+   * *Experimental*
+   *
+   * Progressively grows the pattern by 'n' steps until the full pattern is played, or if a second value is given (using mininotation list syntax with `:`),
+   * that number of times.
+   * A positive number will progressively grow steps from the start of a pattern, and a negative number from the end.
+   * @tags stepwise
+   * @returns {Pattern}
+   * @name grow
+   * @memberof Pattern.prototype
+   * @example
+   * "tha dhi thom nam".grow("1").sound()
+   * .bank("mridangam")
+   * @example
+   * "tha dhi thom nam".grow("-1").sound()
+   * .bank("mridangam")
+   * @example
+   * "tha dhi thom nam".grow("1 -1").sound().bank("mridangam").pace(4)
+   * @example
+   * note("0 1 2 3 4 5 6 7".scale("C:ritusen")).sound("folkharp")
+   * .grow("1 -1").pace(8)
+   */
+
+  export const grow = register(
+    'grow',
+    function (amount, pat) {
+      if (!pat.hasSteps) {
+        return nothing;
+      }
+
+      const list = pat.shrinklist(Fraction(0).sub(amount));
+      list.reverse();
+      const result = stepcat(...list);
+      // TODO is this calculation needed?
+      result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
+      return result;
+    },
+    true,
+    false,
+    (x) => x.stepJoin(),
+  );
+
+  /**
+   * *Experimental*
+   *
+   * Inserts a pattern into a list of patterns. On the first repetition it will be inserted at the end of the list, then moved backwards through the list
+   * on successive repetitions. The patterns are added together stepwise, with all repetitions taking place over a single cycle. Using `pace` to set the
+   * number of steps per cycle is therefore usually recommended.
+   *
+   * @param {Pattern} pat
+   * @param {...any} many
+   * @tags stepwise
+   * @returns {Pattern}
+   * @name tour
+   * @memberof Pattern.prototype
+   * @example
+   * "[c g]".tour("e f", "e f g", "g f e c").note()
+   * .sound("folkharp")
+   * .pace(8)
+   */
+  export const tour = function (pat, ...many) {
+    return pat.tour(...many);
+  };
+
+  Pattern.prototype.tour = function (...many) {
+    return stepcat(
+      ...[].concat(
+        ...many.map((x, i) => [...many.slice(0, many.length - i), this, ...many.slice(many.length - i)]),
+        this,
+        ...many,
+      ),
+    );
+  };
+
+  /**
+   * *Experimental*
+   *
+   * 'zips' together the steps of the provided patterns. This can create a long repetition, taking place over a single, dense cycle.
+   * Using `pace` to set the number of steps per cycle is therefore usually recommended.
+   *
+   * @param {...any} pats
+   * @global
+   * @tags stepwise
+   * @returns {Pattern}
+   * @example
+   * zip("e f", "e f g", "g [f e] a f4 c").note()
+   * .sound("folkharp")
+   * .pace(8)
+   */
+  export const zip = function (...pats) {
+    pats = pats.filter((pat) => pat.hasSteps);
+    const zipped = slowcat(...pats.map((pat) => pat._slow(pat._steps)));
+    const steps = lcm(...pats.map((x) => x._steps));
+    return zipped._fast(steps).setSteps(steps);
+  };
+
+  const multiPatternFunctions = {
+    stackLeft,
+    stackRight,
+    stackCenter,
+    stackCentre,
+    stackRepeat,
+  };
+
+  for (const [name, func] of Object.entries(multiPatternFunctions)) {
+    Pattern.prototype[name] = function (...pats) {
+      return func(this, ...pats);
+    };
+  }
