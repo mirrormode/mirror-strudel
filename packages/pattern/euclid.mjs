@@ -60,44 +60,6 @@ export const bjorklund = function (ons, steps, rotation = 0) {
 };
 
 /**
- * Changes the structure of the pattern to form an Euclidean rhythm.
- * Euclidean rhythms are rhythms obtained using the greatest common
- * divisor of two numbers.  They were described in 2004 by Godfried
- * Toussaint, a Canadian computer scientist.  Euclidean rhythms are
- * really useful for computer/algorithmic music because they can
- * describe a large number of rhythms with a couple of numbers.
- *
- * A negative number of pulses inverts the pattern
- * so pulses happen in the gaps of the normal euclidean rhythm.
- *
- * A negative number of steps changes it into `euclidLegato`.
- *
- * @memberof Pattern.prototype
- * @name euclid
- * @tags temporal
- * @param {number} pulses the number of onsets/beats
- * @param {number} steps the number of steps to fill
- * @returns {Pattern}
- * @example
- * // The Cuban tresillo pattern.
- * note("c3").euclid(3,8)
- */
-
-/**
- * Like `euclid`, but has an additional parameter for 'rotating' the resulting sequence.
- * @memberof Pattern.prototype
- * @name euclidRot
- * @tags temporal
- * @param {number} pulses the number of onsets/beats
- * @param {number} steps the number of steps to fill
- * @param {number} rotation offset in steps
- * @returns {Pattern}
- * @example
- * // A Samba rhythm necklace from Brazil
- * note("c3").euclidRot(3,16,14)
- */
-
-/**
  * @example // A thirteenth-century Persian rhythm called Khafif-e-ramal.
  * note("c3").euclid(2,5)
  * @example // The archetypal pattern of the Cumbia from Colombia, as well as a Calypso rhythm from Trinidad.
@@ -142,21 +104,6 @@ export const bjorklund = function (ons, steps, rotation = 0) {
  * note("c3").euclidRot(13,24,5)
  */
 
-const _euclidLegato = function (pulses, steps, rotation, pat) {
-  let bin_pat = bjorklund(pulses, steps, 0);
-  // Because the `gapless` algorithm logic assumes the first entry in bin_pat is a 1,
-  // we rotate the pattern so the first onset is at the start.
-  const firstOnset = bin_pat.indexOf(1);
-  bin_pat = rotate(bin_pat, firstOnset);
-  steps = Math.abs(steps);
-  const gapless = bin_pat
-    .join('')
-    .split('1')
-    .slice(1)
-    .map((s) => [s.length + 1, true]);
-  return pat.struct(timeCat(...gapless).late(Fraction(rotation + firstOnset).div(steps)));
-};
-
 // Internal euclid function that uses pure values
 const _euclid = function (pulses, steps, rotation, pat) {
   if (steps === 0 || pulses === 0) {
@@ -171,6 +118,22 @@ const _euclid = function (pulses, steps, rotation, pat) {
     .fast(cycles)
     .struct(fastcat(...bjorklund(pulses, totalSteps, rotation)))
     .slow(cycles);
+};
+
+// Internal euclid legato function that uses pure values
+const _euclidLegato = function (pulses, steps, rotation, pat) {
+  let bin_pat = bjorklund(pulses, steps, 0);
+  // Because the `gapless` algorithm logic assumes the first entry in bin_pat is a 1,
+  // we rotate the pattern so the first onset is at the start.
+  const firstOnset = bin_pat.indexOf(1);
+  bin_pat = rotate(bin_pat, firstOnset);
+  steps = Math.abs(steps);
+  const gapless = bin_pat
+    .join('')
+    .split('1')
+    .slice(1)
+    .map((s) => [s.length + 1, true]);
+  return pat.struct(timeCat(...gapless).late(Fraction(rotation + firstOnset).div(steps)));
 };
 
 // Internal euclid function that uses pattern values
@@ -188,10 +151,49 @@ const _euclidWithSteps = function (pulses, steps, rotation, pat, negateSteps = f
   return result;
 };
 
+/**
+ * Changes the structure of the pattern to form an Euclidean rhythm.
+ * Euclidean rhythms are rhythms obtained using the greatest common
+ * divisor of two numbers.  They were described in 2004 by Godfried
+ * Toussaint, a Canadian computer scientist.  Euclidean rhythms are
+ * really useful for computer/algorithmic music because they can
+ * describe a large number of rhythms with a couple of numbers.
+ *
+ * A negative number of pulses inverts the pattern
+ * so pulses happen in the gaps of the normal euclidean rhythm.
+ *
+ * A negative number of steps changes it into `euclidLegato`.
+ *
+ * @memberof Pattern.prototype
+ * @name euclid
+ * @tags temporal
+ * @param {number} pulses the number of onsets/beats
+ * @param {number} steps the number of steps to fill
+ * @returns {Pattern}
+ * @example
+ * // The Cuban tresillo pattern.
+ * note("c3").euclid(3,8)
+ */
 export const euclid = register('euclid', (pulses, steps, pat) => _euclidWithSteps(pulses, steps, 0, pat), {
   patternify: false,
 });
 
+/**
+ * Like `euclidRot`, but the pulses, steps and rotation parameters are provided
+ * using array notation in a single pattern.
+ *
+ * Steps and rotation are optional.
+ * Rotation defaults to 0 and steps defaults to the value provided as pulses.
+ *
+ * @memberof Pattern.prototype
+ * @name bjork
+ * @tags temporal
+ * @param {Array<number>} euc
+ * @returns {Pattern}
+ * @example
+ * // A Samba rhythm necklace from Brazil
+ * note("c3").bjork("3:16:14")
+ */
 export const bjork = register('bjork', function (euc, pat) {
   if (!Array.isArray(euc)) {
     euc = [euc];
@@ -200,6 +202,19 @@ export const bjork = register('bjork', function (euc, pat) {
   return _euclid(pulses, steps, rot, pat);
 });
 
+/**
+ * Like `euclid`, but has an additional parameter for 'rotating' the resulting sequence.
+ * @memberof Pattern.prototype
+ * @name euclidRot
+ * @tags temporal
+ * @param {number} pulses the number of onsets/beats
+ * @param {number} steps the number of steps to fill
+ * @param {number} rotation offset in steps
+ * @returns {Pattern}
+ * @example
+ * // A Samba rhythm necklace from Brazil
+ * note("c3").euclidRot(3,16,14)
+ */
 export const { euclidrot, euclidRot } = register(
   ['euclidrot', 'euclidRot'],
   (pulses, steps, rotation, pat) => _euclidWithSteps(pulses, steps, rotation, pat),
@@ -221,7 +236,6 @@ export const { euclidrot, euclidRot } = register(
  * @example
  * note("c3").euclidLegato(3,8)
  */
-
 export const euclidLegato = register(
   ['euclidLegato'],
   (pulses, steps, pat) => _euclidWithSteps(pulses, steps, 0, pat, true),
