@@ -553,8 +553,8 @@ export const at = stepRegister('at', function (i, pat) {
   }
   const n = pat._steps;
 
-  //pattern with 0 or less steps always returns nothing
-  if (n.lte(0)) {
+  //pattern with 1 or less steps always returns nothing
+  if (n.lte(1)) {
     return pat;
   }
 
@@ -595,8 +595,8 @@ export const norgard = stepRegister(['norgard', 'thue', 'thueMorse'], function (
   }
   const n = pat._steps;
 
-  //algorithm only works for n > 0
-  if (n.lte(0)) {
+  //algorithm only works for n > 1
+  if (n.lte(1)) {
     return pat;
   }
 
