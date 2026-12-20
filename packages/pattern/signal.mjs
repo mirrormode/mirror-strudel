@@ -12,6 +12,7 @@ import { pure, reify, silence } from './atoms.mjs';
 import { fastcat, stack, sequence, sequenceP } from './composers.mjs';
 import { register } from './register.mjs';
 import { _mod, noteToMidi } from './util.mjs';
+import {} from './values.mjs'; // for .toBipolar()
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
 
