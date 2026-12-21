@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`runs examples > example "_euclidRot" example index 0 1`] = `
+exports[`runs examples > example "_euclid" example index 0 1`] = `
 [
   "[ 0/1 → 1/5 | note:c3 ]",
   "[ 2/5 → 3/5 | note:c3 ]",
@@ -13,7 +13,7 @@ exports[`runs examples > example "_euclidRot" example index 0 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 1 1`] = `
+exports[`runs examples > example "_euclid" example index 1 1`] = `
 [
   "[ 0/1 → 1/4 | note:c3 ]",
   "[ 1/4 → 1/2 | note:c3 ]",
@@ -30,7 +30,7 @@ exports[`runs examples > example "_euclidRot" example index 1 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 2 1`] = `
+exports[`runs examples > example "_euclid" example index 2 1`] = `
 [
   "[ 1/5 → 2/5 | note:c3 ]",
   "[ 2/5 → 3/5 | note:c3 ]",
@@ -47,7 +47,7 @@ exports[`runs examples > example "_euclidRot" example index 2 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 3 1`] = `
+exports[`runs examples > example "_euclid" example index 3 1`] = `
 [
   "[ 0/1 → 1/7 | note:c3 ]",
   "[ 2/7 → 3/7 | note:c3 ]",
@@ -64,7 +64,7 @@ exports[`runs examples > example "_euclidRot" example index 3 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 4 1`] = `
+exports[`runs examples > example "_euclid" example index 4 1`] = `
 [
   "[ 0/1 → 1/8 | note:c3 ]",
   "[ 3/8 → 1/2 | note:c3 ]",
@@ -81,7 +81,7 @@ exports[`runs examples > example "_euclidRot" example index 4 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 5 1`] = `
+exports[`runs examples > example "_euclid" example index 5 1`] = `
 [
   "[ 0/1 → 1/7 | note:c3 ]",
   "[ 2/7 → 3/7 | note:c3 ]",
@@ -102,7 +102,7 @@ exports[`runs examples > example "_euclidRot" example index 5 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 6 1`] = `
+exports[`runs examples > example "_euclid" example index 6 1`] = `
 [
   "[ 0/1 → 1/9 | note:c3 ]",
   "[ 2/9 → 1/3 | note:c3 ]",
@@ -123,7 +123,7 @@ exports[`runs examples > example "_euclidRot" example index 6 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 7 1`] = `
+exports[`runs examples > example "_euclid" example index 7 1`] = `
 [
   "[ 0/1 → 1/11 | note:c3 ]",
   "[ 3/11 → 4/11 | note:c3 ]",
@@ -144,7 +144,7 @@ exports[`runs examples > example "_euclidRot" example index 7 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 8 1`] = `
+exports[`runs examples > example "_euclid" example index 8 1`] = `
 [
   "[ 0/1 → 1/6 | note:c3 ]",
   "[ 1/6 → 1/3 | note:c3 ]",
@@ -169,7 +169,7 @@ exports[`runs examples > example "_euclidRot" example index 8 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 9 1`] = `
+exports[`runs examples > example "_euclid" example index 9 1`] = `
 [
   "[ 0/1 → 1/7 | note:c3 ]",
   "[ 2/7 → 3/7 | note:c3 ]",
@@ -194,7 +194,7 @@ exports[`runs examples > example "_euclidRot" example index 9 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 10 1`] = `
+exports[`runs examples > example "_euclid" example index 10 1`] = `
 [
   "[ 0/1 → 1/8 | note:c3 ]",
   "[ 1/4 → 3/8 | note:c3 ]",
@@ -219,7 +219,7 @@ exports[`runs examples > example "_euclidRot" example index 10 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 11 1`] = `
+exports[`runs examples > example "_euclid" example index 11 1`] = `
 [
   "[ 0/1 → 1/9 | note:c3 ]",
   "[ 2/9 → 1/3 | note:c3 ]",
@@ -244,7 +244,7 @@ exports[`runs examples > example "_euclidRot" example index 11 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 12 1`] = `
+exports[`runs examples > example "_euclid" example index 12 1`] = `
 [
   "[ 0/1 → 1/11 | note:c3 ]",
   "[ 2/11 → 3/11 | note:c3 ]",
@@ -269,7 +269,7 @@ exports[`runs examples > example "_euclidRot" example index 12 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 13 1`] = `
+exports[`runs examples > example "_euclid" example index 13 1`] = `
 [
   "[ 0/1 → 1/12 | note:c3 ]",
   "[ 1/4 → 1/3 | note:c3 ]",
@@ -294,7 +294,7 @@ exports[`runs examples > example "_euclidRot" example index 13 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 14 1`] = `
+exports[`runs examples > example "_euclid" example index 14 1`] = `
 [
   "[ 0/1 → 1/16 | note:c3 ]",
   "[ 3/16 → 1/4 | note:c3 ]",
@@ -319,7 +319,7 @@ exports[`runs examples > example "_euclidRot" example index 14 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 15 1`] = `
+exports[`runs examples > example "_euclid" example index 15 1`] = `
 [
   "[ 0/1 → 1/8 | note:c3 ]",
   "[ 1/8 → 1/4 | note:c3 ]",
@@ -352,7 +352,7 @@ exports[`runs examples > example "_euclidRot" example index 15 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 16 1`] = `
+exports[`runs examples > example "_euclid" example index 16 1`] = `
 [
   "[ 0/1 → 1/12 | note:c3 ]",
   "[ 1/6 → 1/4 | note:c3 ]",
@@ -385,7 +385,7 @@ exports[`runs examples > example "_euclidRot" example index 16 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 17 1`] = `
+exports[`runs examples > example "_euclid" example index 17 1`] = `
 [
   "[ 1/16 → 1/8 | note:c3 ]",
   "[ 3/16 → 1/4 | note:c3 ]",
@@ -418,7 +418,7 @@ exports[`runs examples > example "_euclidRot" example index 17 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 18 1`] = `
+exports[`runs examples > example "_euclid" example index 18 1`] = `
 [
   "[ 0/1 → 1/16 | note:c3 ]",
   "[ 1/8 → 3/16 | note:c3 ]",
@@ -459,7 +459,7 @@ exports[`runs examples > example "_euclidRot" example index 18 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 19 1`] = `
+exports[`runs examples > example "_euclid" example index 19 1`] = `
 [
   "[ 1/24 → 1/12 | note:c3 ]",
   "[ 1/6 → 5/24 | note:c3 ]",
@@ -508,7 +508,7 @@ exports[`runs examples > example "_euclidRot" example index 19 1`] = `
 ]
 `;
 
-exports[`runs examples > example "_euclidRot" example index 20 1`] = `
+exports[`runs examples > example "_euclid" example index 20 1`] = `
 [
   "[ 1/24 → 1/12 | note:c3 ]",
   "[ 1/8 → 1/6 | note:c3 ]",
@@ -1691,6 +1691,23 @@ exports[`runs examples > example "bite" example index 1 1`] = `
   "[ 31/8 → 4/1 | s:cp n:7 bank:RolandTR909 speed:1.2 ]",
   "[ 125/32 → 63/16 | s:sd n:2 bank:RolandTR909 speed:1.2 ]",
   "[ 63/16 → 4/1 | s:bd bank:RolandTR909 speed:1.2 ]",
+]
+`;
+
+exports[`runs examples > example "bjork" example index 0 1`] = `
+[
+  "[ 3/16 → 1/4 | note:c3 ]",
+  "[ 1/2 → 9/16 | note:c3 ]",
+  "[ 7/8 → 15/16 | note:c3 ]",
+  "[ 19/16 → 5/4 | note:c3 ]",
+  "[ 3/2 → 25/16 | note:c3 ]",
+  "[ 15/8 → 31/16 | note:c3 ]",
+  "[ 35/16 → 9/4 | note:c3 ]",
+  "[ 5/2 → 41/16 | note:c3 ]",
+  "[ 23/8 → 47/16 | note:c3 ]",
+  "[ 51/16 → 13/4 | note:c3 ]",
+  "[ 7/2 → 57/16 | note:c3 ]",
+  "[ 31/8 → 63/16 | note:c3 ]",
 ]
 `;
 
