@@ -832,8 +832,7 @@ export const degradeBy = register(
   function (x, pat) {
     return pat._degradeByWith(rand, x);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -849,7 +848,7 @@ export const degradeBy = register(
  * @example
  * s("[hh?]*8")
  */
-export const degrade = register('degrade', (pat) => pat._degradeBy(0.5), true, true);
+export const degrade = register('degrade', (pat) => pat._degradeBy(0.5), { preserveSteps: true });
 
 /**
  * Inverse of `degradeBy`: Randomly removes events from the pattern by a given amount.
@@ -878,8 +877,7 @@ export const undegradeBy = register(
       x,
     );
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -898,7 +896,7 @@ export const undegradeBy = register(
  *   x => x.undegrade().pan(1)
  * )
  */
-export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), true, true);
+export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), { preserveSteps: true });
 
 /**
  *

@@ -88,5 +88,5 @@ export const timeline = register(
     };
     return new Pattern(f, pat._steps);
   },
-  false,
+  { patternify: false },
 );
