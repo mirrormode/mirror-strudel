@@ -1224,6 +1224,35 @@ exports[`runs examples > example "as" example index 1 1`] = `
 ]
 `;
 
+exports[`runs examples > example "at" example index 0 1`] = `
+[
+  "[ 0/1 → 1/8 | s:bd ]",
+  "[ 1/8 → 1/4 | s:hh ]",
+  "[ 1/4 → 3/8 | s:cp ]",
+  "[ 5/8 → 3/4 | s:cp ]",
+  "[ 3/4 → 7/8 | s:hh ]",
+  "[ 7/8 → 1/1 | s:bd ]",
+  "[ 1/1 → 9/8 | s:bd ]",
+  "[ 9/8 → 5/4 | s:hh ]",
+  "[ 5/4 → 11/8 | s:cp ]",
+  "[ 13/8 → 7/4 | s:cp ]",
+  "[ 7/4 → 15/8 | s:hh ]",
+  "[ 15/8 → 2/1 | s:bd ]",
+  "[ 2/1 → 17/8 | s:bd ]",
+  "[ 17/8 → 9/4 | s:hh ]",
+  "[ 9/4 → 19/8 | s:cp ]",
+  "[ 21/8 → 11/4 | s:cp ]",
+  "[ 11/4 → 23/8 | s:hh ]",
+  "[ 23/8 → 3/1 | s:bd ]",
+  "[ 3/1 → 25/8 | s:bd ]",
+  "[ 25/8 → 13/4 | s:hh ]",
+  "[ 13/4 → 27/8 | s:cp ]",
+  "[ 29/8 → 15/4 | s:cp ]",
+  "[ 15/4 → 31/8 | s:hh ]",
+  "[ 31/8 → 4/1 | s:bd ]",
+]
+`;
+
 exports[`runs examples > example "attack" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | note:c3 attack:0 ]",
@@ -4571,6 +4600,27 @@ exports[`runs examples > example "fadeTime" example index 0 1`] = `
   "[ 13/4 → 7/2 | s:oh end:0.1 fadeTime:0.8 ]",
   "[ 7/2 → 15/4 | s:oh end:0.1 fadeTime:0.8 ]",
   "[ 15/4 → 4/1 | s:oh end:0.1 fadeTime:0.8 ]",
+]
+`;
+
+exports[`runs examples > example "fairShare" example index 0 1`] = `
+[
+  "[ 0/1 → 1/4 | s:bd ]",
+  "[ 1/4 → 1/2 | s:hh ]",
+  "[ 1/2 → 3/4 | s:cp ]",
+  "[ 7/8 → 1/1 | s:hh ]",
+  "[ 1/1 → 5/4 | s:hh ]",
+  "[ 5/4 → 3/2 | s:cp ]",
+  "[ 13/8 → 7/4 | s:hh ]",
+  "[ 7/4 → 2/1 | s:bd ]",
+  "[ 2/1 → 9/4 | s:cp ]",
+  "[ 19/8 → 5/2 | s:hh ]",
+  "[ 5/2 → 11/4 | s:bd ]",
+  "[ 11/4 → 3/1 | s:hh ]",
+  "[ 25/8 → 13/4 | s:hh ]",
+  "[ 13/4 → 7/2 | s:bd ]",
+  "[ 7/2 → 15/4 | s:hh ]",
+  "[ 15/4 → 4/1 | s:cp ]",
 ]
 `;
 

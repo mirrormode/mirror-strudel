@@ -11,7 +11,7 @@ import { uniqsortr, pairs, removeUndefineds } from './util.mjs';
 import { Pattern } from './pattern.mjs';
 import { reify, gap, silence, nothing } from './atoms.mjs';
 import { register } from './register.mjs';
-import { fastcat, slowcat, stack, sequence } from './composers.mjs';
+import { fastcat, slowcat, stack, sequence, seq } from './composers.mjs';
 import { late, early } from './time-structure.mjs';
 import { time } from './signal.mjs';
 
@@ -120,6 +120,7 @@ export function _polymeterListSteps(steps, ...args) {
  * Allows the 'steps' of a pattern to be re-arranged, according to a callback function
  * that takes a 'target' step number and (optionally) the number of steps per cycle as
  * input, and returns the 'source' step.
+ * @name withStep
  * @param {Function} args
  * @tags temporal, stepwise, internals
  * @returns {Pattern}
@@ -482,8 +483,10 @@ export const steplate = register(
 /**
  * *Experimental*
  *
- * Takes the given number of steps from a pattern (dropping the rest).
- * A positive number will take steps from the start of a pattern, and a negative number from the end.
+ * Takes the given number of steps from a {@link Pattern} (dropping the rest).
+ * A positive number will take steps from the start of a {@link Pattern}, and a negative number from the end.
+ *
+ * Can be used with {@link Pattern.drop} for a stepwise slice.
  * @tags stepwise
  * @name take
  * @memberof Pattern.prototype
@@ -500,7 +503,7 @@ export const steplate = register(
  */
 export const take = stepRegister('take', function (i, pat) {
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
   if (pat._steps.lte(0)) {
     return nothing;
@@ -529,8 +532,10 @@ export const take = stepRegister('take', function (i, pat) {
 /**
  * *Experimental*
  *
- * Drops the given number of steps from a pattern.
- * A positive number will drop steps from the start of a pattern, and a negative number from the end.
+ * Drops the given number of steps from a {@link Pattern}.
+ * A positive number will drop steps from the start of a {@link Pattern}, and a negative number from the end.
+ *
+ * Can be used with {@link Pattern.take} for a stepwise slice.
  * @name drop
  * @tags stepwise
  * @returns {Pattern}
@@ -546,7 +551,7 @@ export const take = stepRegister('take', function (i, pat) {
  */
 export const drop = stepRegister('drop', function (i, pat) {
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
 
   i = Fraction(i);
@@ -554,6 +559,48 @@ export const drop = stepRegister('drop', function (i, pat) {
     return pat.take(pat._steps.add(i));
   }
   return pat.take(Fraction(0).sub(pat._steps.sub(i)));
+});
+
+/**
+ * Returns a non-repeating pattern based on the steps of the original.
+ * Uses {@link Pattern.withStep} to pick the step of the {@link Pattern} based on the [Prouhet-Thue-Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
+ *
+ * The longer the sequence goes the more "random" it becomes.
+ *
+ * The function name comes from the fact that it's the mathematically fairest way for players to take turns.
+ *
+ * @name fairShare
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @param {number} amount of steps of the new pattern
+ * @example
+ * "bd hh cp [~ hh]".fairShare().sound()  //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh ..."
+ */
+export const fairShare = stepRegister(['fairShare'], function (pat) {
+  //Has to be a stepwise pattern
+  if (!pat.hasSteps) {
+    return pat;
+  }
+  const n = pat._steps;
+
+  //algorithm only works for n > 1
+  if (n.lte(1)) {
+    return pat;
+  }
+
+  //the i-th step is the sum of the digits of i in base n
+  const sumDigitsModN = (i) => {
+    let sum = 0;
+    let x = Math.floor(i);
+    while (x > 0) {
+      sum += x % n;
+      x = Math.floor(x / n);
+    }
+    return sum % n;
+  };
+
+  return pat.withStep(sumDigitsModN);
 });
 
 /**
