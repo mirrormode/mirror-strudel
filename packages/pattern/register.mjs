@@ -12,7 +12,7 @@ export const strudelScope = {};
 
 // The register function takes a config object with named parameters as an argument.
 // For backwards compatibility with the old function signature, it also supports
-// specifying those old arguments as actual separate arguments.
+// specifying those old arguments as separate arguments.
 // The old signature looks like this:
 //
 //   `register(name, func, patternify, preserveSteps, join)`
