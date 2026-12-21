@@ -563,7 +563,7 @@ export const drop = stepRegister('drop', function (i, pat) {
 
 /**
  * Returns a non-repeating pattern based on the steps of the original.
- * Uses {@link Pattern.withStep} to pick the step of the {@link Pattern} based on the [Prouhet‐Thue‐Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
+ * Uses {@link Pattern.withStep} to pick the step of the {@link Pattern} based on the [Prouhet-Thue-Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
  *
  * The longer the sequence goes the more "random" it becomes.
  *
