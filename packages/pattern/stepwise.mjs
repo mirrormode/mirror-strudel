@@ -120,6 +120,7 @@ export function _polymeterListSteps(steps, ...args) {
  * Allows the 'steps' of a pattern to be re-arranged, according to a callback function
  * that takes a 'target' step number and (optionally) the number of steps per cycle as
  * input, and returns the 'source' step.
+ * @name withStep
  * @param {Function} args
  * @tags temporal, stepwise, internals
  * @returns {Pattern}
@@ -485,7 +486,7 @@ export const steplate = register(
  * Takes the given number of steps from a {@link Pattern} (dropping the rest).
  * A positive number will take steps from the start of a {@link Pattern}, and a negative number from the end.
  *
- * Can be used with {@link Pattern.drop} for a stepwise slice, or {@link Pattern.at} for a single step.
+ * Can be used with {@link Pattern.drop} for a stepwise slice.
  * @tags stepwise
  * @name take
  * @memberof Pattern.prototype
@@ -561,58 +562,22 @@ export const drop = stepRegister('drop', function (i, pat) {
 });
 
 /**
- * *Experimental*
- *
- * Returns a single step of the {@link Pattern}. Similar to how you migh use `array[n]` to get the n-th element.
- *
- * The index will just loop around:
- * `"bd hh cp ~".at(1)` returns `hh`. But so does `"bd hh cp ~".at(-3)` and `"bd hh cp ~".at(5)`
- *
- * Similar to {@link Pattern.pick} but selects stepwise. Use {@link Pattern.drop} and {@link Pattern.take} to take more then one step at once.
- * @name at
- * @tags stepwise
- * @returns {Pattern}
- * @memberof Pattern.prototype
- * @example
- * "bd hh cp ~".at("0 1 2 3 -1 -2 -3 -4").sound()
- */
-export const at = stepRegister('at', function (i, pat) {
-  //Has to be a stepwise pattern
-  if (!pat.hasSteps) {
-    return pat;
-  }
-  const n = pat._steps;
-
-  //pattern with 1 or less steps always returns nothing
-  if (n.lte(1)) {
-    return pat;
-  }
-
-  //adding n to support negative numbers (-1 = n-1)
-  i = Fraction(i);
-  const start = i.mod(n).add(n).mod(n).div(n);
-  const end = i.mod(n).add(n).mod(n).add(1).div(n);
-
-  //taking the slice out of the pie
-  return pat.zoom(start, end);
-});
-
-/**
  * Returns a non-repeating pattern based on the steps of the original.
  * Uses {@link Pattern.withStep} to pick the step of the {@link Pattern} based on the [Prouhet‐Thue‐Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
  *
  * The longer the sequence goes the more "random" it becomes.
  *
- * @name norgard
+ * The function name comes from the fact that it's the mathematically fairest way for players to take turns.
+ *
+ * @name fairShare
  * @tags stepwise
- * @synonyms thueMorse, thue
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @param {number} amount of steps of the new pattern
  * @example
  * "bd hh cp [~ hh]".fairShare().sound()  //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh ..."
  */
-export const fairShare = stepRegister(['fairShare', 'norgard', 'thue', 'thueMorse'], function (pat) {
+export const fairShare = stepRegister(['fairShare'], function (pat) {
   //Has to be a stepwise pattern
   if (!pat.hasSteps) {
     return pat;
