@@ -10,6 +10,7 @@ import {
   getVibratoOscillator,
   webAudioTimeout,
   releaseAudioNode,
+  resetWorkletParameters,
 } from './helpers.mjs';
 import { getNodeFromPool, releaseNodeToPool } from './nodePools.mjs';
 import { logger } from './logger.mjs';
@@ -251,11 +252,7 @@ export async function onTriggerSynth(t, value, onended, tables, cps, frameLen) {
   };
   const factory = () => new AudioWorkletNode(ac, 'wavetable-oscillator-processor', { outputChannelCount: [2] });
   const source = getNodeFromPool('wavetable', factory);
-  Object.entries(params).forEach(([key, value]) => {
-    const param = source.parameters.get(key);
-    const target = value !== undefined ? value : param.defaultValue;
-    param.value = target;
-  });
+  resetWorkletParameters(source, params);
   source.port.postMessage({ type: 'initialize', payload });
   if (ac.currentTime > t) {
     logger(`[wavetable] still loading sound "${s}:${n}"`, 'highlight');
