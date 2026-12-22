@@ -17,12 +17,15 @@ import {
   errorLogger,
 } from 'superdough';
 import { SuperdoughAudioController } from 'superdough/superdoughoutput.mjs';
-import { getExportCheckpoints, calculateContextLength } from './util.mjs';
+import { getExportCheckpoints, calculateContextLength, getRequiredChannelCount } from './util.mjs';
 
 const { Pattern, logger, repl } = strudel;
 
+const MAX_UINT32 = 4294967295;
+const MAX_UINT16 = 65535;
+
 /**
- * @import { ExportCheckpoint } from '@strudel/core'
+ * @import { ExportCheckpoint } from './util.mjs'
  */
 
 setLogger(logger);
@@ -38,6 +41,23 @@ export const webaudioOutput = (hap, t, cps) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
+function calculateWavExportData(multiChannelOrbits, pattern, cps, begin, end, chunkSize, sampleRate) {
+  const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
+  const contextLength = calculateContextLength(checkpoints, sampleRate);
+
+  // Multi-channel wav only supports up to 32 separate tracks
+  const channels = multiChannelOrbits ? Math.min(32, getRequiredChannelCount(pattern, begin, end)) : 2;
+
+  const dataSize = contextLength * channels * Float32Array.BYTES_PER_ELEMENT;
+
+  return {
+    checkpoints,
+    contextLength,
+    channels,
+    dataSize,
+  };
+}
+
 export async function renderPatternAudio(
   pattern,
   cps,
@@ -48,15 +68,26 @@ export async function renderPatternAudio(
   multiChannelOrbits,
   downloadName = undefined,
 ) {
+  const chunkSize = 1;
+
+  const { checkpoints, contextLength, channels, dataSize } = calculateWavExportData(
+    multiChannelOrbits,
+    pattern,
+    cps,
+    begin,
+    end,
+    chunkSize,
+    sampleRate,
+  );
+
+  // TODO: report a warning in the UI and gracefully exit.
+  if (dataSize > MAX_UINT32) {
+    throw new Error('File size too large');
+  }
+
   let audioContext = getAudioContext();
   await audioContext.close();
 
-  const chunkSize = 1;
-
-  const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
-  const contextLength = calculateContextLength(checkpoints, sampleRate);
-
-  let channels = multiChannelOrbits ? 32 : 2;
   audioContext = new OfflineAudioContext(channels, contextLength, sampleRate);
   setAudioContext(audioContext);
   setSuperdoughAudioController(new SuperdoughAudioController(audioContext));
@@ -216,16 +247,16 @@ async function scheduleHapsChunk(pattern, chunkStartTime, checkpointA, checkpoin
   return (checkpointB.cycle - checkpointA.cycle) / checkpointA.cps;
 }
 
-// Source - https://stackoverflow.com/a/62173861
-// Posted by anthumchris, modified by community. See post 'Timeline' for change history
-// Retrieved 2026-04-13, License - CC BY-SA 4.0
+/**
+ * @param {ArrayBuffer} buffer
+ * @param {number} numChannels
+ * @param {number} sampleRate
+ * @returns {Uint8Array} Uint8Array of WAV bytes
+ */
+function createWavFromBuffer(buffer, numChannels, sampleRate) {
+  const numFrames = buffer.byteLength / Float32Array.BYTES_PER_ELEMENT;
 
-// Returns Uint8Array of WAV bytes
-function getWavBytes(buffer, options) {
-  const type = options.isFloat ? Float32Array : Uint16Array;
-  const numFrames = buffer.byteLength / type.BYTES_PER_ELEMENT;
-
-  const headerBytes = getWavHeader(Object.assign({}, options, { numFrames }));
+  const headerBytes = createWavHeader(numFrames, numChannels, sampleRate);
   const wavBytes = new Uint8Array(headerBytes.length + buffer.byteLength);
 
   // prepend header, then add pcmBytes
@@ -235,20 +266,19 @@ function getWavBytes(buffer, options) {
   return wavBytes;
 }
 
-// Source - https://stackoverflow.com/a/73184736
-// Posted by VV75
-// Retrieved 2026-04-13, License - CC BY-SA 4.0
-
-function getWavHeader(options) {
-  const numFrames = options.numFrames;
-  const numChannels = options.numChannels || 2;
-  const sampleRate = options.sampleRate || 44100;
-  const bytesPerSample = options.isFloat ? 4 : 2;
-  const format = options.isFloat ? 3 : 1;
+/**
+ * @param {number} numFrames
+ * @param {number} numChannels
+ * @param {number} sampleRate
+ * @returns {Uint8Array}
+ */
+function createWavHeader(numFrames, numChannels, sampleRate) {
+  const bytesPerSample = Float32Array.BYTES_PER_ELEMENT;
+  const format = 3; // float format is 3 in the wav spec
 
   const blockAlign = numChannels * bytesPerSample;
   const byteRate = sampleRate * blockAlign;
-  const dataSize = numFrames * blockAlign;
+  const dataSize = numFrames * bytesPerSample;
 
   const buffer = new ArrayBuffer(44);
   const dv = new DataView(buffer);
@@ -263,11 +293,17 @@ function getWavHeader(options) {
   }
 
   function writeUint32(d) {
+    if (d > MAX_UINT32) {
+      throw new Error(`Uint32 overflow: ${d}`);
+    }
     dv.setUint32(p, d, true);
     p += 4;
   }
 
   function writeUint16(d) {
+    if (d > MAX_UINT16) {
+      throw new Error(`Uint16 overflow: ${d}`);
+    }
     dv.setUint16(p, d, true);
     p += 2;
   }
@@ -277,7 +313,7 @@ function getWavHeader(options) {
   writeString('WAVE'); // Format
   writeString('fmt '); // Subchunk1ID
   writeUint32(16); // Subchunk1Size
-  writeUint16(format); // AudioFormat https://i.sstatic.net/BuSmb.png
+  writeUint16(format); // AudioFormat
   writeUint16(numChannels); // NumChannels
   writeUint32(sampleRate); // SampleRate
   writeUint32(byteRate); // ByteRate
@@ -289,18 +325,15 @@ function getWavHeader(options) {
   return new Uint8Array(buffer);
 }
 
+/**
+ * @param {AudioBuffer} audioBuffer
+ * @returns {Blob}
+ */
 function convertAudioBufferToBlob(audioBuffer) {
-  let channelData = [],
-    totalLength = 0,
-    channelLength = 0;
+  const channelData = Array.from({ length: audioBuffer.numberOfChannels }, (_, i) => audioBuffer.getChannelData(i));
+  let channelLength = channelData[0].length;
 
-  for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
-    channelData.push(audioBuffer.getChannelData(i));
-    totalLength += channelData[i].length;
-    if (i == 0) channelLength = channelData[i].length;
-  }
-
-  const interleaved = new Float32Array(totalLength);
+  const interleaved = new Float32Array(channelLength * audioBuffer.numberOfChannels);
 
   for (let src = 0, dst = 0; src < channelLength; src++, dst += audioBuffer.numberOfChannels) {
     for (let j = 0; j < audioBuffer.numberOfChannels; j++) {
@@ -308,14 +341,8 @@ function convertAudioBufferToBlob(audioBuffer) {
     }
   }
 
-  // get WAV file bytes and audio params of your audio source
-  const wavBytes = getWavBytes(interleaved.buffer, {
-    isFloat: true, // floating point or 16-bit integer
-    numChannels: audioBuffer.numberOfChannels,
-    sampleRate: 48000,
-  });
-  const wav = new Blob([wavBytes], { type: 'audio/wav' });
-  return wav;
+  const wavBytes = createWavFromBuffer(interleaved.buffer, audioBuffer.numberOfChannels, audioBuffer.sampleRate);
+  return new Blob([wavBytes], { type: 'audio/wav' });
 }
 
 export function webaudioRepl(options = {}) {
