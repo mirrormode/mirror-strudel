@@ -237,7 +237,7 @@ async function scheduleHapsChunk(pattern, chunkStartTime, checkpointA, checkpoin
         (hap.whole.begin.valueOf() - checkpointA.cycle) / checkpointA.cps + chunkStartTime,
         hap.duration / checkpointA.cps,
         checkpointA.cps,
-        (hap.whole?.begin.valueOf() - checkpointA.cycle) / checkpointA.cps + chunkStartTime,
+        hap.whole?.begin.valueOf(),
       );
     } catch (err) {
       errorLogger(err, 'webaudio');
