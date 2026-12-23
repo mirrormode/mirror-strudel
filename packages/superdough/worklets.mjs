@@ -142,18 +142,8 @@ class LFOProcessor extends AudioWorkletProcessor {
   }
 
   process(_inputs, outputs, parameters) {
-    const getParam = (param, n) => {
-      // modulated parameters have different values for each n in the blocksize
-      // non-modulated parameters just have a single value at index 0
-      const p = parameters[param];
-      if (n < p.length) {
-        return p[n];
-      }
-      return p[0];
-    };
-
-    const begin = getParam('begin', 0);
-    const end = getParam('end', 0);
+    const begin = pv(parameters.begin, 0);
+    const end = pv(parameters.end, 0);
     if (currentTime >= end) {
       return false;
     }
@@ -165,9 +155,9 @@ class LFOProcessor extends AudioWorkletProcessor {
     const blockSize = output[0].length ?? 0;
 
     if (this.phase == null) {
-      const frequency = getParam('frequency', 0);
-      const phaseoffset = getParam('phaseoffset', 0);
-      const time = getParam('time', 0);
+      const frequency = pv(parameters.frequency, 0);
+      const phaseoffset = pv(parameters.phaseoffset, 0);
+      const time = pv(parameters.time, 0);
 
       this.phase = ffrac(time * frequency + phaseoffset);
     }
@@ -175,15 +165,15 @@ class LFOProcessor extends AudioWorkletProcessor {
     for (let n = 0; n < blockSize; n++) {
       // These parameters can be controlled by other lfos, in which case they
       // will have different values for each n
-      const depth = getParam('depth', n);
-      const skew = getParam('skew', n);
-      const dcoffset = getParam('dcoffset', n);
-      const curve = getParam('curve', n);
-      const frequency = getParam('frequency', n);
+      const depth = pv(parameters.depth, n);
+      const skew = pv(parameters.skew, n);
+      const dcoffset = pv(parameters.dcoffset, n);
+      const curve = pv(parameters.curve, n);
+      const frequency = pv(parameters.frequency, n);
       const dt = frequency * INVSR;
-      const shape = waveShapeNames[getParam('shape', n)];
-      const min = getParam('min', n);
-      const max = getParam('max', n);
+      const shape = waveShapeNames[pv(parameters.shape, n)];
+      const min = pv(parameters.min, n);
+      const max = pv(parameters.max, n);
 
       let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
       modval = Math.pow(modval, curve);
