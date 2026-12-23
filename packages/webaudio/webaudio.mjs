@@ -263,9 +263,9 @@ Pattern.prototype.rawdsp = function () {
 };
 
 /**
- * @param {AudioBuffer} buffer 
- * @param {{ float32: boolean }} opt 
- * @returns 
+ * @param {AudioBuffer} buffer
+ * @param {{ float32: boolean }} opt
+ * @returns
  */
 function audioBufferToWav(buffer, opt = {}) {
   const { float32 = false } = opt;
@@ -282,11 +282,11 @@ function audioBufferToWav(buffer, opt = {}) {
 }
 
 /**
- * @param {Float32Array} samples 
- * @param {1 | 3} format 
- * @param {number} sampleRate 
- * @param {number} numChannels 
- * @param {16 | 32} bitDepth 
+ * @param {Float32Array} samples
+ * @param {1 | 3} format
+ * @param {number} sampleRate
+ * @param {number} numChannels
+ * @param {16 | 32} bitDepth
  * @returns {ArrayBuffer}
  */
 function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
@@ -333,7 +333,7 @@ function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
 }
 
 /**
- * @param {Float32Array[]} channels 
+ * @param {Float32Array[]} channels
  * @returns {Float32Array}
  */
 function interleave(channels) {
