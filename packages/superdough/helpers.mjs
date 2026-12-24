@@ -48,10 +48,8 @@ export function resetWorkletParameters(node, params = {}) {
     param.value = _params[key] ?? param.defaultValue;
     delete _params[key];
   }
-  // Internal consistency check during development.
-  // Should never throw during normal runtime, because params are not directly set by end-users.
   for (const key of Object.keys(_params)) {
-    throw new Error(`Unknown parameter: ${key}`);
+    logger(`[superdough] Unknown parameter: ${key}`, 'warning');
   }
 }
 
