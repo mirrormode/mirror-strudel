@@ -17,12 +17,14 @@ import {
   errorLogger,
 } from 'superdough';
 import { SuperdoughAudioController } from 'superdough/superdoughoutput.mjs';
-import { getExportCheckpoints, calculateContextLength } from './util.mjs';
+import { getExportCheckpoints, calculateContextLength, getRequiredChannelCount } from './util.mjs';
 
 const { Pattern, logger, repl } = strudel;
 
+const MAX_UINT32 = 4294967295;
+
 /**
- * @import { ExportCheckpoint } from '@strudel/core'
+ * @import { ExportCheckpoint } from './util.mjs'
  */
 
 setLogger(logger);
@@ -38,6 +40,23 @@ export const webaudioOutput = (hap, t, cps) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
+function calculateWavExportData(multiChannelOrbits, pattern, cps, begin, end, chunkSize, sampleRate) {
+  const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
+  const contextLength = calculateContextLength(checkpoints, sampleRate);
+
+  // Multi-channel wav only supports up to 32 separate tracks
+  const channels = multiChannelOrbits ? Math.min(32, getRequiredChannelCount(pattern, begin, end)) : 2;
+
+  const dataSize = contextLength * channels * Float32Array.BYTES_PER_ELEMENT;
+
+  return {
+    checkpoints,
+    contextLength,
+    channels,
+    dataSize,
+  };
+}
+
 export async function renderPatternAudio(
   pattern,
   cps,
@@ -48,15 +67,27 @@ export async function renderPatternAudio(
   multiChannelOrbits,
   downloadName = undefined,
 ) {
+  const chunkSize = 1;
+
+  const { checkpoints, contextLength, channels, dataSize } = calculateWavExportData(
+    multiChannelOrbits,
+    pattern,
+    cps,
+    begin,
+    end,
+    chunkSize,
+    sampleRate,
+  );
+
+  // TODO: report a warning in the UI and gracefully exit.
+  if (dataSize > MAX_UINT32) {
+    throw new Error('File size too large');
+  }
+
   let audioContext = getAudioContext();
   await audioContext.close();
 
-  const chunkSize = 1;
-
-  const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
-  const contextLength = calculateContextLength(checkpoints, sampleRate);
-
-  audioContext = new OfflineAudioContext(2, contextLength, sampleRate);
+  audioContext = new OfflineAudioContext(channels, contextLength, sampleRate);
   setAudioContext(audioContext);
   setSuperdoughAudioController(new SuperdoughAudioController(audioContext));
   await initAudio({
@@ -94,6 +125,7 @@ export async function renderPatternAudio(
 /**
  * Renders a whole pattern to an OfflineAudioContext in one go.
  * @global
+ * @private
  * @param {OfflineAudioContext} audioContext The OfflineAudioContext to render to
  * @param {Pattern} pattern The pattern to render
  * @param {ExportCheckpoint[]} checkpoints A list of checkpoints indicating the cps changes throughout the song
@@ -123,6 +155,7 @@ async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
  *
  * Not suppoerted on Firefox
  * @global
+ * @private
  * @param {OfflineAudioContext} audioContext
  * @param {Pattern} pattern
  * @param {ExportCheckpoint[]} checkpoints
@@ -185,6 +218,7 @@ async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
 /**
  * Schedule all haps between 2 checkpoints
  * @global
+ * @private
  * @param {Pattern} pattern The pattern to render
  * @param {number} chunkStartTime The time in seconds where the chunk starts
  * @param {ExportCheckpoint} checkpointA The starting checkpoint of the chunk
@@ -206,7 +240,7 @@ async function scheduleHapsChunk(pattern, chunkStartTime, checkpointA, checkpoin
         (hap.whole.begin.valueOf() - checkpointA.cycle) / checkpointA.cps + chunkStartTime,
         hap.duration / checkpointA.cps,
         checkpointA.cps,
-        (hap.whole?.begin.valueOf() - checkpointA.cycle) / checkpointA.cps + chunkStartTime,
+        hap.whole?.begin.valueOf(),
       );
     } catch (err) {
       errorLogger(err, 'webaudio');
@@ -220,7 +254,7 @@ export function webaudioRepl(options = {}) {
   const audioContext = options.audioContext ?? getAudioContext();
   setAudioContext(audioContext);
   options = {
-    getTime: () => audioContext.currentTime,
+    getTime: () => getAudioContext().currentTime,
     onSchedule: webaudioOutput,
     ...options,
   };
@@ -231,30 +265,45 @@ Pattern.prototype.rawdsp = function () {
   return this.onSchedule(rawdspOutput, 1);
 };
 
-function audioBufferToWav(buffer, opt) {
-  opt = opt || {};
+/**
+ * Convert an AudioBuffer to wav encoding
+ * @global
+ * @private
+ * @param {AudioBuffer} buffer
+ * @param {{ float32: boolean }} opt
+ * @returns {ArrayBuffer}
+ */
+function audioBufferToWav(buffer, opt = {}) {
+  const { float32 = false } = opt;
 
-  let numChannels = buffer.numberOfChannels;
-  let sampleRate = buffer.sampleRate;
-  let format = opt.float32 ? 3 : 1;
-  let bitDepth = format === 3 ? 32 : 16;
+  const numChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const format = float32 ? 3 : 1;
+  const bitDepth = format === 3 ? 32 : 16;
 
-  let result;
-  if (numChannels === 2) {
-    result = interleave(buffer.getChannelData(0), buffer.getChannelData(1));
-  } else {
-    result = buffer.getChannelData(0);
-  }
+  const channelData = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+  const result = interleave(channelData);
 
   return encodeWAV(result, format, sampleRate, numChannels, bitDepth);
 }
 
+/**
+ * Encode the final wav sample buffer into wav encoding
+ * @global
+ * @private
+ * @param {Float32Array} samples
+ * @param {1 | 3} format
+ * @param {number} sampleRate
+ * @param {number} numChannels
+ * @param {16 | 32} bitDepth
+ * @returns {ArrayBuffer}
+ */
 function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
-  let bytesPerSample = bitDepth / 8;
-  let blockAlign = numChannels * bytesPerSample;
+  const bytesPerSample = bitDepth / 8;
+  const blockAlign = numChannels * bytesPerSample;
 
-  let buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
-  let view = new DataView(buffer);
+  const buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
+  const view = new DataView(buffer);
 
   /* RIFF identifier */
   writeString(view, 0, 'RIFF');
@@ -292,17 +341,27 @@ function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
   return buffer;
 }
 
-function interleave(inputL, inputR) {
-  let length = inputL.length + inputR.length;
-  let result = new Float32Array(length);
+/**
+ * Interleave the samples of multiple channels
+ * @global
+ * @private
+ * @param {Float32Array[]} channels
+ * @returns {Float32Array}
+ */
+function interleave(channels) {
+  const bufferLength = channels[0].length;
+  const totalLength = bufferLength * channels.length;
+
+  const result = new Float32Array(totalLength);
 
   let index = 0;
-  let inputIndex = 0;
+  let channelIndex = 0;
 
-  while (index < length) {
-    result[index++] = inputL[inputIndex];
-    result[index++] = inputR[inputIndex];
-    inputIndex++;
+  while (index < totalLength) {
+    for (let i = 0; i < channels.length; i++) {
+      result[index++] = channels[i][channelIndex];
+    }
+    channelIndex++;
   }
   return result;
 }

@@ -9,8 +9,8 @@ export function WelcomeTab({ context }) {
     <div className="prose dark:prose-invert min-w-full py-4 font-sans px-4 text-sm" style={{ fontFamily }}>
       <h3>welcome</h3>
       <p>
-        You have found <span className="underline">strudel</span>, a new live coding platform to write dynamic music
-        pieces in the browser! It is free and open-source and made for beginners and experts alike. To get started:
+        You have found <span className="underline">strudel</span>, a live coding platform to make dynamic music in the
+        browser! It is free, open-source and handmade for beginners and experts alike. To get started:
         <br />
         <br />
         <span className="underline">1. hit play</span> - <span className="underline">2. change something</span> -{' '}
@@ -19,7 +19,6 @@ export function WelcomeTab({ context }) {
         If you don't like what you hear, try <span className="underline">shuffle</span>! */}
       </p>
       <p>
-        {/* To learn more about what this all means, check out the{' '} */}
         To get started, check out the{' '}
         <a href={`${baseNoTrailing}/workshop/getting-started/`} target="_blank">
           interactive tutorial
@@ -32,12 +31,27 @@ export function WelcomeTab({ context }) {
       </p>
       <h3>about</h3>
       <p>
-        strudel is a JavaScript version of{' '}
+        Strudel is a JavaScript-based live coding language for making and exploring pattern-based music. Live coding a
+        human-centric alternative to AI hype; strudel{' '}
+        <a
+          href="https://codeberg.org/uzu/strudel/src/branch/main/POLICY.md#post-ai-humane-policy-for-live-coding-development"
+          _target="blank"
+        >
+          does <em>not</em> use AI or LLMs
+        </a>{' '}
+        in its source code or user interface. Strudel is for algorithmic music, but only in the sense that e.g. knitting
+        patterns are algorithmic.
+      </p>
+      <p>
+        Strudel is a member of the
+        <a href="https://uzu.lurk.org/t/uzu-language-directory/6121" _target="blank">
+          uzu family
+        </a>
+        , as a younger sibling of{' '}
         <a href="https://tidalcycles.org/" target="_blank">
           tidalcycles
         </a>
-        , which is a popular live coding language for music, written in Haskell. Strudel is free/open source software,
-        with copyright owned by its{' '}
+        . Strudel is handmade, free/open source software, with copyright owned by its{' '}
         <a href="https://codeberg.org/uzu/strudel/activity/contributors" target="_blank">
           contributors
         </a>

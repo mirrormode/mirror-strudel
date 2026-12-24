@@ -109,6 +109,5 @@ export const edoScale = register(
       .outerJoin()
       .withHap((hap) => hap.setContext({ ...hap.context, scaleDefinition }));
   },
-  true,
-  true, // preserve tactus
+  { preserveSteps: true },
 );

@@ -12,6 +12,7 @@ import { pure, reify, silence } from './atoms.mjs';
 import { fastcat, stack, sequence, sequenceP } from './composers.mjs';
 import { register } from './register.mjs';
 import { _mod, noteToMidi } from './util.mjs';
+import {} from './values.mjs'; // for .toBipolar()
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
 
@@ -831,8 +832,7 @@ export const degradeBy = register(
   function (x, pat) {
     return pat._degradeByWith(rand, x);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -848,7 +848,7 @@ export const degradeBy = register(
  * @example
  * s("[hh?]*8")
  */
-export const degrade = register('degrade', (pat) => pat._degradeBy(0.5), true, true);
+export const degrade = register('degrade', (pat) => pat._degradeBy(0.5), { preserveSteps: true });
 
 /**
  * Inverse of `degradeBy`: Randomly removes events from the pattern by a given amount.
@@ -877,8 +877,7 @@ export const undegradeBy = register(
       x,
     );
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -897,7 +896,7 @@ export const undegradeBy = register(
  *   x => x.undegrade().pan(1)
  * )
  */
-export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), true, true);
+export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), { preserveSteps: true });
 
 /**
  *
@@ -913,8 +912,8 @@ export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), t
  * @example
  * s("hh*8").sometimesBy(.4, x=>x.speed("0.5"))
  */
-
 export const sometimesBy = register('sometimesBy', function (patx, func, pat) {
+  func(pat); // compile time check
   return reify(patx)
     .fmap((x) => stack(pat._degradeBy(x), func(pat._undegradeBy(1 - x))))
     .innerJoin();

@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import Fraction, { lcm } from './fraction.mjs';
 import { Pattern } from './pattern.mjs';
 import { reify, silence, pure } from './atoms.mjs';
-import { _mod, flatten, curry } from './util.mjs';
+import { _mod, curry } from './util.mjs';
 import { errorLogger } from './logger.mjs';
 
 /**
@@ -33,24 +33,22 @@ export function stack(...pats) {
   // Array test here is to avoid infinite recursions..
   pats = pats.map((pat) => (Array.isArray(pat) ? sequence(...pat) : reify(pat)));
   const query = (state) =>
-    flatten(
-      pats.map((pat) => {
-        if (state.controls.propagateExceptions) {
-          // In tests, we want exceptions to propagate to actually catch problems
-          // and to see the proper stack trace in the test result.
+    pats.flatMap((pat) => {
+      if (state.controls.propagateExceptions) {
+        // In tests, we want exceptions to propagate to actually catch problems
+        // and to see the proper stack trace in the test result.
+        return pat.query(state);
+      } else {
+        try {
+          // An error occurring in one part of the stack should not break
+          // playback of the other parts of the stack.
           return pat.query(state);
-        } else {
-          try {
-            // An error occurring in one part of the stack should not break
-            // playback of the other parts of the stack.
-            return pat.query(state);
-          } catch (e) {
-            errorLogger(e);
-            return [];
-          }
+        } catch (e) {
+          errorLogger(e);
+          return [];
         }
-      }),
-    );
+      }
+    });
   const result = new Pattern(query);
   result._steps = lcm(...pats.map((pat) => pat._steps));
   return result;
@@ -224,7 +222,7 @@ export function fastcat(...pats) {
  */
 export const parray = (pats) => {
   const pack = (...xs) => xs;
-  let acc = pure(curry(pack, null, pats.length));
+  let acc = pure(curry(pack, pats.length));
   for (const p of pats) acc = acc.appBoth(reify(p));
   return acc;
 };

@@ -67,6 +67,16 @@ describe('euclid', () => {
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '3/8 → 1/2: a', '5/8 → 3/4: a', '3/4 → 7/8: a']);
   });
+  it('supports pace', () => {
+    expect(fastcat('a').euclid(5, 9).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclid(5, 9).slow(9).fast(8).firstNCycles(10),
+    );
+  });
+  it('supports pace when the first parameter is a pattern', () => {
+    expect(fastcat('a').euclid(fastcat(3, 5), 9).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclid(fastcat(3, 5), 9).slow(9).fast(8).firstNCycles(10),
+    );
+  });
 });
 
 describe('euclidRot', () => {
@@ -85,6 +95,16 @@ describe('euclidRot', () => {
         .sort((a, b) => a.part.begin.sub(b.part.begin))
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '1/2 → 5/8: a', '5/8 → 3/4: a', '7/8 → 1/1: a']);
+  });
+  it('supports pace', () => {
+    expect(fastcat('a').euclidRot(5, 9, 2).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclidRot(5, 9, 2).slow(9).fast(8).firstNCycles(10),
+    );
+  });
+  it('supports pace when the first parameter is a pattern', () => {
+    expect(fastcat('a').euclidRot(fastcat(3, 5), 9, 2).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclidRot(fastcat(3, 5), 9, 2).slow(9).fast(8).firstNCycles(10),
+    );
   });
 });
 
@@ -144,6 +164,16 @@ describe('euclidLegato', () => {
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/4: a', '1/4 → 3/8: a', '3/8 → 5/8: a', '5/8 → 3/4: a', '3/4 → 1/1: a']);
   });
+  it('supports pace', () => {
+    expect(fastcat('a').euclidLegato(5, 9).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclidLegato(5, 9).slow(9).fast(8).firstNCycles(10),
+    );
+  });
+  it('supports pace when the first parameter is a pattern', () => {
+    expect(fastcat('a').euclidLegato(fastcat(3, 5), 9).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclidLegato(fastcat(3, 5), 9).slow(9).fast(8).firstNCycles(10),
+    );
+  });
 });
 
 describe('euclidLegatoRot', () => {
@@ -162,5 +192,15 @@ describe('euclidLegatoRot', () => {
         .sort((a, b) => a.part.begin.sub(b.part.begin))
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/4: a', '1/4 → 1/2: a', '1/2 → 5/8: a', '5/8 → 7/8: a', '7/8 → 1/1: a']);
+  });
+  it('supports pace', () => {
+    expect(fastcat('a').euclidLegatoRot(5, 9, 2).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclidLegatoRot(5, 9, 2).slow(9).fast(8).firstNCycles(10),
+    );
+  });
+  it('supports pace when the first parameter is a pattern', () => {
+    expect(fastcat('a').euclidLegatoRot(fastcat(3, 5), 9, 2).pace(8).firstNCycles(10)).toStrictEqual(
+      fastcat('a').euclidLegatoRot(fastcat(3, 5), 9, 2).slow(9).fast(8).firstNCycles(10),
+    );
   });
 });

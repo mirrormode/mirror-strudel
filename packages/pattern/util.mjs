@@ -169,46 +169,25 @@ export const getFreq = (hap) => getFrequency(hap);
 // rotate array by n steps (to the left)
 export const rotate = (arr, n) => arr.slice(n).concat(arr.slice(0, n));
 
-export const pipe = (...funcs) => {
-  return funcs.reduce(
-    (f, g) =>
-      (...args) =>
-        f(g(...args)),
-    (x) => x,
-  );
-};
-
-export const compose = (...funcs) => pipe(...funcs.reverse());
-
 // Removes 'None' values from given list
 export const removeUndefineds = (xs) => xs.filter((x) => x != undefined);
-
-// flattens by one level
-export const flatten = (arr) => [].concat(...arr);
 
 export const id = (a) => a;
 export const constant = (a, b) => a;
 
 export const listRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => i + min);
 
-export function curry(func, overload, arity = func.length) {
+export function curry(func, arity = func.length) {
   const fn = function curried(...args) {
     if (args.length >= arity) {
-      return func.apply(this, args);
+      return func(...args);
     } else {
       const partial = function (...args2) {
-        return curried.apply(this, args.concat(args2));
+        return curried(...args, ...args2);
       };
-      if (overload) {
-        overload(partial, args);
-      }
       return partial;
     }
   };
-  if (overload) {
-    // overload function without args... needed for chordBass.transpose(2)
-    overload(fn, []);
-  }
   return fn;
 }
 
@@ -245,30 +224,6 @@ export function mapArgs(fn, mapFn) {
 export function numeralArgs(fn) {
   return mapArgs(fn, parseNumeral);
 }
-
-export function parseFractional(numOrString) {
-  const asNumber = Number(numOrString);
-  if (!isNaN(asNumber)) {
-    return asNumber;
-  }
-  const specialValue = {
-    pi: Math.PI,
-    w: 1,
-    h: 0.5,
-    q: 0.25,
-    e: 0.125,
-    s: 0.0625,
-    t: 1 / 3,
-    f: 0.2,
-    x: 1 / 6,
-  }[numOrString];
-  if (typeof specialValue !== 'undefined') {
-    return specialValue;
-  }
-  throw new Error(`cannot parse as fractional: "${numOrString}"`);
-}
-
-export const fractionalArgs = (fn) => mapArgs(fn, parseFractional);
 
 export const splitAt = function (index, value) {
   return [value.slice(0, index), value.slice(index)];
@@ -382,51 +337,6 @@ export function uniqsortr(a) {
     .filter(function (item, pos, ary) {
       return !pos || item.ne(ary[pos - 1]);
     });
-}
-
-// code hashing helpers
-
-export function unicodeToBase64(text) {
-  const utf8Bytes = new TextEncoder().encode(text);
-  let binaryString = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < utf8Bytes.length; i += chunkSize) {
-    const chunk = utf8Bytes.subarray(i, i + chunkSize);
-    binaryString += String.fromCharCode.apply(null, chunk);
-  }
-  return btoa(binaryString);
-}
-
-export function base64ToUnicode(base64String) {
-  const utf8Bytes = new Uint8Array(
-    atob(base64String)
-      .split('')
-      .map((char) => char.charCodeAt(0)),
-  );
-  const decodedText = new TextDecoder().decode(utf8Bytes);
-  return decodedText;
-}
-
-/**
- * converts unicode text into a URL hash
- * @ignore
- * @param {string} code
- * @returns {string}
- */
-export function code2hash(code) {
-  return encodeURIComponent(unicodeToBase64(code));
-  //return '#' + encodeURIComponent(btoa(code));
-}
-
-/**
- * converts the URL hash into unicode text
- * @ignore
- * @param {string} hash
- * @returns {string}
- */
-export function hash2code(hash) {
-  return base64ToUnicode(decodeURIComponent(hash));
-  //return atob(decodeURIComponent(codeParam || ''));
 }
 
 /**
@@ -591,4 +501,14 @@ export function stringifyValues(value, compact = false) {
       ? JSON.stringify(value).slice(1, -1).replaceAll('"', '').replaceAll(',', ' ')
       : JSON.stringify(value)
     : value;
+}
+
+export function throwUnknownArgs(name, args) {
+  const nrArgs = Object.entries(args).length;
+  if (nrArgs > 0) {
+    const unknownArgs = Object.entries(args)
+      .map(([key, value]) => `${key}: ${value}`)
+      .join(', ');
+    throw new Error(`${name}: Unknown argument${nrArgs !== 1 ? 's' : ''} { ${unknownArgs} }`);
+  }
 }

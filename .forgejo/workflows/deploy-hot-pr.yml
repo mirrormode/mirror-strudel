@@ -39,3 +39,15 @@ jobs:
           rsync -atv --delete --delete-after --progress \
             ./website/dist/ \
             strudel@matrix.toplap.org:/home/strudel/deploy/pr-${{ github.event.pull_request.number }}.hot.strudel.cc
+      - name: Post comment to codeberg
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          URL="http://pr-${{ github.event.pull_request.number }}.hot.strudel.cc"
+          BODY=$(printf '{"body":"Deployed to %s"}' "$URL")
+          curl -fsS -X POST \
+            -H "Authorization: token ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            "${{ github.api_url }}/repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+            -d "$BODY"

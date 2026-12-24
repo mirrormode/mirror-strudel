@@ -120,7 +120,8 @@ export class Orbit {
         gainParam.exponentialRampToValueAtTime(1, t0 + onset + attack);
       },
       0,
-      t - 0.01,
+      // Avoid scheduling in the past when t = 0 (this can happen in the wav export when ducking at t = 0)
+      Math.max(0, t - 0.01),
     );
   }
 
