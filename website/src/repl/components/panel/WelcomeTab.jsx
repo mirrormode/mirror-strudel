@@ -32,11 +32,15 @@ export function WelcomeTab({ context }) {
       <h3>about</h3>
       <p>
         Strudel is a JavaScript-based live coding language for making and exploring pattern-based music. Live coding a
-        human-centric alternative to AI hype; strudel <a
+        human-centric alternative to AI hype; strudel{' '}
+        <a
           href="https://codeberg.org/uzu/strudel/src/branch/main/POLICY.md#post-ai-humane-policy-for-live-coding-development"
           _target="blank"
-        >does <em>not</em> use AI or LLMs</a> in its source code or user interface. Strudel is for algorithmic music, but only in the sense
-        that e.g. knitting patterns are algorithmic.
+        >
+          does <em>not</em> use AI or LLMs
+        </a>{' '}
+        in its source code or user interface. Strudel is for algorithmic music, but only in the sense that e.g. knitting
+        patterns are algorithmic.
       </p>
       <p>
         Strudel is a member of the
