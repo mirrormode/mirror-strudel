@@ -726,8 +726,8 @@ export class Pattern {
   }
 
   /**
-   * Queries the pattern for the first cycle, returning {@link Hap}s. Mainly of use when
-   * debugging a pattern.
+   * Queries the pattern for the first cycle, returning {@link Hap}s.
+   * Mainly of use when debugging a pattern.
    * @tags internals
    * @param {boolean} with_context - set to true, otherwise the context field
    * will be stripped from the resulting haps.
@@ -735,11 +735,24 @@ export class Pattern {
    * @noAutocomplete
    */
   firstCycle(with_context = false) {
+    return this.firstNCycles(1, with_context);
+  }
+  /**
+   * Queries the pattern for the first n cycles, returning {@link Hap}s.
+   * Mainly of use when debugging a pattern.
+   * @tags internals
+   * @param {number} n the number of cycles to query
+   * @param {boolean} with_context - set to true, otherwise the context field
+   * will be stripped from the resulting haps.
+   * @returns {Hap[]}
+   * @noAutocomplete
+   */
+  firstNCycles(n, with_context = false) {
     let self = this;
     if (!with_context) {
       self = self.stripContext();
     }
-    return self.query(new State(new TimeSpan(Fraction(0), Fraction(1))));
+    return self.query(new State(new TimeSpan(Fraction(0), Fraction(n))));
   }
 
   /**

@@ -196,7 +196,7 @@ export const xen = register(
     };
     return new Pattern(query);
   },
-  false,
+  { patternify: false },
 );
 
 /**

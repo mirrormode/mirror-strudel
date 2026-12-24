@@ -133,8 +133,7 @@ export const fast = register(
     const fastQuery = pat.withQueryTime((t) => t.mul(factor));
     return fastQuery.withHapTime((t) => t.div(factor)).setSteps(pat._steps);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -289,8 +288,7 @@ export const early = register(
     offset = Fraction(offset);
     return pat.withQueryTime((t) => t.add(offset)).withHapTime((t) => t.sub(offset));
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -310,8 +308,7 @@ export const late = register(
     offset = Fraction(offset);
     return pat._early(Fraction(0).sub(offset));
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -370,7 +367,7 @@ export const bite = register(
       .appLeft(npat)
       .squeezeJoin();
   },
-  false,
+  { patternify: false },
 );
 
 /**
@@ -438,7 +435,7 @@ export const { isobite, cyclestruct, cycleStruct } = register(
 
     return pat.fast(stepsPattern).bite(stepsPattern, structPat);
   },
-  false,
+  { patternify: false },
 );
 
 /**
@@ -460,8 +457,7 @@ export const linger = register(
     }
     return pat._zoom(0, t)._slow(t);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -519,8 +515,7 @@ export const { invert, inv } = register(
     // Swap true/false in a binary pattern
     return pat.fmap((x) => !x);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -598,8 +593,7 @@ export const rev = register(
     };
     return new Pattern(query).splitQueries();
   },
-  false,
-  true,
+  { patternify: false, preserveSteps: true },
 );
 
 /**
@@ -674,8 +668,7 @@ export const palindrome = register(
   function (pat) {
     return pat.lastOf(2, rev);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -774,8 +767,7 @@ export const iter = register(
   function (times, pat) {
     return _iter(times, pat, false);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -793,8 +785,7 @@ export const { iterBack, iterback } = register(
   function (times, pat) {
     return _iter(times, pat, true);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -817,8 +808,7 @@ export const { repeatCycles } = register(
       return pat.query(state).map((hap) => hap.withSpan((span) => span.withTime((spant) => spant.add(delta))));
     }).splitQueries();
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -854,8 +844,7 @@ export const { chunk, slowchunk, slowChunk } = register(
   function (n, func, pat) {
     return _chunk(n, func, pat, false, false);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -874,8 +863,7 @@ export const { chunkBack, chunkback } = register(
   function (n, func, pat) {
     return _chunk(n, func, pat, true);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -896,8 +884,7 @@ export const { fastchunk, fastChunk } = register(
   function (n, func, pat) {
     return _chunk(n, func, pat, false, true);
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -940,8 +927,7 @@ export const bypass = register(
     on = Boolean(parseInt(on));
     return on ? silence : pat;
   },
-  true,
-  true,
+  { preserveSteps: true },
 );
 
 /**
@@ -1209,5 +1195,5 @@ export const arpWith = register('arpWith', (func, pat) => {
 export const arp = register(
   'arp',
   (indices, pat) => pat.arpWith((haps) => reify(indices).fmap((i) => haps[_mod(i, haps.length)])),
-  false,
+  { patternify: false },
 );

@@ -1,4 +1,4 @@
-import { code2hash } from '@strudel/core';
+import { code2hash } from '@src/hashing.mjs';
 
 import { UdelFrame } from './UdelFrame';
 import { useState } from 'react';
@@ -27,9 +27,9 @@ export function Udels() {
     updateURLHashes(newHashes);
   };
 
-  const onEvaluate = (key, code) => {
+  const onEvaluate = async (key, code) => {
     const hashes = getHashesFromUrl();
-    hashes[key] = code2hash(code);
+    hashes[key] = await code2hash(code);
 
     updateURLHashes(hashes);
   };
