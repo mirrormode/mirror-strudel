@@ -136,6 +136,7 @@ export function getEnvelope(audioContext, properties = {}) {
 /**
  * Create an LFO node
  *
+ * @private
  * @param {AudioContext} audioContext
  * @param {object} properties
  * @param {number | "tri" | "triangle" | "sine" | "ramp" | "saw" | "square"} [properties.shape=0]

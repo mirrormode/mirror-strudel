@@ -90,6 +90,7 @@ const getTargetParamsForControl = (control, nodes, subControl) => {
 /**
  * Create and connect an lfo
  *
+ * @private
  * @param {string} id
  * @param {object} params
  * @param {number} [params.rate=1]

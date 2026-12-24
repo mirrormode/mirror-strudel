@@ -125,6 +125,7 @@ export async function renderPatternAudio(
 /**
  * Renders a whole pattern to an OfflineAudioContext in one go.
  * @global
+ * @private
  * @param {OfflineAudioContext} audioContext The OfflineAudioContext to render to
  * @param {Pattern} pattern The pattern to render
  * @param {ExportCheckpoint[]} checkpoints A list of checkpoints indicating the cps changes throughout the song
@@ -154,6 +155,7 @@ async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
  *
  * Not suppoerted on Firefox
  * @global
+ * @private
  * @param {OfflineAudioContext} audioContext
  * @param {Pattern} pattern
  * @param {ExportCheckpoint[]} checkpoints
@@ -216,6 +218,7 @@ async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
 /**
  * Schedule all haps between 2 checkpoints
  * @global
+ * @private
  * @param {Pattern} pattern The pattern to render
  * @param {number} chunkStartTime The time in seconds where the chunk starts
  * @param {ExportCheckpoint} checkpointA The starting checkpoint of the chunk
@@ -265,6 +268,7 @@ Pattern.prototype.rawdsp = function () {
 /**
  * Convert an AudioBuffer to wav encoding
  * @global
+ * @private
  * @param {AudioBuffer} buffer
  * @param {{ float32: boolean }} opt
  * @returns {ArrayBuffer}
@@ -286,6 +290,7 @@ function audioBufferToWav(buffer, opt = {}) {
 /**
  * Encode the final wav sample buffer into wav encoding
  * @global
+ * @private
  * @param {Float32Array} samples
  * @param {1 | 3} format
  * @param {number} sampleRate
@@ -339,6 +344,7 @@ function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
 /**
  * Interleave the samples of multiple channels
  * @global
+ * @private
  * @param {Float32Array[]} channels
  * @returns {Float32Array}
  */
