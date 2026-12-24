@@ -20,7 +20,7 @@ import { useDebounce } from '../usedebounce.jsx';
 import cx from '@src/cx.mjs';
 import { Textbox } from '@src/repl/components/panel/SettingsTab.jsx';
 
-export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
+export function formatPatternLabel({ pattern }) {
   const meta = useMemo(() => getMetadata(pattern.code), [pattern]);
 
   let title = meta.title;
@@ -34,7 +34,11 @@ export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
   }
 
   const author = Array.isArray(meta.by) ? meta.by.join(',') : 'Anonymous';
-  return <>{`${title} by ${author.slice(0, 100)}`.slice(0, 60)}</>;
+  return `${title} by ${author.slice(0, 100)}`.slice(0, 60);
+}
+
+export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
+  return <>{formatPatternLabel({ pattern })}</>;
 }
 
 function PatternButton({ showOutline, onClick, pattern, showHiglight }) {

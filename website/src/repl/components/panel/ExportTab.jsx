@@ -2,6 +2,9 @@ import cx from '@src/cx.mjs';
 import { useState } from 'react';
 import { Textbox } from '@src/repl/components/panel/SettingsTab';
 import { getAudioContext } from '@strudel/webaudio';
+import { getActivePattern } from '@src/user_pattern_utils.mjs';
+import { formatPatternLabel } from './PatternsTab';
+import { useSettings } from '@src/settings.mjs';
 
 function Checkbox({ label, value, onChange, disabled = false }) {
   return (
@@ -24,7 +27,11 @@ function FormItem({ label, children, disabled }) {
 export default function ExportTab(Props) {
   const { handleExport } = Props;
 
-  const [downloadName, setDownloadName] = useState('');
+  const { userPatterns } = useSettings();
+  const pattern = userPatterns[getActivePattern()]
+  const label = formatPatternLabel({ pattern });
+
+  const [downloadName, setDownloadName] = useState(label ?? '');
   const [startCycle, setStartCycle] = useState(0);
   const [endCycle, setEndCycle] = useState(1);
   const [sampleRate, setSampleRate] = useState(48000);
