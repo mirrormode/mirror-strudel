@@ -5,19 +5,17 @@ import { syntaxTree } from '@codemirror/language';
 
 /**
  * gets all of the positions of a character in a document, excluding commented out lines
- * @param { EditorState} state 
- * @param {String} character 
+ * @param { EditorState} state
+ * @param {String} character
  * @returns {number[]}
  */
 function getCharacterPositions(state, character) {
   const cursor = new SearchCursor(state.doc, character);
- 
+
   const characterPositions = [];
   while (!cursor.next().done) {
-
-    const linestartpos = state.doc.lineAt(cursor.value.to).from
+    const linestartpos = state.doc.lineAt(cursor.value.to).from;
     if (!isLineCommentedOut(state, linestartpos)) {
-
       characterPositions.push(cursor.value.to);
     }
   }
@@ -25,20 +23,19 @@ function getCharacterPositions(state, character) {
 }
 
 function isLineCommentedOut(state, pos) {
-
   const line = state.doc.lineAt(pos);
   // remove white space
-  pos = line.from + line.text.search(/\S/)
+  pos = line.from + line.text.search(/\S/);
 
   const tree = syntaxTree(state);
-  const node = tree.resolveInner(pos, 1)
-  return node.name.includes("Comment")
+  const node = tree.resolveInner(pos, 1);
+  return node.name.includes('Comment');
 }
 
 /**
  * jump to the next character in a document
- * @param {EditorView} view 
- * @param {String} character 
+ * @param {EditorView} view
+ * @param {String} character
  * @param {number} direction 0 or 1
  * @returns {boolean}
  */
@@ -62,19 +59,16 @@ export function jumpToNextCharacter(view, character, direction = 1) {
   const selection = EditorSelection.cursor(jumpPos - 1);
   dispatch({
     selection,
-    effects: EditorView.scrollIntoView(
-      selection.head,
-      { y: "start" }
-    )
+    effects: EditorView.scrollIntoView(selection.head, { y: 'start' }),
   });
   return true;
 }
 /**
- * 
- * @param {EditorView} view 
- * @param {String} character 
+ *
+ * @param {EditorView} view
+ * @param {String} character
  * @param {number} index the instance of the character  
- * @returns 
+ * @returns
  */
 export function jumpToCharacter(view, character, index) {
   const { state, dispatch } = view;
@@ -87,17 +81,14 @@ export function jumpToCharacter(view, character, index) {
   const selection = EditorSelection.cursor(pos - 1);
   dispatch({
     selection,
-    effects: EditorView.scrollIntoView(
-      selection.head,
-      { y: "start" }
-    )
+    effects: EditorView.scrollIntoView(selection.head, { y: 'start' }),
   });
   return true;
 }
 /**
- * 
- * @param {EditorView} view 
- * @param {String} character 
+ *
+ * @param {EditorView} view
+ * @param {String} character
  * @returns {true}
  */
 export function deleteAllInlineBeforeCharacter(view, character) {
@@ -121,12 +112,12 @@ export function deleteAllInlineBeforeCharacter(view, character) {
 }
 
 /**
- * 
- * @param {EditorView} view 
- * @param {String} character 
- * @param {String} character2 
- * @param {number} index 
- * @returns 
+ *
+ * @param {EditorView} view
+ * @param {String} character
+ * @param {String} character2
+ * @param {number} index
+ * @returns
  */
 export function InsertCharBeforeChar(view, character, character2, index) {
   const { state, dispatch } = view;

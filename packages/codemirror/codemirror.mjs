@@ -200,7 +200,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
             return {
               key: `Ctrl-Shift-${num}`,
               run: (view) => {
-                return InsertCharBeforeChar(view, ANON_LABEL,'', i);
+                return InsertCharBeforeChar(view, ANON_LABEL, '', i);
               },
             };
           }),
