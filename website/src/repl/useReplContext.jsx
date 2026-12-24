@@ -4,7 +4,8 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { code2hash, getPerformanceTimeSeconds, logger, silence } from '@strudel/core';
+import { getPerformanceTimeSeconds, logger, silence } from '@strudel/core';
+import { code2hash } from '@src/hashing.mjs';
 import { getDrawContext } from '@strudel/draw';
 import { transpiler, evaluate } from '@strudel/transpiler';
 import {
@@ -107,14 +108,14 @@ export function useReplContext() {
         setVersionDefaultsFrom(code);
         return audioReady;
       },
-      afterEval: (all) => {
+      afterEval: async (all) => {
         const { code } = all;
         //post to iframe parent (like Udels) if it exists...
         window.parent?.postMessage(code);
 
         setLatestCode(code);
         try {
-          window.location.hash = '#' + code2hash(code);
+          window.location.hash = '#' + (await code2hash(code));
         } catch (e) {
           console.warn('[useReplContext] Failed to update hash:', e.message);
         }

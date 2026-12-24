@@ -7,9 +7,10 @@ import './Repl.css';
 import { createClient } from '@supabase/supabase-js';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { $featuredPatterns } from '@src/user_pattern_utils.mjs';
+import { code2hash, hash2code } from '@src/hashing.mjs';
 
 const { setVersionDefaults } = strudelWebaudio;
-const { code2hash, errorLogger, evalScope, hash2code, logger } = strudelCore;
+const { errorLogger, evalScope, logger } = strudelCore;
 
 // Create a single supabase client for interacting with your database
 export const supabase = createClient(
@@ -176,7 +177,7 @@ export function confirmAndReloadPage(onSuccess) {
 
 export async function shareCode(codeToShare) {
   try {
-    const hash = '#' + code2hash(codeToShare);
+    const hash = '#' + (await code2hash(codeToShare));
     const shareUrl = window.location.origin + window.location.pathname + hash;
     if (isTauri()) {
       await writeText(shareUrl);

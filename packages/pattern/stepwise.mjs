@@ -11,12 +11,13 @@ import { uniqsortr, pairs, removeUndefineds } from './util.mjs';
 import { Pattern } from './pattern.mjs';
 import { reify, gap, silence, nothing } from './atoms.mjs';
 import { register } from './register.mjs';
-import { fastcat, slowcat, stack, sequence } from './composers.mjs';
+import { fastcat, slowcat, stack, sequence, seq } from './composers.mjs';
 import { late, early } from './time-structure.mjs';
+import { time } from './signal.mjs';
 
 // Like register, but defaults to stepJoin
-export function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
-  return register(name, func, patternify, preserveSteps, join);
+export function stepRegister(name, func, config = {}) {
+  return register(name, func, { ...config, join: (x) => x.stepJoin() });
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -112,6 +113,36 @@ export function _polymeterListSteps(steps, ...args) {
   }
   return stack(...pats);
 }
+
+/**
+ * *Experimental*
+ *
+ * Allows the 'steps' of a pattern to be re-arranged, according to a callback function
+ * that takes a 'target' step number and (optionally) the number of steps per cycle as
+ * input, and returns the 'source' step.
+ * @name withStep
+ * @param {Function} args
+ * @tags temporal, stepwise, internals
+ * @returns {Pattern}
+ *
+ * @example
+ * // Plays the steps backwards, the same as "[e f] [c d] [a b]"
+ * note("[a3 b3] [c4 d4] [e4 f4]")
+ *   .withStep((step) => -1 - step)
+ *   .sound("folkharp")
+ */
+export const withStep = register('withStep', function (f, pat) {
+  const cycles = time.segment(1).fmap(Math.floor);
+  const steps = cycles._fast(pat._steps);
+  // Makes a pattern with values that are patterns shifted relative to the step count
+  return steps
+    .fmap(function (step) {
+      // Passes both the step number and the number of steps in the pattern
+      const newstep = f(step, pat._steps);
+      return pat._late((step - newstep) / pat._steps);
+    })
+    .innerJoin(); // Join the pattern of patterns back into a pattern
+});
 
 /**
  * *Experimental*
@@ -415,18 +446,12 @@ export function stepalt(...groups) {
  * @example
  * sound("tha dhi thom nam").stepearly("<0 1>").pace(4).bank("mridangam")
  */
-export const stepearly = register(
-  'stepearly',
-  function (t, pat) {
-    if (!pat._steps) {
-      return pat;
-    }
-    return pat._late(Fraction(t).div(pat._steps));
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+export const stepearly = stepRegister('stepearly', function (t, pat) {
+  if (!pat._steps) {
+    return pat;
+  }
+  return pat._late(Fraction(t).div(pat._steps));
+});
 
 /**
  * *Experimental*
@@ -439,21 +464,17 @@ export const stepearly = register(
  * @example
  * sound("tha dhi thom nam").steplate("<0 1>").pace(4).bank("mridangam")
  */
-export const steplate = register(
-  'steplate',
-  function (t, pat) {
-    return pat._stepearly(Fraction(0).sub(t));
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+export const steplate = stepRegister('steplate', function (t, pat) {
+  return pat._stepearly(Fraction(0).sub(t));
+});
 
 /**
  * *Experimental*
  *
- * Takes the given number of steps from a pattern (dropping the rest).
- * A positive number will take steps from the start of a pattern, and a negative number from the end.
+ * Takes the given number of steps from a {@link Pattern} (dropping the rest).
+ * A positive number will take steps from the start of a {@link Pattern}, and a negative number from the end.
+ *
+ * Can be used with {@link Pattern.drop} for a stepwise slice.
  * @tags stepwise
  * @name take
  * @memberof Pattern.prototype
@@ -470,7 +491,7 @@ export const steplate = register(
  */
 export const take = stepRegister('take', function (i, pat) {
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
   if (pat._steps.lte(0)) {
     return nothing;
@@ -499,8 +520,10 @@ export const take = stepRegister('take', function (i, pat) {
 /**
  * *Experimental*
  *
- * Drops the given number of steps from a pattern.
- * A positive number will drop steps from the start of a pattern, and a negative number from the end.
+ * Drops the given number of steps from a {@link Pattern}.
+ * A positive number will drop steps from the start of a {@link Pattern}, and a negative number from the end.
+ *
+ * Can be used with {@link Pattern.take} for a stepwise slice.
  * @name drop
  * @tags stepwise
  * @returns {Pattern}
@@ -516,7 +539,7 @@ export const take = stepRegister('take', function (i, pat) {
  */
 export const drop = stepRegister('drop', function (i, pat) {
   if (!pat.hasSteps) {
-    return nothing;
+    return pat;
   }
 
   i = Fraction(i);
@@ -524,6 +547,48 @@ export const drop = stepRegister('drop', function (i, pat) {
     return pat.take(pat._steps.add(i));
   }
   return pat.take(Fraction(0).sub(pat._steps.sub(i)));
+});
+
+/**
+ * Returns a non-repeating pattern based on the steps of the original.
+ * Uses {@link Pattern.withStep} to pick the step of the {@link Pattern} based on the [Prouhet-Thue-Morse sequence](https://en.wikipedia.org/wiki/Thue%E2%80%93Morse_sequence).
+ *
+ * The longer the sequence goes the more "random" it becomes.
+ *
+ * The function name comes from the fact that it's the mathematically fairest way for players to take turns.
+ *
+ * @name fairShare
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @param {number} amount of steps of the new pattern
+ * @example
+ * "bd hh cp [~ hh]".fairShare().sound()  //"bd hh cp [~ hh] hh cp [~ hh] bd cp [~ hh] bd hh ..."
+ */
+export const fairShare = stepRegister(['fairShare'], function (pat) {
+  //Has to be a stepwise pattern
+  if (!pat.hasSteps) {
+    return pat;
+  }
+  const n = pat._steps;
+
+  //algorithm only works for n > 1
+  if (n.lte(1)) {
+    return pat;
+  }
+
+  //the i-th step is the sum of the digits of i in base n
+  const sumDigitsModN = (i) => {
+    let sum = 0;
+    let x = Math.floor(i);
+    while (x > 0) {
+      sum += x % n;
+      x = Math.floor(x / n);
+    }
+    return sum % n;
+  };
+
+  return pat.withStep(sumDigitsModN);
 });
 
 /**
@@ -659,24 +724,17 @@ export const growlist = (amount, pat) => pat.growlist(amount);
  * .shrink("1 -1").pace(8)
  *
  */
+export const shrink = stepRegister('shrink', function (amount, pat) {
+  if (!pat.hasSteps) {
+    return nothing;
+  }
 
-export const shrink = register(
-  'shrink',
-  function (amount, pat) {
-    if (!pat.hasSteps) {
-      return nothing;
-    }
-
-    const list = pat.shrinklist(amount);
-    const result = stepcat(...list);
-    // TODO is this calculation needed?
-    result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
-    return result;
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+  const list = pat.shrinklist(amount);
+  const result = stepcat(...list);
+  // TODO is this calculation needed?
+  result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
+  return result;
+});
 
 /**
  * *Experimental*
@@ -700,25 +758,18 @@ export const shrink = register(
  * note("0 1 2 3 4 5 6 7".scale("C:ritusen")).sound("folkharp")
  * .grow("1 -1").pace(8)
  */
+export const grow = stepRegister('grow', function (amount, pat) {
+  if (!pat.hasSteps) {
+    return nothing;
+  }
 
-export const grow = register(
-  'grow',
-  function (amount, pat) {
-    if (!pat.hasSteps) {
-      return nothing;
-    }
-
-    const list = pat.shrinklist(Fraction(0).sub(amount));
-    list.reverse();
-    const result = stepcat(...list);
-    // TODO is this calculation needed?
-    result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
-    return result;
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
+  const list = pat.shrinklist(Fraction(0).sub(amount));
+  list.reverse();
+  const result = stepcat(...list);
+  // TODO is this calculation needed?
+  result._steps = list.reduce((a, b) => a.add(b._steps), Fraction(0));
+  return result;
+});
 
 /**
  * *Experimental*

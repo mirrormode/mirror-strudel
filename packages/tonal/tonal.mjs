@@ -325,6 +325,5 @@ export const scale = register(
       return removeUndefineds(haps);
     });
   },
-  true,
-  true, // preserve step count
+  { preserveSteps: true },
 );

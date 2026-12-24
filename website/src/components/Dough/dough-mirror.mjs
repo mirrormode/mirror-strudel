@@ -9,7 +9,8 @@ import {
   updateMiniLocations,
   highlightMiniLocations,
 } from '@strudel/codemirror';
-import { evalScope, hash2code, code2hash } from '@strudel/core';
+import { evalScope } from '@strudel/core';
+import { code2hash, hash2code } from '@src/hashing.mjs';
 import { Framer } from '@strudel/draw';
 import { persistentAtom } from '@nanostores/persistent';
 import { DoughRepl } from './dough-repl.mjs';
@@ -25,7 +26,7 @@ if (typeof window !== 'undefined') {
   try {
     const codeParam = window.location.href.split('#')[1] || '';
     if (codeParam) {
-      const codeFromHash = hash2code(codeParam);
+      const codeFromHash = await hash2code(codeParam);
       code.set(codeFromHash);
     }
   } catch (err) {
@@ -77,7 +78,7 @@ export class DoughMirror {
     this.flash();
     await this.prebaked;
     const { miniLocations } = await this.repl.evaluate(this.code);
-    window.location.hash = '#' + code2hash(this.code);
+    window.location.hash = '#' + (await code2hash(this.code));
     updateMiniLocations(this.editor, miniLocations);
   }
   stop() {

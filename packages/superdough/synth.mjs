@@ -14,6 +14,7 @@ import {
   noises,
   onceEnded,
   releaseAudioNode,
+  resetWorkletParameters,
   webAudioTimeout,
 } from './helpers.mjs';
 import { logger } from './logger.mjs';
@@ -178,11 +179,7 @@ export function registerSynthSounds() {
       };
       const factory = () => new AudioWorkletNode(ac, 'supersaw-oscillator', { outputChannelCount: [2] });
       const o = getNodeFromPool('supersaw', factory);
-      Object.entries(params).forEach(([key, value]) => {
-        const param = o.parameters.get(key);
-        const target = value !== undefined ? value : param.defaultValue;
-        param.value = target;
-      });
+      resetWorkletParameters(o, params);
       o.port.postMessage({ type: 'initialize' });
       const gainAdjustment = 1 / Math.sqrt(voices);
       getPitchEnvelope(o.parameters.get('detune'), value, begin, holdend);

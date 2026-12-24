@@ -103,5 +103,37 @@ export function calculateContextLength(checkpoints, sampleRate) {
     total += duration / changeA.cps;
   }
 
-  return total * sampleRate;
+  return Math.ceil(total * sampleRate);
+}
+
+/**
+ * Queries a pattern to find the required number of channels.
+ * This is based on the largest channel number in the pattern.
+ * So if the pattern uses orbit(2) and orbit(5), the number
+ * of required channels will include all the orbits in between.
+ * Those channels will simply be empty in the final wav export.
+ *
+ * @param {Pattern} pattern
+ * @param {number} begin
+ * @param {number} end
+ * @returns {number}
+ */
+export function getRequiredChannelCount(pattern, begin, end) {
+  const channels = pattern
+    .queryArc(begin, end)
+    .filter((hap) => hap.value.orbit !== undefined || hap.value.channels !== undefined)
+    .map((hap) =>
+      hap.value.channels !== undefined
+        ? Array.isArray(hap.value.channels)
+          ? Math.max(...hap.value.channels)
+          : hap.value.channels
+        : // orbit n is assigned the channels [n*2 - 1, n*2]
+          hap.value.orbit * 2,
+    );
+  return Math.max(...channels);
+}
+
+export function formatContextLengthAsTime(contextLength, sampleRate) {
+  const seconds = contextLength / sampleRate;
+  return new Date(seconds * 1000).toISOString().slice(seconds > 3600 ? 11 : seconds > 600 ? 14 : 15, 19);
 }

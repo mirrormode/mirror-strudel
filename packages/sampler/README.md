@@ -21,7 +21,7 @@ LOG=1 npx @strudel/sampler # adds logging
 PORT=5555 npx @strudel/sampler # changes port
 ```
 
-### --json
+### `--json`
 
 when running with `--json`, you will simply get the json logged back:
 
@@ -47,3 +47,9 @@ with `--flat`, each file gets its own name, not grouped by directory.
 npx @strudel/sampler --flat
 ```
 
+
+## `--pitched`
+
+If you have a folder of samples with pitches as their names like
+'A.wav', 'B.wav', etc, you can pass `--pitched` and the json for that
+folder will include the appropriate pitch data.

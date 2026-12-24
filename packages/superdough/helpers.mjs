@@ -42,13 +42,20 @@ const getSlope = (y1, y2, x1, x2) => {
   return (y2 - y1) / (x2 - x1);
 };
 
+export function resetWorkletParameters(node, params = {}) {
+  const _params = { ...params };
+  for (const [key, param] of node.parameters) {
+    param.value = _params[key] ?? param.defaultValue;
+    delete _params[key];
+  }
+  for (const key of Object.keys(_params)) {
+    logger(`[superdough] Unknown parameter: ${key}`, 'warning');
+  }
+}
+
 export function getWorklet(ac, processor, params, config) {
   const node = new AudioWorkletNode(ac, processor, config);
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined) {
-      node.parameters.get(key).value = value;
-    }
-  });
+  resetWorkletParameters(node, params);
   return node;
 }
 
@@ -124,6 +131,26 @@ export function getEnvelope(audioContext, properties = {}) {
   return getWorklet(audioContext, 'envelope-processor', properties);
 }
 
+/**
+ * Create an LFO node
+ *
+ * @private
+ * @param {AudioContext} audioContext
+ * @param {object} properties
+ * @param {number | "tri" | "triangle" | "sine" | "ramp" | "saw" | "square"} [properties.shape=0]
+ * @param {number} [properties.begin=0]
+ * @param {number} [properties.end=0]
+ * @param {number} properties.time
+ * @param {number} [properties.depth=1]
+ * @param {number} [properties.dcoffset=-0.5]
+ * @param {number} [properties.frequency=1]
+ * @param {number} [properties.skew=0.5]
+ * @param {number} [properties.phaseoffset=0]
+ * @param {number} [properties.curve=1]
+ * @param {number} properties.min
+ * @param {number} properties.max
+ * @returns {AudioWorkletNode}
+ */
 export function getLfo(audioContext, properties = {}) {
   const {
     shape = 0,
