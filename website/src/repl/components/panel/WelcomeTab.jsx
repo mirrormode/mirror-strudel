@@ -10,7 +10,7 @@ export function WelcomeTab({ context }) {
       <h3>welcome</h3>
       <p>
         You have found <span className="underline">strudel</span>, a live coding platform to make dynamic music in the
-        browser! It is handmade, free, open-source and made for beginners and experts alike. To get started:
+        browser! It is free, open-source and handmade for beginners and experts alike. To get started:
         <br />
         <br />
         <span className="underline">1. hit play</span> - <span className="underline">2. change something</span> -{' '}
@@ -32,15 +32,11 @@ export function WelcomeTab({ context }) {
       <h3>about</h3>
       <p>
         Strudel is a JavaScript-based live coding language for making and exploring pattern-based music. Live coding a
-        human-centric alternative to AI hype; strudel does <em>not</em> use generative AI or LLMs, our
-        <a
+        human-centric alternative to AI hype; strudel <a
           href="https://codeberg.org/uzu/strudel/src/branch/main/POLICY.md#post-ai-humane-policy-for-live-coding-development"
           _target="blank"
-        >
-          software development policy
-        </a>{' '}
-        forbids its use both in the source code and user interface. Strudel is for algorithmic music only in the sense
-        that all hand-written knitting patterns, computer programs and other procedural artforms are algorithmic.
+        >does <em>not</em> use AI or LLMs</a> in its source code or user interface. Strudel is for algorithmic music, but only in the sense
+        that e.g. knitting patterns are algorithmic.
       </p>
       <p>
         Strudel is a member of the
