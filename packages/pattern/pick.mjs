@@ -54,9 +54,9 @@ export const pick = function (lookup, pat) {
  * @example
  * s("<a!2 [a,b] b>".pick({a: "bd(3,8)", b: "sd sd"}))
  * @example
+ * // pick a field out of a pattern of objects
  * const pat = sound("bd cp").speed("<2 3>")
  * pat.fast("speed".pick(pat))
- * // pick a field out of a pattern of objects
  */
 const __pick = register('pick', function (lookup, pat) {
   return _pick(lookup, pat, false).innerJoin();
