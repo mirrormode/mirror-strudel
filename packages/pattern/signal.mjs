@@ -606,8 +606,8 @@ export const __chooseWith = (pat, xs) => {
  * @example
  * note("c2 g2!2 d2 f1").s(chooseWith(sine.fast(2), ["sawtooth", "triangle", "bd:6"]))
  * @example
- * note(chooseWith("<0 0.5 1>*3", ["c3", "b3", "d3"]))
  * // Compare with chooseInWith
+ * note(chooseWith("<0 0.5 1>*3", ["c3", "b3", "d3"]))
  */
 export const chooseWith = (pat, xs) => {
   return __chooseWith(pat, xs).outerJoin();
@@ -620,16 +620,15 @@ export const chooseWith = (pat, xs) => {
  * @tags temporal
  * @param {Pattern} pat
  * @param {*} xs
+ * @returns {Pattern}
  * @example
  * // Because the structure comes from the chosen values (the notes, here)
  * // the choosing pattern will only advance once per cycle (not 3 times per cycle)
  * note(chooseInWith("<0 0.5 1>*3", ["c3", "b3", "d3"]))
- * // Because the structure comes from the chosen values (the notes, here)
- * // the choosing pattern will only advance once per cycle (not 3 times per cycle)
  * @example
+ * // Here, the chosen values have a structure such that the choosing pattern
+ * // will advance 3 times per cycle
  * note(chooseInWith("<0 0.5 1>*3", ["c3*3", "b3*3", "d3*3"]))
- * // Here, the chosen values have a structure such that the choosing pattern will advance 3 times per cycle
- * @returns {Pattern}
  */
 export const chooseInWith = (pat, xs) => {
   return __chooseWith(pat, xs).innerJoin();

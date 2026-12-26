@@ -18,6 +18,8 @@ import { register } from '@strudel/core';
  * @param {(string | number[] )} scale
  * @deprecated
  * @example
+ * i("0 1 2 3 4 5 6").tune("hexany13").mul("220").freq()
+ * @example
  * // You can set your root to be a
  * // particular note with getFreq:
  * i("4 8 9 10 - - 5 7 9 11 - -").tune("tranh3")
