@@ -2921,6 +2921,27 @@ exports[`runs examples > example "crush" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "csound" example index 0 1`] = `
+[
+  "[ 0/1 → 1/4 | note:c ]",
+  "[ 1/4 → 1/2 | note:a ]",
+  "[ 1/2 → 3/4 | note:f ]",
+  "[ 3/4 → 1/1 | note:e ]",
+  "[ 1/1 → 5/4 | note:c ]",
+  "[ 5/4 → 3/2 | note:a ]",
+  "[ 3/2 → 7/4 | note:f ]",
+  "[ 7/4 → 2/1 | note:e ]",
+  "[ 2/1 → 9/4 | note:c ]",
+  "[ 9/4 → 5/2 | note:a ]",
+  "[ 5/2 → 11/4 | note:f ]",
+  "[ 11/4 → 3/1 | note:e ]",
+  "[ 3/1 → 13/4 | note:c ]",
+  "[ 13/4 → 7/2 | note:a ]",
+  "[ 7/2 → 15/4 | note:f ]",
+  "[ 15/4 → 4/1 | note:e ]",
+]
+`;
+
 exports[`runs examples > example "cut" example index 0 1`] = `
 [
   "[ 0/1 → 1/8 | s:oh cut:1 ]",
@@ -4496,27 +4517,6 @@ exports[`runs examples > example "euclidish" example index 0 1`] = `
   "[ 2812167805/787022796 → 1438876519/393511398 | s:hh pan:0.6644931595798675 ]",
   "[ 729434777/196755699 → 994441447/262340932 | s:hh pan:0.6139286689554151 ]",
   "[ 1516457573/393511398 → 3098500379/787022796 | s:hh pan:0.557342689325327 ]",
-]
-`;
-
-exports[`runs examples > example "every" example index 0 1`] = `
-[
-  "[ 0/1 → 1/4 | note:g3 ]",
-  "[ 1/4 → 1/2 | note:e3 ]",
-  "[ 1/2 → 3/4 | note:d3 ]",
-  "[ 3/4 → 1/1 | note:c3 ]",
-  "[ 1/1 → 5/4 | note:c3 ]",
-  "[ 5/4 → 3/2 | note:d3 ]",
-  "[ 3/2 → 7/4 | note:e3 ]",
-  "[ 7/4 → 2/1 | note:g3 ]",
-  "[ 2/1 → 9/4 | note:c3 ]",
-  "[ 9/4 → 5/2 | note:d3 ]",
-  "[ 5/2 → 11/4 | note:e3 ]",
-  "[ 11/4 → 3/1 | note:g3 ]",
-  "[ 3/1 → 13/4 | note:c3 ]",
-  "[ 13/4 → 7/2 | note:d3 ]",
-  "[ 7/2 → 15/4 | note:e3 ]",
-  "[ 15/4 → 4/1 | note:g3 ]",
 ]
 `;
 
@@ -10534,6 +10534,31 @@ exports[`runs examples > example "randL" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "randrun" example index 0 1`] = `
+[
+  "[ 0/1 → 1/5 | note:62 s:tri ]",
+  "[ 1/5 → 2/5 | note:61 s:tri ]",
+  "[ 2/5 → 3/5 | note:63 s:tri ]",
+  "[ 3/5 → 4/5 | note:60 s:tri ]",
+  "[ 4/5 → 1/1 | note:64 s:tri ]",
+  "[ 1/1 → 6/5 | note:62 s:tri ]",
+  "[ 6/5 → 7/5 | note:60 s:tri ]",
+  "[ 7/5 → 8/5 | note:63 s:tri ]",
+  "[ 8/5 → 9/5 | note:64 s:tri ]",
+  "[ 9/5 → 2/1 | note:61 s:tri ]",
+  "[ 2/1 → 11/5 | note:61 s:tri ]",
+  "[ 11/5 → 12/5 | note:60 s:tri ]",
+  "[ 12/5 → 13/5 | note:64 s:tri ]",
+  "[ 13/5 → 14/5 | note:62 s:tri ]",
+  "[ 14/5 → 3/1 | note:63 s:tri ]",
+  "[ 3/1 → 16/5 | note:60 s:tri ]",
+  "[ 16/5 → 17/5 | note:62 s:tri ]",
+  "[ 17/5 → 18/5 | note:64 s:tri ]",
+  "[ 18/5 → 19/5 | note:63 s:tri ]",
+  "[ 19/5 → 4/1 | note:61 s:tri ]",
+]
+`;
+
 exports[`runs examples > example "range" example index 0 1`] = `
 [
   "[ 0/1 → 1/8 | s:hh cutoff:2250 ]",
@@ -12135,6 +12160,64 @@ exports[`runs examples > example "set" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "setCpm" example index 0 1`] = `
+[
+  "[ 0/1 → 1/4 | s:bd bank:tr707 ]",
+  "[ 1/4 → 1/2 | s:bd bank:tr707 ]",
+  "[ 1/4 → 1/2 | s:sd bank:tr707 ]",
+  "[ 1/2 → 3/4 | s:bd bank:tr707 ]",
+  "[ 3/4 → 1/1 | s:bd bank:tr707 ]",
+  "[ 3/4 → 1/1 | s:sd bank:tr707 ]",
+  "[ 1/1 → 5/4 | s:bd bank:tr707 ]",
+  "[ 5/4 → 3/2 | s:bd bank:tr707 ]",
+  "[ 5/4 → 3/2 | s:sd bank:tr707 ]",
+  "[ 3/2 → 7/4 | s:bd bank:tr707 ]",
+  "[ 7/4 → 2/1 | s:bd bank:tr707 ]",
+  "[ 7/4 → 2/1 | s:sd bank:tr707 ]",
+  "[ 2/1 → 9/4 | s:bd bank:tr707 ]",
+  "[ 9/4 → 5/2 | s:bd bank:tr707 ]",
+  "[ 9/4 → 5/2 | s:sd bank:tr707 ]",
+  "[ 5/2 → 11/4 | s:bd bank:tr707 ]",
+  "[ 11/4 → 3/1 | s:bd bank:tr707 ]",
+  "[ 11/4 → 3/1 | s:sd bank:tr707 ]",
+  "[ 3/1 → 13/4 | s:bd bank:tr707 ]",
+  "[ 13/4 → 7/2 | s:bd bank:tr707 ]",
+  "[ 13/4 → 7/2 | s:sd bank:tr707 ]",
+  "[ 7/2 → 15/4 | s:bd bank:tr707 ]",
+  "[ 15/4 → 4/1 | s:bd bank:tr707 ]",
+  "[ 15/4 → 4/1 | s:sd bank:tr707 ]",
+]
+`;
+
+exports[`runs examples > example "setCps" example index 0 1`] = `
+[
+  "[ 0/1 → 1/4 | s:bd bank:tr707 ]",
+  "[ 1/4 → 1/2 | s:bd bank:tr707 ]",
+  "[ 1/4 → 1/2 | s:sd bank:tr707 ]",
+  "[ 1/2 → 3/4 | s:bd bank:tr707 ]",
+  "[ 3/4 → 1/1 | s:bd bank:tr707 ]",
+  "[ 3/4 → 1/1 | s:sd bank:tr707 ]",
+  "[ 1/1 → 5/4 | s:bd bank:tr707 ]",
+  "[ 5/4 → 3/2 | s:bd bank:tr707 ]",
+  "[ 5/4 → 3/2 | s:sd bank:tr707 ]",
+  "[ 3/2 → 7/4 | s:bd bank:tr707 ]",
+  "[ 7/4 → 2/1 | s:bd bank:tr707 ]",
+  "[ 7/4 → 2/1 | s:sd bank:tr707 ]",
+  "[ 2/1 → 9/4 | s:bd bank:tr707 ]",
+  "[ 9/4 → 5/2 | s:bd bank:tr707 ]",
+  "[ 9/4 → 5/2 | s:sd bank:tr707 ]",
+  "[ 5/2 → 11/4 | s:bd bank:tr707 ]",
+  "[ 11/4 → 3/1 | s:bd bank:tr707 ]",
+  "[ 11/4 → 3/1 | s:sd bank:tr707 ]",
+  "[ 3/1 → 13/4 | s:bd bank:tr707 ]",
+  "[ 13/4 → 7/2 | s:bd bank:tr707 ]",
+  "[ 13/4 → 7/2 | s:sd bank:tr707 ]",
+  "[ 7/2 → 15/4 | s:bd bank:tr707 ]",
+  "[ 15/4 → 4/1 | s:bd bank:tr707 ]",
+  "[ 15/4 → 4/1 | s:sd bank:tr707 ]",
+]
+`;
+
 exports[`runs examples > example "setDefaultJoin" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | s:saw velocity:1 note:F delay:0 ]",
@@ -12219,35 +12302,6 @@ exports[`runs examples > example "setMaxPolyphony" example index 0 1`] = `
   "[ 29/8 → 15/4 | note:D#6 room:1 release:4 gain:0.5 ]",
   "[ 15/4 → 31/8 | note:A5 room:1 release:4 gain:0.5 ]",
   "[ 31/8 → 4/1 | note:F#5 room:1 release:4 gain:0.5 ]",
-]
-`;
-
-exports[`runs examples > example "setcpm" example index 0 1`] = `
-[
-  "[ 0/1 → 1/4 | s:bd bank:tr707 ]",
-  "[ 1/4 → 1/2 | s:bd bank:tr707 ]",
-  "[ 1/4 → 1/2 | s:sd bank:tr707 ]",
-  "[ 1/2 → 3/4 | s:bd bank:tr707 ]",
-  "[ 3/4 → 1/1 | s:bd bank:tr707 ]",
-  "[ 3/4 → 1/1 | s:sd bank:tr707 ]",
-  "[ 1/1 → 5/4 | s:bd bank:tr707 ]",
-  "[ 5/4 → 3/2 | s:bd bank:tr707 ]",
-  "[ 5/4 → 3/2 | s:sd bank:tr707 ]",
-  "[ 3/2 → 7/4 | s:bd bank:tr707 ]",
-  "[ 7/4 → 2/1 | s:bd bank:tr707 ]",
-  "[ 7/4 → 2/1 | s:sd bank:tr707 ]",
-  "[ 2/1 → 9/4 | s:bd bank:tr707 ]",
-  "[ 9/4 → 5/2 | s:bd bank:tr707 ]",
-  "[ 9/4 → 5/2 | s:sd bank:tr707 ]",
-  "[ 5/2 → 11/4 | s:bd bank:tr707 ]",
-  "[ 11/4 → 3/1 | s:bd bank:tr707 ]",
-  "[ 11/4 → 3/1 | s:sd bank:tr707 ]",
-  "[ 3/1 → 13/4 | s:bd bank:tr707 ]",
-  "[ 13/4 → 7/2 | s:bd bank:tr707 ]",
-  "[ 13/4 → 7/2 | s:sd bank:tr707 ]",
-  "[ 7/2 → 15/4 | s:bd bank:tr707 ]",
-  "[ 15/4 → 4/1 | s:bd bank:tr707 ]",
-  "[ 15/4 → 4/1 | s:sd bank:tr707 ]",
 ]
 `;
 
@@ -15348,35 +15402,6 @@ exports[`runs examples > example "tri" example index 0 1`] = `
 
 exports[`runs examples > example "tune" example index 0 1`] = `
 [
-  "[ 0/1 → 1/6 | freq:{i:0} ]",
-  "[ 1/6 → 1/3 | freq:{i:1} ]",
-  "[ 1/3 → 1/2 | freq:{i:2} ]",
-  "[ 1/2 → 2/3 | freq:{i:3} ]",
-  "[ 2/3 → 5/6 | freq:{i:4} ]",
-  "[ 5/6 → 1/1 | freq:{i:5} ]",
-  "[ 1/1 → 7/6 | freq:{i:0} ]",
-  "[ 7/6 → 4/3 | freq:{i:1} ]",
-  "[ 4/3 → 3/2 | freq:{i:2} ]",
-  "[ 3/2 → 5/3 | freq:{i:3} ]",
-  "[ 5/3 → 11/6 | freq:{i:4} ]",
-  "[ 11/6 → 2/1 | freq:{i:5} ]",
-  "[ 2/1 → 13/6 | freq:{i:0} ]",
-  "[ 13/6 → 7/3 | freq:{i:1} ]",
-  "[ 7/3 → 5/2 | freq:{i:2} ]",
-  "[ 5/2 → 8/3 | freq:{i:3} ]",
-  "[ 8/3 → 17/6 | freq:{i:4} ]",
-  "[ 17/6 → 3/1 | freq:{i:5} ]",
-  "[ 3/1 → 19/6 | freq:{i:0} ]",
-  "[ 19/6 → 10/3 | freq:{i:1} ]",
-  "[ 10/3 → 7/2 | freq:{i:2} ]",
-  "[ 7/2 → 11/3 | freq:{i:3} ]",
-  "[ 11/3 → 23/6 | freq:{i:4} ]",
-  "[ 23/6 → 4/1 | freq:{i:5} ]",
-]
-`;
-
-exports[`runs examples > example "tune" example index 1 1`] = `
-[
   "[ 0/1 → 1/12 | freq:{i:4} clip:0.5 room:1 ]",
   "[ 1/12 → 1/6 | freq:{i:8} clip:0.5 room:1 ]",
   "[ 1/6 → 1/4 | freq:{i:9} clip:0.5 room:1 ]",
@@ -15412,7 +15437,7 @@ exports[`runs examples > example "tune" example index 1 1`] = `
 ]
 `;
 
-exports[`runs examples > example "tune" example index 2 1`] = `
+exports[`runs examples > example "tune" example index 1 1`] = `
 [
   "[ 0/1 → 1/5 | freq:{i:0} ]",
   "[ 1/5 → 2/5 | freq:{i:1} ]",
