@@ -8,6 +8,7 @@ let csoundLoader, _csound;
 
 /** Initializes Csound, and can be used to reevaluate given instrument code.
  * @name loadCSound
+ * @param {string} code
  * @tags csound
  */
 export async function loadCSound(code = '') {
@@ -121,7 +122,7 @@ let orcCache = {};
 /** Load a Csound orchestra (instrument definition).  Use with `await`.
  * @name loadOrc
  * @tags csound
- * @param {string} URL path to orchestra file
+ * @param {string} url path to orchestra file
  */
 export async function loadOrc(url) {
   await init();
