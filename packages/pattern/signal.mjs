@@ -432,6 +432,13 @@ export const randL = (n) => {
   return signal((t, controls) => (nVal) => getRandsAtTime(t, nVal, controls.randSeed).map(Math.abs)).appLeft(reify(n));
 };
 
+/** Generates a randomly shuffled pattern of the numbers 0 through n-1.
+ * @name randrun
+ * @tags generators, random
+ * @param {number} n Number of numbers
+ * @returns {Pattern}
+ * @example randrun(5).add(60).note().s('tri')._pianoroll()
+ */
 export const randrun = (n) => {
   return signal((t, controls) => {
     // Without adding 0.5, the first cycle is always 0,1,2,3,...
@@ -607,7 +614,7 @@ export const chooseWith = (pat, xs) => {
  * @param {*} xs
  * @example
  * // Because the structure comes from the chosen values (the notes, here)
- * // The choosing pattern will only advance once per cycle (not 3 times per cycle)
+ * // the choosing pattern will only advance once per cycle (not 3 times per cycle)
  * note(chooseInWith("<0 0.5 1>*3", ["c3", "b3", "d3"]))
  * @example
  * // Here, the chosen values have a structure such that the choosing pattern will advance 3 times per cycle
@@ -636,6 +643,7 @@ export const choose = (...xs) => chooseWith(rand, xs);
  */
 export const chooseIn = (...xs) => chooseInWith(rand, xs);
 
+// TODO: there is already `choose` above, should this have a different name??  see issue # 2208
 /**
  * Chooses from the given list of values (or patterns of values), according
  * to the pattern that the method is called on. The pattern should be in

@@ -76,30 +76,30 @@ const trimFreq = (freq) => parseFloat(freq.toPrecision(10));
  * @param {(string | number[] )} scaleNameOrRatios
  * @tags tonal, xen, pitch, edo
  * @example
+ * // A minor triad in 31edo:
  * i("0 8 18").xen("31edo").piano()
- * // A minor triad in 31edo.
  * @example
+ * // You can also use xen with frequency ratios.
+ * // This is equivalent to the above:
  * i("0 1 2").xen([
  *   Math.pow(2, 0/31),
  *   Math.pow(2, 8/31),
  *   Math.pow(2, 18/31),
  * ]).piano()
- * // You can also use xen with frequency ratios.
- * // This is equivalent to the previous example.
  * @example
+ * // However, with the above you won't get highlighting of
+ * // the scale indices; instead you could do something like:
  * i("[<2 ->, 0 1 <- 2> 3]*2").xen([
- *   "1:1", // tonic
- *   "5:4", // Major 3rd
+ *   "1:1",       // tonic
+ *   "5:4",       // Major 3rd
  *   "[3:2 4:3]", // Perfect 5th, 4th
- *   "5:3" // Major 6th
+ *   "5:3"        // Major 6th
  * ]).s("tri")
- * // With the previous example you won't get highlighting of the scale indices;
- * // instead you could do something like this.
  * @example
+ * // xen also supports all scale names that tune does:
  * i("0 1 2 3 4 5").xen("hexany15")
  * // equiv to:
  * // "0 1 2 3 4 5".tune("hexany15").mul("220").freq()
- * // xen supports all scale names that tune does
  * @example
  * i("0 1 2 3 4 5 6 7").xen("<5edo 10edo 15edo hexany15>")
  */
@@ -255,11 +255,11 @@ export const withBase = register('withBase', (b, pat) => {
  * @example
  * i("0 8 18").xen("31edo").ftrans("<8 -8>")
  * @example
- * i("0 7 8 18").xen("31edo").ftrans("<0 1:31 1:12>")
  * // to transpose by steps of an edo, use "step:edo"
+ * i("0 7 8 18").xen("31edo").ftrans("<0 1:31 1:12>")
  * @example
- * freq("200 300 400").ftrans("<0 7:31 7>")
  * // it can also work with frequency values directly
+ * freq("200 300 400").ftrans("<0 7:31 7>")
  */
 
 /* f = frequency (Hz)

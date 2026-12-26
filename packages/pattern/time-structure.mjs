@@ -383,15 +383,15 @@ export const bite = register(
  * // the same as "<[0 - 1] [2 - 3] [4 - 0] [1 - 2] [3 - 4]>".n().scale("c:major")
  *
  * @example
- * "<0 1 2 3>".isobite("x x*2".slow(2)).n().scale("c:major")
  * // Here the structure pattern repeats after 2 cycles,
  * // so certain haps from the melody are skipped.
+ * "<0 1 2 3>".isobite("x x*2".slow(2)).n().scale("c:major")
  * // the same as "<[0] [2 3] [2] [2 3]>".n().scale("c:major")
  *
  * @example
- * "<0 1 2 3>".isobite("x x*2").slow(2).n().scale("c:major")
  * // The skipping can be avoided by making the struct pattern 1 cycle,
  * // and slowing the whole pattern down.
+ * "<0 1 2 3>".isobite("x x*2").slow(2).n().scale("c:major")
  * // the same as "<[0] [1 2] [3] [0 1] [2] [3 0] [1] [2 3]>".n().scale("c:major")
  */
 export const { isobite, cyclestruct, cycleStruct } = register(
@@ -931,11 +931,11 @@ export const bypass = register(
  * @example
  * note("<c d e f>").ribbon(1, 2)
  * @example
- * n(irand(8).segment(4)).scale("c:pentatonic").ribbon(1337, 2)
  * // Looping a portion of randomness
+ * n(irand(8).segment(4)).scale("c:pentatonic").ribbon(1337, 2)
  * @example
- * s("bd!16?").ribbon(29,.5)
  * // rhythm generator
+ * s("bd!16?").ribbon(29,.5)
  */
 export const { ribbon, rib } = register(['ribbon', 'rib'], (offset, cycles, pat) =>
   pat.early(offset).restart(pure(1).slow(cycles)),
@@ -1077,17 +1077,17 @@ export const _morph = (from, to, by) => {
  * @param {Pattern | number} bypat
  * @returns {Pattern}
  * @example
- * sound("hh")
- * .struct(morph([1,0,1,0,1,0,1,0],
- *               [1,1,0,1,0,1,0],
- *               0.25 ) )
- * // creates a slightly wonky rhythm
+ * sound("hh").struct(morph([1,0,1,0,1,0,1,0], // straight rhythm
+ *                          [1,1,0,1,0,1,0], // wonky rhythm
+ *                          0.25 // creates a slightly wonky rhythm
+ *                         )
+ *                   )
  * @example
- * sound("hh")
- * .struct(morph("1:0:1:0:1:0:1:0",
- *               "1:1:0:1:0:1:0",
- *                sine.slow(8) ) )
- *  // slowly morphs between the rhythms
+ * sound("hh").struct(morph("1:0:1:0:1:0:1:0", // straight rhythm
+ *                          "1:1:0:1:0:1:0", // wonky rhythm
+ *                          sine.slow(8) // slowly morph between the rhythms
+ *                         )
+ *                   )
  * @tags temporal
  */
 export const morph = (frompat, topat, bypat) => {

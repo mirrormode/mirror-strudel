@@ -18,13 +18,14 @@ import { register } from '@strudel/core';
  * @param {(string | number[] )} scale
  * @deprecated
  * @example
- * i("0 1 2 3 4 5").tune("hexany15").mul("220").freq()
- * @example
+ * // You can set your root to be a
+ * // particular note with getFreq:
  * i("4 8 9 10 - - 5 7 9 11 - -").tune("tranh3")
  *   .mul(getFreq('c3'))
  *   .freq().clip(.5).room(1)
- * // set root to be a particular note with getFreq
  * @example
+ * // You can also give tune a list of
+ * // frequencies to use as the scale:
  * i("0 1 2 3 4").tune([
  *   261.6255653006,
  *   302.72962012827,
@@ -33,7 +34,6 @@ import { register } from '@strudel/core';
  *   469.00678383895,
  *   523.2511306012
  * ]).mul(220).freq();
- * // give a list of frequencies to use as the scale
  */
 // Tune.scale seems to be in ratio format
 export const tune = register('tune', (scale, pat) => {
