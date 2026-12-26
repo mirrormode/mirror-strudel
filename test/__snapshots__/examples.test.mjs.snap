@@ -15402,6 +15402,39 @@ exports[`runs examples > example "tri" example index 0 1`] = `
 
 exports[`runs examples > example "tune" example index 0 1`] = `
 [
+  "[ 0/1 → 1/7 | freq:{i:0} ]",
+  "[ 1/7 → 2/7 | freq:{i:1} ]",
+  "[ 2/7 → 3/7 | freq:{i:2} ]",
+  "[ 3/7 → 4/7 | freq:{i:3} ]",
+  "[ 4/7 → 5/7 | freq:{i:4} ]",
+  "[ 5/7 → 6/7 | freq:{i:5} ]",
+  "[ 6/7 → 1/1 | freq:{i:6} ]",
+  "[ 1/1 → 8/7 | freq:{i:0} ]",
+  "[ 8/7 → 9/7 | freq:{i:1} ]",
+  "[ 9/7 → 10/7 | freq:{i:2} ]",
+  "[ 10/7 → 11/7 | freq:{i:3} ]",
+  "[ 11/7 → 12/7 | freq:{i:4} ]",
+  "[ 12/7 → 13/7 | freq:{i:5} ]",
+  "[ 13/7 → 2/1 | freq:{i:6} ]",
+  "[ 2/1 → 15/7 | freq:{i:0} ]",
+  "[ 15/7 → 16/7 | freq:{i:1} ]",
+  "[ 16/7 → 17/7 | freq:{i:2} ]",
+  "[ 17/7 → 18/7 | freq:{i:3} ]",
+  "[ 18/7 → 19/7 | freq:{i:4} ]",
+  "[ 19/7 → 20/7 | freq:{i:5} ]",
+  "[ 20/7 → 3/1 | freq:{i:6} ]",
+  "[ 3/1 → 22/7 | freq:{i:0} ]",
+  "[ 22/7 → 23/7 | freq:{i:1} ]",
+  "[ 23/7 → 24/7 | freq:{i:2} ]",
+  "[ 24/7 → 25/7 | freq:{i:3} ]",
+  "[ 25/7 → 26/7 | freq:{i:4} ]",
+  "[ 26/7 → 27/7 | freq:{i:5} ]",
+  "[ 27/7 → 4/1 | freq:{i:6} ]",
+]
+`;
+
+exports[`runs examples > example "tune" example index 1 1`] = `
+[
   "[ 0/1 → 1/12 | freq:{i:4} clip:0.5 room:1 ]",
   "[ 1/12 → 1/6 | freq:{i:8} clip:0.5 room:1 ]",
   "[ 1/6 → 1/4 | freq:{i:9} clip:0.5 room:1 ]",
@@ -15437,7 +15470,7 @@ exports[`runs examples > example "tune" example index 0 1`] = `
 ]
 `;
 
-exports[`runs examples > example "tune" example index 1 1`] = `
+exports[`runs examples > example "tune" example index 2 1`] = `
 [
   "[ 0/1 → 1/5 | freq:{i:0} ]",
   "[ 1/5 → 2/5 | freq:{i:1} ]",
