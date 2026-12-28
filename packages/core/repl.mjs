@@ -136,7 +136,7 @@ export function repl({
   const start = () => scheduler.start();
   const pause = () => scheduler.pause();
   const toggle = () => scheduler.toggle();
-  
+
   /**
    * Changes the global tempo to the given cycles per second.
    * Note: Accepts only a number (not a pattern)!
