@@ -323,7 +323,7 @@ export const getRandsAtTime = (t, n = 1, seed = 0) => {
  * precise RNG, try `useRNG('precise')`.
  *
  * @name useRNG
- * @tags generators, math
+ * @tags generators, math, random
  * @param {string} mode One of 'legacy', 'precise'
  * @returns {void}
  * @example
@@ -421,7 +421,7 @@ export const binaryNL = (n, nBits = 16) => {
  * Creates a list of random numbers of the given length
  *
  * @name randL
- * @tags generators
+ * @tags generators, random
  * @param {number} n Number of random numbers to sample
  * @returns {Pattern}
  * @example
@@ -432,6 +432,13 @@ export const randL = (n) => {
   return signal((t, controls) => (nVal) => getRandsAtTime(t, nVal, controls.randSeed).map(Math.abs)).appLeft(reify(n));
 };
 
+/** Generates a randomly shuffled pattern of the numbers 0 through n-1.
+ * @name randrun
+ * @tags generators, random
+ * @param {number} n Number of numbers
+ * @returns {Pattern}
+ * @example randrun(5).add(60).note().s('tri')._pianoroll()
+ */
 export const randrun = (n) => {
   return signal((t, controls) => {
     // Without adding 0.5, the first cycle is always 0,1,2,3,...
@@ -456,7 +463,9 @@ const _rearrangeWith = (ipat, n, pat) => {
  * Slices a pattern into the given number of parts, then plays those parts in random order.
  * Each part will be played exactly once per cycle.
  * @name shuffle
- * @tags temporal
+ * @tags temporal, random
+ * @param {number} n Number of slices
+ * @returns {Pattern}
  * @example
  * note("c d e f").sound("piano").shuffle(4)
  * @example
@@ -470,7 +479,9 @@ export const shuffle = register('shuffle', (n, pat) => {
  * Slices a pattern into the given number of parts, then plays those parts at random. Similar to `shuffle`,
  * but parts might be played more than once, or not at all, per cycle.
  * @name scramble
- * @tags temporal
+ * @tags temporal, random
+ * @param {number} n Number of slices
+ * @returns {Pattern}
  * @example
  * note("c d e f").sound("piano").scramble(4)
  * @example
@@ -483,7 +494,7 @@ export const scramble = register('scramble', (n, pat) => {
 /**
  * Modify a pattern by applying a function to the `randomSeed` control if present
  *
- * @tags math
+ * @tags math, functional, random
  * @param {Function} func Function from seed (or undefined) to seed (or undefined)
  * @param {Pattern} pat Pattern to update
  * @returns {Pattern}
@@ -503,7 +514,7 @@ export const withSeed = (func, pat) => {
  * that use randomness, like `shuffle` and `sometimes`.
  *
  * @name seed
- * @tags math
+ * @tags math, random
  * @param {number} n A new seed. Can be any number.
  * @memberof Pattern.prototype
  * @example
@@ -518,16 +529,18 @@ export const seed = register('seed', (n, pat) => {
  * A continuous pattern of random numbers, between 0 and 1.
  *
  * @name rand
- * @tags generators
+ * @tags generators, random
  * @example
  * // randomly change the cutoff
  * s("bd*4,hh*8").cutoff(rand.range(500,8000))
  *
  */
 export const rand = signal((t, controls) => getRandsAtTime(t, 1, controls.randSeed));
+
 /**
  * A continuous pattern of random numbers, between -1 and 1
- * @tags generators
+ * @name rand2
+ * @tags generators, random
  */
 export const rand2 = rand.toBipolar();
 
@@ -537,7 +550,7 @@ export const _brandBy = (p) => rand.fmap((x) => x < p);
  * A continuous pattern of 0 or 1 (binary random), with a probability for the value being 1
  *
  * @name brandBy
- * @tags generators
+ * @tags generators, random
  * @param {number} pPat probability - a number between 0 and 1
  * @returns {Pattern}
  * @example
@@ -549,7 +562,7 @@ export const brandBy = (pPat) => reify(pPat).fmap(_brandBy).innerJoin();
  * A continuous pattern of 0 or 1 (binary random)
  *
  * @name brand
- * @tags generators
+ * @tags generators, random
  * @example
  * s("hh*10").pan(brand)
  */
@@ -561,7 +574,7 @@ export const _irand = (i) => rand.fmap((x) => Math.trunc(x * i));
  * A continuous pattern of random integers, between 0 and n-1.
  *
  * @name irand
- * @tags generators
+ * @tags generators, random
  * @param {number} ipat max value (exclusive)
  * @returns {Pattern}
  * @example
@@ -585,6 +598,7 @@ export const __chooseWith = (pat, xs) => {
 /**
  * Choose from the list of values (or patterns of values) using the given
  * pattern of numbers, which should be in the range of 0..1
+ * @name chooseWith
  * @tags temporal
  * @param {Pattern} pat
  * @param {*} xs
@@ -602,17 +616,19 @@ export const chooseWith = (pat, xs) => {
 /**
  * As with {chooseWith}, but the structure comes from the chosen values, rather
  * than the pattern you're using to choose with.
+ * @name chooseInWith
  * @tags temporal
  * @param {Pattern} pat
  * @param {*} xs
+ * @returns {Pattern}
  * @example
  * // Because the structure comes from the chosen values (the notes, here)
- * // The choosing pattern will only advance once per cycle (not 3 times per cycle)
+ * // the choosing pattern will only advance once per cycle (not 3 times per cycle)
  * note(chooseInWith("<0 0.5 1>*3", ["c3", "b3", "d3"]))
  * @example
- * // Here, the chosen values have a structure such that the choosing pattern will advance 3 times per cycle
+ * // Here, the chosen values have a structure such that the choosing pattern
+ * // will advance 3 times per cycle
  * note(chooseInWith("<0 0.5 1>*3", ["c3*3", "b3*3", "d3*3"]))
- * @returns {Pattern}
  */
 export const chooseInWith = (pat, xs) => {
   return __chooseWith(pat, xs).innerJoin();
@@ -620,7 +636,8 @@ export const chooseInWith = (pat, xs) => {
 
 /**
  * Chooses randomly from the given list of elements.
- * @tags temporal
+ * @name choose
+ * @tags temporal, random
  * @param  {...any} xs values / patterns to choose from.
  * @returns {Pattern} - a continuous pattern.
  * @example
@@ -631,11 +648,14 @@ export const choose = (...xs) => chooseWith(rand, xs);
 /**
  * As with {choose}, but the structure comes from the chosen values, rather
  * than the pattern you're using to choose with.
+ * @name chooseIn
+ * @tags temporal, random
  * @param  {...any} xs
  * @returns {Pattern} - a continuous pattern.
  */
 export const chooseIn = (...xs) => chooseInWith(rand, xs);
 
+// TODO: there is already `choose` above, should this have a different name??  see issue # 2208
 /**
  * Chooses from the given list of values (or patterns of values), according
  * to the pattern that the method is called on. The pattern should be in
@@ -665,8 +685,9 @@ Pattern.prototype.choose2 = function (...xs) {
 
 /**
  * Picks one of the elements at random each cycle.
+ * @name chooseCycles
  * @param {...any} xs
- * @tags temporal
+ * @tags temporal, random
  * @synonyms randcat
  * @returns {Pattern}
  * @example
@@ -709,7 +730,7 @@ const wchooseWith = (...args) => _wchooseWith(...args).outerJoin();
 
 /**
  * Chooses randomly from the given list of elements by giving a probability to each element
- * @tags temporal
+ * @tags temporal, random
  * @param {...any} pairs arrays of value and weight
  * @returns {Pattern} - a continuous pattern.
  * @example
@@ -720,7 +741,7 @@ export const wchoose = (...pairs) => wchooseWith(rand, ...pairs);
 /**
  * Picks one of the elements at random each cycle by giving a probability to each element
  * @param {...any} pairs
- * @tags temporal
+ * @tags temporal, random
  * @synonyms wrandcat
  * @returns {Pattern}
  * @example
@@ -764,7 +785,7 @@ function _berlin(t, seed = 0) {
 /**
  * Generates a continuous pattern of [perlin noise](https://en.wikipedia.org/wiki/Perlin_noise), in the range 0..1.
  *
- * @tags generators
+ * @tags generators, random
  * @name perlin
  * @example
  * // randomly change the cutoff
@@ -777,7 +798,7 @@ export const perlin = signal((t, controls) => _perlin(t, controls.randSeed));
  * Generates a continuous pattern of [berlin noise](conceived by Jame Coyne and Jade Rowland as a joke but turned out to be surprisingly cool and useful,
  * like perlin noise but with sawtooth waves), in the range 0..1.
  *
- * @tags generators
+ * @tags generators, random
  * @name berlin
  * @example
  * // ascending arpeggios
@@ -814,7 +835,7 @@ export const degradeByWith = register('degradeByWith', (withPat, x, pat) => {
  * 0 = 0% chance of removal
  * 1 = 100% chance of removal
  *
- * @tags temporal
+ * @tags temporal, random
  * @name degradeBy
  * @memberof Pattern.prototype
  * @param {number} amount - a number between 0 and 1
@@ -839,7 +860,7 @@ export const degradeBy = register(
  *
  * Randomly removes 50% of events from the pattern. Shorthand for `.degradeBy(0.5)`
  *
- * @tags temporal
+ * @tags temporal, random
  * @name degrade
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -856,7 +877,7 @@ export const degrade = register('degrade', (pat) => pat._degradeBy(0.5), { prese
  * 1 = 0% chance of removal
  * Events that would be removed by degradeBy are let through by undegradeBy and vice versa (see second example).
  *
- * @tags temporal
+ * @tags temporal, random
  * @name undegradeBy
  * @memberof Pattern.prototype
  * @param {number} amount - a number between 0 and 1
@@ -884,7 +905,7 @@ export const undegradeBy = register(
  * Inverse of `degrade`: Randomly removes 50% of events from the pattern. Shorthand for `.undegradeBy(0.5)`
  * Events that would be removed by degrade are let through by undegrade and vice versa (see second example).
  *
- * @tags temporal
+ * @tags temporal, random
  * @name undegrade
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -903,7 +924,7 @@ export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), {
  * Randomly applies the given function by the given probability.
  * Similar to `someCyclesBy`
  *
- * @tags temporal
+ * @tags temporal, random
  * @name sometimesBy
  * @memberof Pattern.prototype
  * @param {number | Pattern} probability - a number between 0 and 1
@@ -923,7 +944,7 @@ export const sometimesBy = register('sometimesBy', function (patx, func, pat) {
  *
  * Applies the given function with a 50% chance
  *
- * @tags temporal
+ * @tags temporal, random
  * @name sometimes
  * @memberof Pattern.prototype
  * @param {Function} function - the transformation to apply
@@ -945,7 +966,7 @@ export const sometimes = register('sometimes', function (func, pat) {
  * @param {number | Pattern} probability - a number between 0 and 1
  * @param {Function} function - the transformation to apply
  * @returns {Pattern}
- * @tags temporal
+ * @tags temporal, random
  * @example
  * s("bd,hh*8").someCyclesBy(.3, x=>x.speed("0.5"))
  */
@@ -968,7 +989,7 @@ export const someCyclesBy = register('someCyclesBy', function (patx, func, pat) 
  * @name someCycles
  * @memberof Pattern.prototype
  * @returns {Pattern}
- * @tags temporal
+ * @tags temporal, random
  * @example
  * s("bd,hh*8").someCycles(x=>x.speed("0.5"))
  */
@@ -983,7 +1004,7 @@ export const someCycles = register('someCycles', function (func, pat) {
  * @name often
  * @memberof Pattern.prototype
  * @returns {Pattern}
- * @tags temporal
+ * @tags temporal, random
  * @example
  * s("hh*8").often(x=>x.speed("0.5"))
  */
@@ -998,7 +1019,7 @@ export const often = register('often', function (func, pat) {
  * @name rarely
  * @memberof Pattern.prototype
  * @returns {Pattern}
- * @tags temporal
+ * @tags temporal, random
  * @example
  * s("hh*8").rarely(x=>x.speed("0.5"))
  */
@@ -1010,7 +1031,7 @@ export const rarely = register('rarely', function (func, pat) {
  *
  * Shorthand for `.sometimesBy(0.1, fn)`
  *
- * @tags temporal
+ * @tags temporal, random
  * @name almostNever
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -1025,7 +1046,7 @@ export const almostNever = register('almostNever', function (func, pat) {
  *
  * Shorthand for `.sometimesBy(0.9, fn)`
  *
- * @tags temporal
+ * @tags temporal, random
  * @name almostAlways
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -1065,6 +1086,7 @@ export const always = register('always', function (func, pat) {
   return func(pat);
 });
 
+// TODO: move to different file?
 /**
  * checks if a key is down
  * @param {string | Array<string>} keyname reference: https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values
@@ -1084,11 +1106,10 @@ export function _keyDown(keyname) {
   });
 }
 
+// TODO: move to different file?
 /**
- *
  * Do something on a keypress, or array of keypresses
  * [Key name reference](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values)
- *
  * @tags external_io
  * @name whenKey
  * @memberof Pattern.prototype
@@ -1096,16 +1117,14 @@ export function _keyDown(keyname) {
  * @example
  * s("bd(5,8)").whenKey("Control:j", x => x.segment(16).color("red")).whenKey("Control:i", x => x.fast(2).color("blue"))
  */
-
 export const whenKey = register('whenKey', function (input, func, pat) {
   return pat.when(_keyDown(input), func);
 });
 
+// TODO: move to different file?
 /**
- *
  * returns true when a key or array of keys is held
  * [Key name reference](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values)
- *
  * @tags external_io
  * @name keyDown
  * @memberof Pattern.prototype

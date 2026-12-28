@@ -488,7 +488,7 @@ export const { warpsync } = registerControl('warpsync');
  * Define a custom webaudio node to use as a sound source.
  *
  * @name source
- * @tags external_io, superdough
+ * @tags external_io, superdough, webaudio
  * @synonyms src
  * @param {Function} getSource
  * @memberof Pattern.prototype
@@ -3406,7 +3406,7 @@ export const { polyTouch } = registerControl('polyTouch');
 /**
  * The host to send open sound control messages to. Requires running the OSC bridge.
  * @name oschost
- * @tags external_io
+ * @tags external_io, osc
  * @param {string | Pattern} oschost e.g. 'localhost'
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -3418,7 +3418,7 @@ export const { oschost } = registerControl('oschost');
 /**
  * The port to send open sound control messages to. Requires running the OSC bridge.
  * @name oscport
- * @tags external_io
+ * @tags external_io, osc
  * @param {number | Pattern} oscport e.g. 57120
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -3781,9 +3781,9 @@ export const hurry = register('hurry', function (r, pat) {
 
 /**
  * Jux with adjustable stereo width. 0 = mono, 1 = full stereo.
- * @tags temporal
  * @name juxBy
  * @synonyms juxby
+ * @tags temporal, superdough, functional
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").juxBy("<0 .5 1>/2", rev)
  */
@@ -3805,6 +3805,7 @@ export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func,
  * Like juxBy, except it flips the ears each cycle.
  * @name juxFlipBy
  * @synonyms juxflipby, fluxBy, fluxby
+ * @tags temporal, superdough, functional
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").juxFlipBy(".8", rev)
  */
@@ -3817,7 +3818,8 @@ export const { juxFlipBy, juxflipby, fluxBy, fluxby } = register(
 
 /**
  * The jux function creates strange stereo effects, by applying a function to a pattern, but only in the right-hand channel.
- * @tags temporal, superdough
+ * @name jux
+ * @tags temporal, superdough, functional
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").jux(rev)
  * @example
@@ -3833,6 +3835,7 @@ export const jux = register('jux', function (func, pat) {
  * Like jux, but flips the ears each cycle.
  * @name juxFlip
  * @synonyms juxflip, flux
+ * @tags temporal, superdough, functional
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").juxFlip(rev)
  * @example

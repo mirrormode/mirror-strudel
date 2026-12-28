@@ -40,7 +40,6 @@ export const nothing = gap(0);
 /**
  * A discrete value that repeats once per cycle.
  * See also {@link steady}
- *
  * @global
  * @param {number} value
  * @tags generators
@@ -62,7 +61,7 @@ export function pure(value) {
  * A `signal` consisting of a constant value. Similar to {@link pure}, except that function
  * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
  * a discrete structure.
- *
+ * @tags generators
  * @param {*} value The constant value of the resulting pattern
  * @returns {Pattern}
  */
@@ -79,6 +78,7 @@ export const setStringParser = (parser) => (stringParser = parser);
 
 /**
  * Turns something into a pattern via pure(), unless it's already a pattern. If a string parser is set via {@link setStringParser}, that is used to reify strings.
+ * @tags internals
  * @param {*} thing
  * @returns {Pattern}
  */

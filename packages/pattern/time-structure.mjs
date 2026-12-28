@@ -157,7 +157,7 @@ export const { slow, sparsity } = register(['slow', 'sparsity'], function (facto
 
 /**
  * Carries out an operation 'inside' a cycle.
- * @tags temporal
+ * @tags temporal, functional
  * @name inside
  * @memberof Pattern.prototype
  * @example
@@ -170,7 +170,7 @@ export const inside = register('inside', function (factor, f, pat) {
 
 /**
  * Carries out an operation 'outside' a cycle.
- * @tags temporal
+ * @tags temporal, functional
  * @name outside
  * @memberof Pattern.prototype
  * @example
@@ -183,7 +183,7 @@ export const outside = register('outside', function (factor, f, pat) {
 
 /**
  * Applies the given function every n cycles, starting from the last cycle.
- * @tags temporal
+ * @tags temporal, functional
  * @name lastOf
  * @memberof Pattern.prototype
  * @param {number} n how many cycles
@@ -200,26 +200,15 @@ export const lastOf = register('lastOf', function (n, func, pat) {
 
 /**
  * Applies the given function every n cycles, starting from the first cycle.
- * @tags temporal
+ * @tags temporal, functional
  * @name firstOf
+ * @synonyms every
  * @memberof Pattern.prototype
  * @param {number} n how many cycles
  * @param {Function} func function to apply
  * @returns {Pattern}
  * @example
  * note("c3 d3 e3 g3").firstOf(4, x=>x.rev())
- */
-
-/**
- * An alias for `firstOf`
- * @tags temporal
- * @name every
- * @memberof Pattern.prototype
- * @param {number} n how many cycles
- * @param {Function} func function to apply
- * @returns {Pattern}
- * @example
- * note("c3 d3 e3 g3").every(4, x=>x.rev())
  */
 export const { firstOf, every } = register(['firstOf', 'every'], function (n, func, pat) {
   const pats = Array(n - 1).fill(pat);
@@ -231,7 +220,7 @@ export const { firstOf, every } = register(['firstOf', 'every'], function (n, fu
  * Layers the result of the given function(s). Like `superimpose`, but without the original pattern:
  * @param {...any} funcs
  * @name layer
- * @tags combiners
+ * @tags combiners, functional
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -247,7 +236,7 @@ Pattern.prototype.layer = function (...funcs) {
  * Superimposes the result of the given function(s) on top of the original pattern:
  * @param {...any} funcs
  * @name superimpose
- * @tags combiners
+ * @tags combiners, functional
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -261,8 +250,9 @@ Pattern.prototype.superimpose = function (...funcs) {
 
 /**
  * Applies the given function to the pattern. Like layer, but with a single function:
- * @tags combiners
  * @name apply
+ * @tags combiners, functional
+ * @param {Function} func function to apply
  * @memberof Pattern.prototype
  * @example
  * "<c3 eb3 g3>".scale('C minor').apply(scaleTranspose("0,2,4")).note()
@@ -399,8 +389,8 @@ export const bite = register(
  * // the same as "<[0] [2 3] [2] [2 3]>".n().scale("c:major")
  *
  * @example
- * // This can be avoided by making the struct pattern 1 cycle,
- * // and slowing the whole pattern down as follows:
+ * // The skipping can be avoided by making the struct pattern 1 cycle,
+ * // and slowing the whole pattern down.
  * "<0 1 2 3>".isobite("x x*2").slow(2).n().scale("c:major")
  * // the same as "<[0] [1 2] [3] [0 1] [2] [3 0] [1] [2 3]>".n().scale("c:major")
  */
@@ -475,7 +465,7 @@ export const { segment, seg } = register(['segment', 'seg'], function (rate, pat
 });
 
 /**
- * The function `swingBy x n` breaks each cycle into `n` slices, and then delays events in the second half of each slice by the amount `x`, which is relative to the size of the (half) slice. So if `x` is 0 it does nothing, `0.5` delays for half the note duration, and 1 will wrap around to doing nothing again. The end result is a shuffle or swing-like rhythm
+ * `swingBy(x,n)` breaks each cycle into `n` slices, and then delays events in the second half of each slice by the amount `x`, which is relative to the size of the (half) slice. So if `x` is 0 it does nothing, 0.5 delays for half the note duration, and 1 will wrap around to doing nothing again. The end result is a shuffle or swing-like rhythm.
  * @tags temporal
  * @param {number} subdivision
  * @param {number} offset
@@ -502,7 +492,7 @@ export const swing = register('swing', (n, pat) => pat.swingBy(1 / 3, n));
 
 /**
  * Swaps 1s and 0s in a binary pattern.
- * @tags temporal
+ * @tags math
  * @name invert
  * @synonyms inv
  * @memberof Pattern.prototype
@@ -520,7 +510,7 @@ export const { invert, inv } = register(
 
 /**
  * Applies the given function whenever the given pattern is in a true state.
- * @tags temporal
+ * @tags temporal, math, functional
  * @name when
  * @memberof Pattern.prototype
  * @param {Pattern} binary_pat
@@ -535,7 +525,7 @@ export const when = register('when', function (on, func, pat) {
 
 /**
  * Superimposes the function result on top of the original pattern, delayed by the given time.
- * @tags temporal
+ * @tags temporal, functional
  * @name off
  * @memberof Pattern.prototype
  * @param {Pattern | number} time offset time
@@ -643,7 +633,7 @@ export const press = register('press', function (pat) {
 
 /**
  * Silences a pattern.
- * @tags temporal
+ * @tags pattern
  * @returns {Pattern}
  * @example
  * stack(
@@ -702,7 +692,7 @@ export const applyN = register('applyN', function (n, func, p) {
 
 /**
  * The plyWith function repeats each event the given number of times, applying the given function to each event.\n
- * @tags temporal
+ * @tags temporal, functional
  * @name plyWith
  * @synonyms plywith
  * @param {number} factor how many times to repeat
@@ -724,7 +714,7 @@ export const plyWith = register(['plyWith', 'plywith'], function (factor, func, 
 /**
  * The plyForEach function repeats each event the given number of times, applying the given function to each event.
  * This version of ply uses the iteration index as an argument to the function, similar to echoWith.
- * @tags temporal
+ * @tags temporal, functional
  * @name plyForEach
  * @synonyms plyforeach
  * @param {number} factor how many times to repeat
@@ -743,16 +733,6 @@ export const plyForEach = register(['plyForEach', 'plyforeach'], function (facto
   return result;
 });
 
-/**
- * Divides a pattern into a given number of subdivisions, plays the subdivisions in order, but increments the starting subdivision each cycle. The pattern wraps to the first subdivision after the last subdivision is played.
- * @tags temporal
- * @name iter
- * @memberof Pattern.prototype
- * @returns {Pattern}
- * @example
- * note("0 1 2 3".scale('A minor')).iter(4)
- */
-
 const _iter = function (times, pat, back = false) {
   times = Fraction(times);
   return slowcat(
@@ -762,6 +742,15 @@ const _iter = function (times, pat, back = false) {
   );
 };
 
+/**
+ * Divides a pattern into a given number of subdivisions, plays the subdivisions in order, but increments the starting subdivision each cycle. The pattern wraps to the first subdivision after the last subdivision is played.
+ * @tags temporal
+ * @name iter
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * note("0 1 2 3".scale('A minor')).iter(4)
+ */
 export const iter = register(
   'iter',
   function (times, pat) {
@@ -771,7 +760,7 @@ export const iter = register(
 );
 
 /**
- * Like `iter`, but plays the subdivisions in reverse order. Known as iter' in tidalcycles
+ * Like `iter`, but plays the subdivisions in reverse order. Known as `iter'` in tidalcycles
  * @tags temporal
  * @name iterBack
  * @synonyms iterback
@@ -848,7 +837,7 @@ export const { chunk, slowchunk, slowChunk } = register(
 );
 
 /**
- * Like `chunk`, but cycles through the parts in reverse order. Known as chunk' in tidalcycles
+ * Like `chunk`, but cycles through the parts in reverse order. Known as `chunk'` in tidalcycles
  * @tags temporal
  * @name chunkBack
  * @synonyms chunkback
@@ -889,7 +878,7 @@ export const { fastchunk, fastChunk } = register(
 
 /**
  * Like `chunk`, but the function is applied to a looped subcycle of the source pattern.
- * @tags temporal
+ * @tags temporal, functional
  * @name chunkInto
  * @synonyms chunkinto
  * @memberof Pattern.prototype
@@ -903,7 +892,7 @@ export const { chunkinto, chunkInto } = register(['chunkinto', 'chunkInto'], fun
 
 /**
  * Like `chunkInto`, but moves backwards through the chunks.
- * @tags temporal
+ * @tags temporal, functional
  * @name chunkBackInto
  * @synonyms chunkbackinto
  * @memberof Pattern.prototype
@@ -1030,8 +1019,7 @@ const __beat = (join) => (t, div, pat) => {
  * s("sd").beat("4,12", 16)
  * @example
  * s("sd").beat("0,3,6", 8)
- * //same as
- * s("sd - - sd - - sd -")
+ * // same as s("sd - - sd - - sd -")
  */
 export const { beat } = register(
   ['beat'],
@@ -1168,7 +1156,7 @@ Pattern.prototype.collect = function () {
 
 /**
  * Selects indices in in stacked notes.
- * @tags temporal
+ * @tags temporal, functional
  * @name arpWith
  * @memberof Pattern.prototype
  * @example

@@ -6,7 +6,11 @@ import presetsOrc from './presets.orc?raw';
 
 let csoundLoader, _csound;
 
-// initializes csound + can be used to reevaluate given instrument code
+/** Initializes Csound, and can be used to reevaluate given instrument code.
+ * @name loadCSound
+ * @param {string} code
+ * @tags csound
+ */
 export async function loadCSound(code = '') {
   await init();
   if (code) {
@@ -19,6 +23,12 @@ export async function loadCSound(code = '') {
 export const loadcsound = loadCSound;
 export const loadCsound = loadCSound;
 
+/** Use a Csound instrument as the sound source.
+ * @name csound
+ * @tags csound
+ * @example
+ * note("c a f e").csound("myInstr")
+ */
 export const csound = register('csound', (instrument, pat) => {
   instrument = instrument || 'triangle';
   init(); // not async to support csound inside other patterns + to be able to call pattern methods after it
@@ -108,6 +118,12 @@ async function init() {
 }
 
 let orcCache = {};
+
+/** Load a Csound orchestra (instrument definition).  Use with `await`.
+ * @name loadOrc
+ * @tags csound
+ * @param {string} url path to orchestra file
+ */
 export async function loadOrc(url) {
   await init();
   if (typeof url !== 'string') {
@@ -127,18 +143,17 @@ export async function loadOrc(url) {
 
 /**
  * Sends notes to Csound for rendering with MIDI semantics. The hap value is
- * translated to these Csound pfields:
- *
- *  p1 -- Csound instrument either as a number (1-based, can be a fraction),
+ * translated to these Csound score parameter fields:
+ * - p1 : Csound instrument either as a number (1-based, can be a fraction),
  *        or as a string name.
- *  p2 -- time in beats (usually seconds) from start of performance.
- *  p3 -- duration in beats (usually seconds).
- *  p4 -- MIDI key number (as a real number, not an integer but in [0, 127].
- *  p5 -- MIDI velocity (as a real number, not an integer but in [0, 127].
- *  p6 -- Strudel controls, as a string.
- *
- * @tags external_io
+ * - p2 : time in beats (usually seconds) from start of performance.
+ * - p3 : duration in beats (usually seconds).
+ * - p4 : MIDI key number (as a real number, not an integer but in [0, 127].
+ * - p5 : MIDI velocity (as a real number, not an integer but in [0, 127].
+ * - p6 : Strudel controls, as a string.
+ * @tags external_io, midi
  */
+// TODO: add example
 export const csoundm = register('csoundm', (instrument, pat) => {
   let p1 = instrument;
   if (typeof instrument === 'string') {
@@ -151,7 +166,7 @@ export const csoundm = register('csoundm', (instrument, pat) => {
       return;
     }
     if (typeof hap.value !== 'object') {
-      throw new Error('csound only support objects as hap values');
+      throw new Error('csoundm only supports objects as hap values');
     }
     const currentTime = getAudioContext().currentTime;
     // Time in seconds counting from now.

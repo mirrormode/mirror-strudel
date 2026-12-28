@@ -28,7 +28,7 @@ export function getTime() {
  * define how the cycle time should be computed
  * @global
  * @param {function():number} func
- * @tags internals
+ * @tags internals, functional
  */
 export function setTime(func) {
   time = func;
@@ -52,6 +52,7 @@ export function getClockTime() {
 /**
  * define how the clock time should be computed
  * @global
+ * @tags internals, functional
  * @param {function():number} func
  */
 export function setClockTime(func) {
@@ -61,7 +62,7 @@ export function setClockTime(func) {
 /**
  * define how Cycles per seconds are computed
  * @global
- * @tags internals
+ * @tags internals, functional
  * @param {function():number} func
  */
 export function setCpsFunc(func) {
@@ -81,6 +82,7 @@ export function getCps() {
 
 /**
  * Set the currently running pattern
+ * @tags internals
  * @param {Pattern} pat
  */
 export function setPattern(pat) {
@@ -89,6 +91,7 @@ export function setPattern(pat) {
 
 /**
  * Get the currently running pattern
+ * @tags internals
  * @returns {Pattern}
  */
 export function getPattern() {
@@ -97,6 +100,7 @@ export function getPattern() {
 
 /**
  * Set the function that applies a function for a given time and cps
+ * @tags internals
  * @param {function(Pattern,number,number)} func
  */
 export function setScheduleFunc(func) {
@@ -105,6 +109,7 @@ export function setScheduleFunc(func) {
 
 /**
  * Gets the function that applies a function for a given time and cps
+ * @tags internals
  * @returns {function(Pattern,number,number)} taking a Pattern, the current time and cps as inputs
  */
 export function getScheduleFunc() {
@@ -113,6 +118,7 @@ export function getScheduleFunc() {
 
 /**
  * start/stop the scheduler
+ * @tags internals
  * @param {boolean | undefined} val
  */
 export function setIsStarted(val) {
@@ -122,6 +128,7 @@ export function setIsStarted(val) {
 /**
  * Has the scheduler started?
 In the repl, this returns true only after the full pattern code has successfully executed without errors, including any prebake files, or if the scheduler was already running from a previous pattern update.
+ * @tags internals
  * @returns {boolean}
  */
 export function getIsStarted() {

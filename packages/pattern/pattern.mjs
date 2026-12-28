@@ -38,7 +38,7 @@ export function isPattern(thing) {
 export class Pattern {
   /**
    * Create a pattern. As an end user, you will most likely not create a Pattern directly.
-   *
+   * @tags functional
    * @param {Function} query - The function that maps a `State` to an array of `Hap`.
    * @param {number | undefined} [steps=undefined]
    * @noAutocomplete
@@ -436,7 +436,7 @@ export class Pattern {
   /**
    * Returns a new pattern, where the given function is applied to the query
    * timespan before passing it to the original pattern.
-   * @tags internals
+   * @tags internals, functional
    * @param {function(TimeSpan):TimeSpan} func the function to apply
    * @returns {Pattern}
    * @noAutocomplete
@@ -459,7 +459,7 @@ export class Pattern {
   /**
    * As with `withQuerySpan`, but the function is applied to both the
    * begin and end time of the query timespan.
-   * @tags internals
+   * @tags internals, functional
    * @param {Function} func the function to apply
    * @returns {Pattern}
    * @noAutocomplete
@@ -472,7 +472,7 @@ export class Pattern {
    * Similar to {@link Pattern#withQuerySpan}, but the function is applied to the timespans
    * of all {@link Hap}s returned by pattern queries (both `part` timespans, and where
    * present, `whole` timespans).
-   * @tags internals
+   * @tags internals, functional
    * @param {function(TimeSpan):TimeSpan} func
    * @returns {Pattern}
    * @noAutocomplete
@@ -484,7 +484,7 @@ export class Pattern {
   /**
    * As with {@link Pattern#withHapSpan}, but the function is applied to both the
    * begin and end time of the {@link Hap} timespans.
-   * @tags internals
+   * @tags internals, functional
    * @param {function(TimeSpan):TimeSpan} func the function to apply
    * @returns {Pattern}
    * @noAutocomplete
@@ -497,7 +497,7 @@ export class Pattern {
    * Returns a new pattern with the given function applied to the list of {@link Hap}s returned by every query.
    *
    * As an end user, you will most likely not need to use this; look at {@link Pattern#withContext}, {@link Pattern#withHapSpan}, etc. instead.
-   * @tags internals
+   * @tags internals, functional
    * @param {Function} func
    * @returns {Pattern}
    * @noAutocomplete
@@ -525,7 +525,7 @@ export class Pattern {
    * As with {@link Pattern#withHaps}, but applies the function to every {@link Hap}, rather than every list of haps.
    *
    * As an end user, you will most likely not need to use this; look at {@link Pattern#withContext}, {@link Pattern#withHapSpan}, etc. instead.
-   * @tags internals
+   * @tags internals, functional
    * @param {Function} func
    * @returns {Pattern}
    * @noAutocomplete
@@ -558,7 +558,7 @@ export class Pattern {
 
   /**
    * Returns a new pattern with the given function applied to the context field of every {@link Hap}.
-   * @tags internals
+   * @tags internals, functional
    * @param {Function} func
    * @returns {Pattern}
    * @noAutocomplete
@@ -609,7 +609,7 @@ export class Pattern {
 
   /**
    * Returns a new Pattern, which only returns {@link Hap}s that meet the given test.
-   * @tags internals
+   * @tags internals, functional
    * @param {function(Hap):boolean} hap_test - a function which returns false for {@link Hap}s to be removed from the pattern
    * @returns {Pattern}
    * @example
@@ -622,7 +622,7 @@ export class Pattern {
   /**
    * As with {@link Pattern#filterHaps}, but the function is applied to values
    * inside haps.
-   * @tags internals
+   * @tags internals, functional
    * @param {Function} value_test
    * @returns {Pattern}
    * @example
@@ -809,6 +809,7 @@ export class Pattern {
 
   /**
    * Attaches a function that is called for each hap onset.
+   * @tags internals, functional
    * @param {Function} onSchedule
    * @param {boolean} [dominant]
    * @name onSchedule

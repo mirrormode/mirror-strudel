@@ -136,19 +136,32 @@ export function repl({
   const start = () => scheduler.start();
   const pause = () => scheduler.pause();
   const toggle = () => scheduler.toggle();
+  
+  /**
+   * Changes the global tempo to the given cycles per second.
+   * Note: Accepts only a number (not a pattern)!
+   * @name setCps
+   * @tags temporal
+   * @synonyms setcps
+   * @param {number} cps cycles per second
+   * @returns {pattern} silence
+   * @example
+   * setcps(140/4/60) // =140 bpm in 4/4
+   * $: s("bd*4,[- sd]*2").bank('tr707')
+   */
   const setCps = (cps) => {
     scheduler.setCps(unpure(cps));
     return silence;
   };
 
   /**
-   * Changes the global tempo to the given cycles per minute
-   *
-   * @name setcpm
+   * Changes the global tempo to the given cycles per minute.
+   * Note: Accepts only a number (not a pattern)!
+   * @name setCpm
    * @tags temporal
-   * @alias setCpm
+   * @synonyms setcpm
    * @param {number} cpm cycles per minute
-   * @returns {pattern}
+   * @returns {pattern} silence
    * @example
    * setcpm(140/4) // =140 bpm in 4/4
    * $: s("bd*4,[- sd]*2").bank('tr707')
@@ -180,12 +193,13 @@ export function repl({
    * ```
    * @param {function(Pattern):Pattern} transform
    * @returns {Pattern}
-   * @tags combiners
+   * @tags combiners, functional
    */
   const all = function (transform) {
     allTransforms.push(transform);
     return silence;
   };
+
   /** Applies a function to each of the running patterns separately. This is intended for future use with upcoming 'stepwise' features. See `all` for a version that applies the function to all the patterns stacked together into a single pattern.
    *
    * **Note:** Patterns must be labeled (e.g. with `$:`) to be picked up by `each`. An unlabeled
@@ -196,7 +210,7 @@ export function repl({
    * $: sound("hh*8")
    * each(fast("<2 3>"))
    * ```
-   * @tags combiners
+   * @tags combiners, functional
    * @param {function(Pattern):Pattern} transform
    * @returns {pattern}
    */

@@ -1,5 +1,5 @@
 /*
-xen.mjs - <short description TODO>
+xen.mjs - for tunings other than 12-tone equal temperament (xenharmonic)
 Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/xen/xen.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
@@ -9,6 +9,7 @@ import Tune from './tunejs.js';
 
 /**
  * returns a list of frequency ratios for given edo scale
+ * @tags tonal, xen, pitch, edo
  * @param {string} name
  * @returns {number[]}
  * @global
@@ -73,7 +74,7 @@ const trimFreq = (freq) => parseFloat(freq.toPrecision(10));
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @param {(string | number[] )} scaleNameOrRatios
- * @tags tonal
+ * @tags tonal, xen, pitch, edo
  * @example
  * // A minor triad in 31edo:
  * i("0 8 18").xen("31edo").piano()
@@ -86,24 +87,22 @@ const trimFreq = (freq) => parseFloat(freq.toPrecision(10));
  *   Math.pow(2, 18/31),
  * ]).piano()
  * @example
- * // However, with the above you won't get highlighting of the scale indices,
- * // instead you could do something like:
+ * // However, with the above you won't get highlighting of
+ * // the scale indices; instead you could do something like:
  * i("[<2 ->, 0 1 <- 2> 3]*2").xen([
- *   "1:1", // tonic
- *   "5:4", // Major 3rd
+ *   "1:1",       // tonic
+ *   "5:4",       // Major 3rd
  *   "[3:2 4:3]", // Perfect 5th, 4th
- *   "5:3" // Major 6th
+ *   "5:3"        // Major 6th
  * ]).s("tri")
  * @example
- * // xen also supports all scale names that
- * // tune does:
+ * // xen also supports all scale names that tune does:
  * i("0 1 2 3 4 5").xen("hexany15")
  * // equiv to:
  * // "0 1 2 3 4 5".tune("hexany15").mul("220").freq()
  * @example
  * i("0 1 2 3 4 5 6 7").xen("<5edo 10edo 15edo hexany15>")
  */
-
 export const xen = register(
   'xen',
   function (scaleNameOrRatios, pat) {
@@ -204,16 +203,15 @@ export const xen = register(
  * Because `xen` defaults to `220Hz`, so will `withBase`.
  * but you can specify a different original base with the standard optional array syntax '`:`'
  * @name withBase
+ * @tags tonal, pitch, xen
  * @param {number} base
  * @param {number} [originalBase]
- * @tags tonal
  * @memberof Pattern.prototype
  * @example
  * i("[0 1 2 3] [3 4] [4 3 2 1]").xen("hexany23").withBase("<220 [300 200]>")
  * @example
  * mini([1 / 1, 16 / 15, 9 / 8, 6 / 5, 5 / 4].join(' ')).withBase("220:1")
  * // mini([1 / 1, 16 / 15, 9 / 8, 6 / 5, 5 / 4].join(' ')).mul(220).freq()
- *
  * @returns {Pattern}
  */
 export const withBase = register('withBase', (b, pat) => {
@@ -241,26 +239,23 @@ export const withBase = register('withBase', (b, pat) => {
 
 /**
  * Frequency transpose. Assumes pattern either has `freq` set, or has values that can be interpreted as frequencies
- * amt has optional `edoSize` param, defaults to 12.
- * If haps have edoSize param set, such as from the output of `xen("31edo")`,
+ * `amt` has optional `edoSize` param, defaults to 12.
+ * If haps have `edoSize` set, such as from the output of `xen("31edo")`,
  * `ftrans` will fallback to that instead of 12 as the default.
- *
- * Transposes the frequency by `amt` edoSteps
  * @name ftranspose
  * @synonyms ftrans, fTrans, ftranspose, fTranspose
- * @tags tonal
+ * @tags tonal, pitch
  * @param {number} amt
  * @param {number} edoSize (optional)
  * @memberof Pattern.prototype
  * @returns {Pattern}
- *
  * @example
  * i("0 1 2").xen("12edo").ftrans("7")
  * // n("0 1 2").scale("A:chromatic").trans("7")
  * @example
  * i("0 8 18").xen("31edo").ftrans("<8 -8>")
  * @example
- * // to transpose by steps of an edo, use "step:edo" :
+ * // to transpose by steps of an edo, use "step:edo"
  * i("0 7 8 18").xen("31edo").ftrans("<0 1:31 1:12>")
  * @example
  * // it can also work with frequency values directly

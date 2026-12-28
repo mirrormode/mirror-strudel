@@ -1,5 +1,5 @@
 /*
-tune.mjs - <short description TODO>
+tune.mjs - for tunings other than 12-tone equal temperament
 Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/xen/tune.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
@@ -12,12 +12,13 @@ import { register } from '@strudel/core';
  *
  * Assumes pattern contains numerical scale degrees on the `i` control (see examples below). Accepts a scale name or list of frequencies (see all available names at the link on the reference). Returns a new pattern with all values mapped to a frequency ratio. Similar to `xen`.
  * @name tune
+ * @tags tonal, xen, pitch
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @param {(string | number[] )} scale
  * @deprecated
  * @example
- * i("0 1 2 3 4 5").tune("hexany15").mul("220").freq()
+ * i("0 1 2 3 4 5 6").tune("hexany13").mul("220").freq()
  * @example
  * // You can set your root to be a
  * // particular note with getFreq:
@@ -35,10 +36,7 @@ import { register } from '@strudel/core';
  *   469.00678383895,
  *   523.2511306012
  * ]).mul(220).freq();
- *
- * @tags tonal
  */
-
 // Tune.scale seems to be in ratio format
 export const tune = register('tune', (scale, pat) => {
   const tune = new Tune();

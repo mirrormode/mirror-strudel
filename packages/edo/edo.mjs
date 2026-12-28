@@ -16,27 +16,26 @@ const pitchesCache = new Map();
  *
  * An EDO scale definition looks like this:
  *
- * e.g. C:LLsLLLs:2:1 <- this is the C major scale, 12 EDO
+ * - `C:LLsLLLs:2:1` -- this is the C major scale, 12 EDO
+ * - `C:LLsLLL:3:1` -- this is the Gorgo 6 note scale, 16 EDO
  *
- * e.g. C:LLsLLL:3:1 <- this is the Gorgo 6 note scale, 16 EDO
- *
- * An EDO scale, e.g. C:LLsLLLs:2:1, consists of a root note (e.g. C)
- * followed by semicolon (':')
- * and then a [Large/small step notation sequence](https://en.xen.wiki/w/MOS_scale)
- * (e.g. LLsLLLs)
- * followed by semicolon, then the large step size (e.g. 2)
- * followed by semicolon, then the small step size (e.g. 1).
+ * The definition consists of four parameters, separated by colons (`:`).  These are:  
+ * - a root note (e.g. `C` or `f#4`);
+ * - a [Large/small step notation sequence](https://en.xen.wiki/w/MOS_scale)
+ * (e.g. `LLsLLLs`);
+ * - the large step size (e.g. `2`);
+ * - the small step size (e.g. `1`).
  *
  * The number of divisions of the octave is calculated as the sum
  * of the steps in the EDO scale definition.
  *
- * e.g. C:LLsLLLs:2:1 is 2+2+1+2+2+2+1 = 12 EDO, 7 note scale
- *
- * e.g. C:LLsLLL:3:1 is 3+3+1+3+3+3 = 16 EDO, 6 note scale
+ * - `C:LLsLLLs:2:1` is 2+2+1+2+2+2+1 = 12 EDO, 7 note scale
+ * - `C:LLsLLL:3:1` is 3+3+1+3+3+3 = 16 EDO, 6 note scale
  *
  * The root note defaults to octave 3, if no octave number is given.
  *
  * @name edoScale
+ * @tags xen, tonal, pitch
  * @param {string} scale Definition of EDO scale.
  * @returns {Pattern}
  * @example

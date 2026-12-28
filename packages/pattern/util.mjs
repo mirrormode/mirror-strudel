@@ -1,5 +1,5 @@
 /*
-util.mjs - <short description TODO>
+util.mjs - various utility functions
 Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/util.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
@@ -72,7 +72,8 @@ export const getEventOffsetMs = (targetTimeSeconds, currentTimeSeconds) => {
 
 const pcs = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 /**
- * converts midi values into notes
+ * converts a midi note number into a named note
+ * @tags math, pitch
  * @param {number} n
  * @deprecated only used in workshop (first-notes)
  * @noAutocomplete
@@ -129,10 +130,10 @@ export const getPlayableNoteValue = (hap) => {
  * `getFreq('c3')`
  *
  * Given a midi note number, returns the frequency of that midi note
- * `getFreq('c3')`
+ * `getFreq('60')`
  *
  * @name getFrequency
- * @tags pitch
+ * @tags pitch, math
  * @synonyms getFreq
  * @param {Hap | note | number} hap input
  * @returns {number}
@@ -193,6 +194,7 @@ export function curry(func, arity = func.length) {
 
 /**
  * parses a number. supports midi notes as strings
+ * @tags internals
  * @param {number | string} numOrString
  * @returns {number}
  */
@@ -209,6 +211,7 @@ export function parseNumeral(numOrString) {
 
 /**
  * map over the arguments of a function
+ * @tags functional
  * @param {Function} fn
  * @param {Function} mapFn
  * @returns {Function}
@@ -218,6 +221,7 @@ export function mapArgs(fn, mapFn) {
 }
 
 /** converts the arguments of a function into numbers
+ * @tags functional
  * @param {Function} fn
  * @returns {Function}
  */
@@ -243,41 +247,11 @@ export const pairs = function (xs) {
 export const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
 
 /* solmization, not used yet */
-const solfeggio = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si']; /*solffegio notes*/
-const indian = [
-  'Sa',
-  'Re',
-  'Ga',
-  'Ma',
-  'Pa',
-  'Dha',
-  'Ni',
-]; /*indian musical notes,  seems like they do not use flats or sharps*/
+const solfeggio = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si']; /*solfeggio notes*/
+const indian = ['Sa', 'Re', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni' ]; /*indian musical notes,  seems like they do not use flats or sharps*/
 const german = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Hb', 'H']; /*german & dutch musical notes*/
-const byzantine = [
-  'Ni',
-  'Pab',
-  'Pa',
-  'Voub',
-  'Vou',
-  'Ga',
-  'Dib',
-  'Di',
-  'Keb',
-  'Ke',
-  'Zob',
-  'Zo',
-]; /*byzantine musical notes*/
-const japanese = [
-  'I',
-  'Ro',
-  'Ha',
-  'Ni',
-  'Ho',
-  'He',
-  'To',
-]; /*traditional japanese musical notes, seems like they do not use falts or sharps*/
-
+const byzantine = ['Ni', 'Pab', 'Pa', 'Voub', 'Vou', 'Ga', 'Dib', 'Di', 'Keb', 'Ke', 'Zob', 'Zo']; /*byzantine musical notes*/
+const japanese = ['I', 'Ro', 'Ha', 'Ni', 'Ho', 'He', 'To']; /*traditional japanese musical notes, seems like they do not use flats or sharps*/
 const english = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
 export const sol2note = (n, notation = 'letters') => {
@@ -300,6 +274,7 @@ export const sol2note = (n, notation = 'letters') => {
 
 /**
  * Remove duplicates from list
+ * @tags internals
  * @template T
  * @param {T[]} a
  * @returns {T[]}
@@ -314,6 +289,7 @@ export function uniq(a) {
 /**
  * Remove duplicate primitives from list, sorting in the process. Mutates argument!
  * Use {@link uniqsortr} for objects instead.
+ * @tags internals
  * @template T
  * @param {T[]} a (only primitives)
  * @returns {T[]}
@@ -327,6 +303,7 @@ export function uniqsort(a) {
 /**
  * Remove duplicate objects from list, sorting in the process. Mutates argument!
  * Use {@link uniqsort} for primitives instead.
+ * @tags internals
  * @template T
  * @param {T[]} a (only objects)
  * @returns {T[]}
@@ -341,6 +318,7 @@ export function uniqsortr(a) {
 
 /**
  * maps over the entries of an object
+ * @tags internals
  * @param {object} obj
  * @param {Function} fn
  * @returns {object}
@@ -354,6 +332,7 @@ export function objectMap(obj, fn) {
 
 /**
  * converts the cycle into seconds
+ * @tags internals, math
  * @param {number} cycle
  * @param {number} cps
  * @returns {number} `cycle / cps`
@@ -423,6 +402,7 @@ export class ClockCollator {
 
 /**
  * The total time that strudel has been running
+ * @tags internals
  * @returns {number}
  */
 export function getPerformanceTimeSeconds() {
@@ -447,6 +427,7 @@ let keyState;
 
 /**
  * returns the all the keys currently being pressed or released
+ * @tags external_io
  * @returns {object | void}
  */
 export function getCurrentKeyboardState() {
@@ -491,6 +472,7 @@ export function getCurrentKeyboardState() {
 /**
  * Takes values -- typically derived from events, i.e. `hap`s -- and renders them
  * into a readable format
+ * @tags internals
  * @param {*} value
  * @param {boolean} [compact=false] creates a compacter version
  * @returns {boolean}

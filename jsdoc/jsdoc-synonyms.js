@@ -20,8 +20,11 @@ function defineTags(dictionary) {
   dictionary.defineTag('tags', {
     mustHaveValue: true,
     onTagged: function (doclet, tag) {
+      doclet.tags = [...tag.value.split(/[ ,]+/)];
       const packageName = getPackageName(doclet.meta.path);
-      doclet.tags = [...tag.value.split(/[ ,]+/), packageName];
+      if (!doclet.tags.includes(packageName)) {
+        doclet.tags.push(packageName);
+      }
     },
   });
 }

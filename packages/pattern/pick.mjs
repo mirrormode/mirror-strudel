@@ -36,7 +36,7 @@ export const pick = function (lookup, pat) {
   return __pick(lookup, pat);
 };
 
-/** * Picks patterns (or plain values) either from a list (by index) or a lookup table (by name).
+/** Picks patterns (or plain values) either from a list (by index) or a lookup table (by name).
  * Similar to `inhabit`, but maintains the structure of the original patterns.
  * The lookup can also be a pattern of objects, such as a pattern of controls, in which case each of its events is used as the lookup table.
  * @tags combiners
@@ -62,7 +62,7 @@ const __pick = register('pick', function (lookup, pat) {
   return _pick(lookup, pat, false).innerJoin();
 });
 
-/** * The same as `pick`, but if you pick a number greater than the size of the list,
+/** The same as `pick`, but if you pick a number greater than the size of the list,
  * it wraps around, rather than sticking at the maximum value.
  * For example, if you pick the fifth pattern of a list of three, you'll get the
  * second one.
@@ -77,7 +77,7 @@ export const pickmod = register('pickmod', function (lookup, pat) {
   return _pick(lookup, pat, true).innerJoin();
 });
 
-/** * pickF lets you use a pattern of numbers to pick which function to apply to another pattern.
+/** pickF lets you use a pattern of numbers to pick which function to apply to another pattern.
  * @tags combiners, functional
  * @param {Pattern} pat
  * @param {Pattern} lookup a pattern of indices or names
@@ -98,9 +98,9 @@ export const pickF = register('pickF', function (pickPattern, lookup, pat) {
   return pat.apply(pick(lookup, pickPattern));
 });
 
-/** * The same as `pickF`, but if you pick a number greater than the size of the functions list,
+/** The same as `pickF`, but if you pick a number greater than the size of the functions list,
  * it wraps around, rather than sticking at the maximum value.
- * @tags combiners
+ * @tags combiners, functional
  * @param {Pattern} pat
  * @param {Pattern} lookup a pattern of indices or names
  * @param {Function[] | object} lookup the array or lookup object of functions from which to pull
@@ -112,7 +112,7 @@ export const pickmodF = register('pickmodF', function (pickPattern, lookup, pat)
   return pat.apply(pickmod(lookup, pickPattern));
 });
 
-/** * Similar to `pick`, but it applies an outerJoin instead of an innerJoin.
+/** Similar to `pick`, but it applies an outerJoin instead of an innerJoin.
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
@@ -125,7 +125,7 @@ export const pickOut = register('pickOut', function (lookup, pat) {
   return _pick(lookup, pat, false).outerJoin();
 });
 
-/** * The same as `pickOut`, but if you pick a number greater than the size of the list,
+/** The same as `pickOut`, but if you pick a number greater than the size of the list,
  * it wraps around, rather than sticking at the maximum value.
  * @tags combiners
  * @param {Pattern} pat
@@ -137,7 +137,7 @@ export const pickmodOut = register('pickmodOut', function (lookup, pat) {
   return _pick(lookup, pat, true).outerJoin();
 });
 
-/** * Similar to `pick`, but the choosen pattern is restarted when its index is triggered.
+/** Similar to `pick`, but the choosen pattern is restarted when its index is triggered.
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
@@ -169,7 +169,7 @@ export const pickmodRestart = register('pickmodRestart', function (lookup, pat) 
   return _pick(lookup, pat, true).restartJoin();
 });
 
-/** * Similar to `pick`, but the choosen pattern is reset when its index is triggered.
+/** Similar to `pick`, but the choosen pattern is reset when its index is triggered.
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
@@ -181,7 +181,7 @@ export const pickReset = register('pickReset', function (lookup, pat) {
   return _pick(lookup, pat, false).resetJoin();
 });
 
-/** * The same as `pickReset`, but if you pick a number greater than the size of the list,
+/** The same as `pickReset`, but if you pick a number greater than the size of the list,
  * it wraps around, rather than sticking at the maximum value.
  * @tags combiners
  * @param {Pattern} pat
@@ -216,7 +216,7 @@ export const { inhabit, pickSqueeze } = register(['inhabit', 'pickSqueeze'], fun
   return _pick(lookup, pat, false).squeezeJoin();
 });
 
-/** * The same as `inhabit`, but if you pick a number greater than the size of the list,
+/** The same as `inhabit`, but if you pick a number greater than the size of the list,
  * it wraps around, rather than sticking at the maximum value.
  * For example, if you pick the fifth pattern of a list of three, you'll get the
  * second one.
@@ -228,7 +228,6 @@ export const { inhabit, pickSqueeze } = register(['inhabit', 'pickSqueeze'], fun
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
-
 export const { inhabitmod, pickmodSqueeze } = register(['inhabitmod', 'pickmodSqueeze'], function (lookup, pat) {
   return _pick(lookup, pat, true).squeezeJoin();
 });
@@ -243,7 +242,6 @@ export const { inhabitmod, pickmodSqueeze } = register(['inhabitmod', 'pickmodSq
  * @example
  * note(squeeze("<0@2 [1!2] 2>", ["g a", "f g f g" , "g a c d"]))
  */
-
 export const squeeze = (pat, xs) => {
   xs = xs.map(reify);
   if (xs.length == 0) {

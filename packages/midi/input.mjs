@@ -16,6 +16,7 @@ import { getDevice } from './util.mjs';
 export class MidiInput {
   /**
    * Constructs a new Midi input device
+   * @tags midi
    * @param {string | number} input MIDI device name or index defaulting to 0
    */
   constructor(input) {
@@ -32,6 +33,7 @@ export class MidiInput {
 
   /**
    * Implementation for the cc() factory function tied to this specific input.
+   * @tags midi
    * @param {number} cc MIDI CC number
    * @param {number | undefined} chan MIDI channel (1-16) or undefined for all channels
    * @returns {Pattern}
