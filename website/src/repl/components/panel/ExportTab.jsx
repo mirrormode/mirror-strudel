@@ -28,7 +28,7 @@ export default function ExportTab(Props) {
   const { handleExport } = Props;
 
   const { userPatterns } = useSettings();
-  const pattern = userPatterns[getActivePattern()]
+  const pattern = userPatterns[getActivePattern()];
   const label = formatPatternLabel({ pattern });
 
   const [downloadName, setDownloadName] = useState(label ?? '');
