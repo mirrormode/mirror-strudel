@@ -2229,14 +2229,14 @@ export const { delaytime, delayt, dt } = registerControl('delaytime', 'delayt', 
  * @name delaysync
  * @tags orbit, superdough
  * @param {number | Pattern} cycles delay length in cycles
- * @synonyms delays, ds
+ * @synonyms delays
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * s("bd bd").delay(.25).delaysync("<1 2 3 5>".div(8))
  *
  */
-export const { delaysync } = registerControl('delaysync', 'delays', 'ds');
+export const { delaysync } = registerControl('delaysync', 'delays');
 
 /**
  * Specifies whether delaytime is calculated relative to cps.
@@ -3189,10 +3189,11 @@ export let createParams = (...names) =>
  *
  * @name adsr
  * @tags envelope, amplitude
- * @param {number | Pattern} time attack time in seconds
- * @param {number | Pattern} time decay time in seconds
- * @param {number | Pattern} gain sustain level (0 to 1)
- * @param {number | Pattern} time release time in seconds
+ * @param {number[] | Pattern} adsr array of adsr values
+ * @param {number} adsr.attack attack time in seconds
+ * @param {number} adsr.decay decay time in seconds
+ * @param {number} adsr.sustain sustain level (0 to 1)
+ * @param {number} adsr.release release time in seconds
  * @memberof Pattern.prototype
  * @example
  * note("[c3 bb2 f3 eb3]*2").sound("sawtooth").lpf(600).adsr(".1:.1:.5:.2")
@@ -3202,19 +3203,55 @@ export const adsr = register('adsr', (adsr, pat) => {
   const [attack, decay, sustain, release] = adsr;
   return pat.set({ attack, decay, sustain, release });
 });
-export const ad = register('ad', (t, pat) => {
-  t = !Array.isArray(t) ? [t] : t;
-  const [attack, decay = attack] = t;
+/**
+ * AD envelope: Combination of Attack and Decay.
+ *
+ * @name ad
+ * @tags envelope, amplitude
+ * @param {number[] | Pattern} ad array of adsr values
+ * @param {number} ad.attack attack time in seconds
+ * @param {number} ad.decay decay time in seconds
+ * @memberof Pattern.prototype
+ * @example
+ * note("[c3 bb2 f3 eb3]*2").sound("sawtooth").lpf(600).ad(".1:.1")
+ */
+export const ad = register('ad', (ad, pat) => {
+  ad = !Array.isArray(ad) ? [ad] : ad;
+  const [attack, decay = attack] = ad;
   return pat.attack(attack).decay(decay);
 });
-export const ds = register('ds', (t, pat) => {
-  t = !Array.isArray(t) ? [t] : t;
-  const [decay, sustain = 0] = t;
+/**
+ * DS envelope: Combination of Decay and Sustain.
+ *
+ * @name ds
+ * @tags envelope, amplitude
+ * @param {number[] | Pattern} ds array of adsr values
+ * @param {number} ds.decay decay time in seconds
+ * @param {number} ds.sustain sustain level (0 to 1)
+ * @memberof Pattern.prototype
+ * @example
+ * note("[c3 bb2 f3 eb3]*2").sound("sawtooth").lpf(600).adsr(".1:.5")
+ */
+export const ds = register('ds', (ds, pat) => {
+  ds = !Array.isArray(ds) ? [ds] : ds;
+  const [decay, sustain = 0] = ds;
   return pat.set({ decay, sustain });
 });
-export const ar = register('ar', (t, pat) => {
-  t = !Array.isArray(t) ? [t] : t;
-  const [attack, release = attack] = t;
+/**
+ * AR envelope: Combination of Attack and Release.
+ *
+ * @name ar
+ * @tags envelope, amplitude
+ * @param {number[] | Pattern} ar array of adsr values
+ * @param {number} ar.attack attack time in seconds
+ * @param {number} ar.release release time in seconds
+ * @memberof Pattern.prototype
+ * @example
+ * note("[c3 bb2 f3 eb3]*2").sound("sawtooth").lpf(600).adsr(".1:.2")
+ */
+export const ar = register('ar', (ar, pat) => {
+  ar = !Array.isArray(ar) ? [ar] : ar;
+  const [attack, release = attack] = ar;
   return pat.set({ attack, release });
 });
 

@@ -768,6 +768,43 @@ exports[`runs examples > example "accelerate" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "ad" example index 0 1`] = `
+[
+  "[ 0/1 → 1/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 1/8 → 1/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 1/4 → 3/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 3/8 → 1/2 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 1/2 → 5/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 5/8 → 3/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 3/4 → 7/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 7/8 → 1/1 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 1/1 → 9/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 9/8 → 5/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 5/4 → 11/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 11/8 → 3/2 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 3/2 → 13/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 13/8 → 7/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 7/4 → 15/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 15/8 → 2/1 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 2/1 → 17/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 17/8 → 9/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 9/4 → 19/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 19/8 → 5/2 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 5/2 → 21/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 21/8 → 11/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 11/4 → 23/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 23/8 → 3/1 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 3/1 → 25/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 25/8 → 13/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 13/4 → 27/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 27/8 → 7/2 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 7/2 → 29/8 | note:c3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 29/8 → 15/4 | note:bb2 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 15/4 → 31/8 | note:f3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+  "[ 31/8 → 4/1 | note:eb3 s:sawtooth cutoff:600 attack:0.1 decay:0.1 ]",
+]
+`;
+
 exports[`runs examples > example "add" example index 0 1`] = `
 [
   "[ 0/1 → 1/3 | note:C3 ]",
@@ -1112,6 +1149,43 @@ exports[`runs examples > example "apply" example index 0 1`] = `
   "[ 3/1 → 4/1 | note:C3 ]",
   "[ 3/1 → 4/1 | note:Eb3 ]",
   "[ 3/1 → 4/1 | note:G3 ]",
+]
+`;
+
+exports[`runs examples > example "ar" example index 0 1`] = `
+[
+  "[ 0/1 → 1/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 1/8 → 1/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 1/4 → 3/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 3/8 → 1/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 1/2 → 5/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 5/8 → 3/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 3/4 → 7/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 7/8 → 1/1 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 1/1 → 9/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 9/8 → 5/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 5/4 → 11/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 11/8 → 3/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 3/2 → 13/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 13/8 → 7/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 7/4 → 15/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 15/8 → 2/1 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 2/1 → 17/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 17/8 → 9/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 9/4 → 19/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 19/8 → 5/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 5/2 → 21/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 21/8 → 11/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 11/4 → 23/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 23/8 → 3/1 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 3/1 → 25/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 25/8 → 13/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 13/4 → 27/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 27/8 → 7/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 7/2 → 29/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 29/8 → 15/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 15/4 → 31/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 31/8 → 4/1 | note:eb3 s:sawtooth cutoff:600 ]",
 ]
 `;
 
@@ -3869,6 +3943,43 @@ exports[`runs examples > example "dry" example index 0 1`] = `
   "[ 15/4 → 31/8 | n:0 s:superpiano room:0.7 dry:1 ]",
   "[ 15/4 → 31/8 | n:3 s:superpiano room:0.7 dry:1 ]",
   "[ 15/4 → 31/8 | n:7 s:superpiano room:0.7 dry:1 ]",
+]
+`;
+
+exports[`runs examples > example "ds" example index 0 1`] = `
+[
+  "[ 0/1 → 1/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 1/8 → 1/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 1/4 → 3/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 3/8 → 1/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 1/2 → 5/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 5/8 → 3/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 3/4 → 7/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 7/8 → 1/1 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 1/1 → 9/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 9/8 → 5/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 5/4 → 11/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 11/8 → 3/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 3/2 → 13/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 13/8 → 7/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 7/4 → 15/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 15/8 → 2/1 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 2/1 → 17/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 17/8 → 9/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 9/4 → 19/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 19/8 → 5/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 5/2 → 21/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 21/8 → 11/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 11/4 → 23/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 23/8 → 3/1 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 3/1 → 25/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 25/8 → 13/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 13/4 → 27/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 27/8 → 7/2 | note:eb3 s:sawtooth cutoff:600 ]",
+  "[ 7/2 → 29/8 | note:c3 s:sawtooth cutoff:600 ]",
+  "[ 29/8 → 15/4 | note:bb2 s:sawtooth cutoff:600 ]",
+  "[ 15/4 → 31/8 | note:f3 s:sawtooth cutoff:600 ]",
+  "[ 31/8 → 4/1 | note:eb3 s:sawtooth cutoff:600 ]",
 ]
 `;
 
