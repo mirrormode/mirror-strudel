@@ -7,7 +7,6 @@ This program is free software: you can redistribute it and/or modify it under th
 import { isFraction } from './fraction.mjs';
 import { Pattern } from './pattern.mjs';
 import { reify } from './atoms.mjs';
-import { sequence } from './composers.mjs';
 import { numeralArgs, _mod, curry } from './util.mjs';
 import { unionWithObj } from './value.mjs';
 
@@ -28,7 +27,7 @@ const ALIGNMENTS = {
     const otherPat = reify(other);
     return self.fmap((a) => otherPat.fmap((b) => func(a)(b))).squeezeJoin();
   },
-  squeezeOut(self, other, func) {
+  squeezeout(self, other, func) {
     const otherPat = reify(other);
     return otherPat.fmap((a) => self.fmap((b) => func(b)(a))).squeezeJoin();
   },
@@ -49,7 +48,7 @@ const ALIGNMENTS = {
 ALIGNMENTS.squeezein = ALIGNMENTS.squeeze;
 
 let DEFAULT_ALIGNMENT = 'in';
-const ALIGNMENT_KEYS = Object.keys(ALIGNMENTS).map((how) => how.toLowerCase());
+const ALIGNMENT_KEYS = Object.keys(ALIGNMENTS);
 
 /**
  * Sets the default method of combining events from two patterns (aka [alignment](https://strudel.cc/technical-manual/alignment/)) in Strudel.
@@ -345,6 +344,44 @@ const OPERATORS = {
   func: (a, b) => b(a),
 };
 
+/**
+ * @callback alignedFunction
+ * @param {string} name
+ * @param {Array} args
+ * @param {Pattern} self
+ * @param {string} alignment
+ * @returns {Pattern}
+ */
+
+/**
+ * Defines a function on the pattern prototype with multiple alignment behaviors.
+ *
+ * @param {string} name
+ * @param {alignedFunction} func
+ */
+export function defineAlignedFunction(name, func) {
+  Object.defineProperty(Pattern.prototype, name, {
+    configurable: true,
+    // a getter that returns a function, so 'self' can be
+    // accessed by closures that are methods of that function..
+    get: function () {
+      const self = this;
+
+      // Create a function object that calls the default behavior
+      const wrapper = function (...args) {
+        return func(name, args, self, DEFAULT_ALIGNMENT);
+      };
+      // Add methods to that function for each behavior
+      for (const alignment of ALIGNMENT_KEYS) {
+        wrapper[alignment] = function (...args) {
+          return func(`${name}.${alignment}`, args, self, alignment);
+        };
+      }
+      return wrapper;
+    },
+  });
+}
+
 const setupAlignments = () => {
   // generate a "matrix" of functions so each of the operators can be called
   // with any of the alignments, e.g. "0 1".add.mix("2 3 4")
@@ -355,41 +392,15 @@ const setupAlignments = () => {
       return this.fmap((x) => operatorFunc(x, value));
     };
 
-    // make patternified monster version
-    Object.defineProperty(Pattern.prototype, operator, {
-      // Set to configurable so we can update if the default alignment changes
-      configurable: true,
-      // a getter that returns a function, so 'pat' can be
-      // accessed by closures that are methods of that function..
-      get: function () {
-        const self = this;
-
-        // create a function object that calls the default behavior
-        //     note that wrapper[DEFAULT_ALIGNMENT] in the body of this function
-        //     is not yet defined at this time but its definition is added inside the loop below
-        // const wrapper = (other) => wrapper[DEFAULT_ALIGNMENT](other);
-        const wrapper = function (...args) {
-          checkArity(operator, args, 1);
-          return wrapper[DEFAULT_ALIGNMENT](args[0]);
-        };
-        // add methods to that function object for each behaviour
-        for (const [alignment, alignmentFunc] of Object.entries(ALIGNMENTS)) {
-          const alignmentName = alignment.toLowerCase();
-          wrapper[alignmentName] = function (...args) {
-            checkArity(`${operator}.${alignmentName}`, args, 1);
-
-            const other = args[0];
-            if (operator === 'keepif') {
-              // avoid union, as we want to throw away the value of 'b' completely
-              return alignmentFunc(self, other, (a) => (b) => operatorFunc(a, b)).removeUndefineds();
-            } else {
-              return alignmentFunc(self, other, (a) => (b) => _composeOp(a, b, operatorFunc));
-            }
-          };
-        }
-
-        return wrapper;
-      },
+    defineAlignedFunction(operator, (name, args, self, alignment) => {
+      checkArity(name, args, 1);
+      const other = args[0];
+      if (operator === 'keepif') {
+        // avoid union, as we want to throw away the value of 'b' completely
+        return ALIGNMENTS[alignment](self, other, (a) => (b) => operatorFunc(a, b)).removeUndefineds();
+      } else {
+        return ALIGNMENTS[alignment](self, other, (a) => (b) => _composeOp(a, b, operatorFunc));
+      }
     });
   }
 };

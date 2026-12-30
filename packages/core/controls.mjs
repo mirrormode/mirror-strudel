@@ -4,7 +4,19 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Pattern, pure, register, reify, logger, stack, slowcat, Fraction, sequence, lcm } from '@strudel/pattern';
+import {
+  Pattern,
+  pure,
+  register,
+  reify,
+  logger,
+  stack,
+  slowcat,
+  Fraction,
+  sequence,
+  lcm,
+  defineAlignedFunction,
+} from '@strudel/pattern';
 
 /**
  * Creates the implementation for control functions
@@ -12,7 +24,7 @@ import { Pattern, pure, register, reify, logger, stack, slowcat, Fraction, seque
  * The resulting function  either accepts {@link Pattern} as the first argument, or any value plus a {@link Pattern} as the second argument. Will return said pattern with controls added to the {@link Hap}s.
  *
  * @param {string | string[]} names
- * @returns {function(*,Pattern):Pattern}
+ * @returns {function(*,Pattern?,string?):Pattern}
  */
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -57,20 +69,23 @@ export function createParam(names) {
    *
    * @param {*} value
    * @param {Pattern} [pat] pattern
+   * @param {string} [alignment]
    * @returns {Pattern}
    */
-  const func = function (value, pat) {
+  const func = function (value, pat, alignment) {
     if (!pat) {
       return reify(value).withValue(withVal);
     }
     if (typeof value === 'undefined') {
       return pat.fmap(withVal);
     }
-    return pat.set(reify(value).withValue(withVal));
+    if (!alignment) {
+      // With no specified alignment, use the default alignment of set
+      return pat.set(reify(value).withValue(withVal));
+    }
+    return pat.set[alignment](reify(value).withValue(withVal));
   };
-  Pattern.prototype[name] = function (value) {
-    return func(value, this);
-  };
+  defineAlignedFunction(name, (_, args, self, alignment) => func(args[0], self, alignment));
   return func;
 }
 
@@ -106,7 +121,7 @@ export function registerControl(names, ...aliases) {
   aliases.forEach((alias) => {
     bag[alias] = bag[name];
     controlAlias.set(alias, name);
-    Pattern.prototype[alias] = Pattern.prototype[name];
+    defineAlignedFunction(alias, (_, args, self, alignment) => bag[name](args[0], self, alignment));
   });
   return bag;
 }
