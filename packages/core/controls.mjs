@@ -161,6 +161,8 @@ export function registerMultiControl(names, maxControls, ...aliases) {
  * @name s
  * @tags superdough, samples
  * @param {string | Pattern} sound The sound / pattern of sounds to pick
+ * @param {number} sound.n sound / sample index
+ * @param {number} sound.gain sound / sample gain
  * @synonyms sound
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -196,6 +198,7 @@ export const { wt, wavetablePosition } = registerControl('wt', 'wavetablePositio
  * @param {number | Pattern} amount between 0 and 1
  */
 export const { wtenv } = registerControl('wtenv');
+
 /**
  * Attack time of the wavetable oscillator's position envelope
  *
@@ -495,6 +498,7 @@ export const { warpsync } = registerControl('warpsync');
  * @returns {Pattern}
  */
 export const { source, src } = registerControl('source', 'src');
+
 /**
  * Selects the given index:
  *  - for samples, it picks the sample by index, with wrap around
@@ -509,7 +513,6 @@ export const { source, src } = registerControl('source', 'src');
  * @example
  * s("bd sd [~ bd] sd,hh*6").n("<0 1>")
  */
-// also see https://codeberg.org/uzu/strudel/pulls/63
 export const { n } = registerControl('n');
 
 /**
@@ -538,6 +541,8 @@ export const { i } = registerControl('i');
  *
  * @name note
  * @tags tonal
+ * @param {number | string | Pattern} note the note or midi number
+ * @param {number} note.n optional index
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -565,6 +570,7 @@ export const { note } = registerControl(['note', 'n']);
  *
  */
 export const { accelerate } = registerControl('accelerate');
+
 /**
  * Sets the velocity from 0 to 1. Is multiplied together with gain.
  *
@@ -579,6 +585,7 @@ export const { accelerate } = registerControl('accelerate');
  * .velocity(".4 1")
  */
 export const { velocity, vel } = registerControl('velocity', 'vel');
+
 /**
  * Controls the gain by an exponential amount.
  *
@@ -592,6 +599,7 @@ export const { velocity, vel } = registerControl('velocity', 'vel');
  *
  */
 export const { gain } = registerControl('gain');
+
 /**
  * Gain applied after all effects have been processed.
  *
@@ -605,6 +613,7 @@ export const { gain } = registerControl('gain');
  *
  */
 export const { postgain } = registerControl('postgain');
+
 /**
  * Like `gain`, but linear.
  *
@@ -631,7 +640,8 @@ export const { amp } = registerControl('amp');
  *
  * @name fmh
  * @tags fm, superdough
- * @param {number | Pattern} harmonicity
+ * @param {number | Pattern} harmonicity harmonicity ratio
+ * @param {number} harmonicity.brightness modulation index
  * @memberof Pattern.prototype
  * @example
  * note("c e g b g e")
@@ -654,6 +664,7 @@ export const { fmh, fmh1, fmh2, fmh3, fmh4, fmh5, fmh6, fmh7, fmh8 } = registerM
  * @name fm
  * @tags fm, superdough
  * @param {number | Pattern} brightness modulation index
+ * @param {number} brightness.harmonicity harmonicity ratio
  * @synonyms fmi
  * @memberof Pattern.prototype
  * @example
@@ -943,6 +954,7 @@ export const { attack, att } = registerControl('attack', 'att');
  *
  */
 export const { decay, dec } = registerControl('decay', 'dec');
+
 /**
  * Amplitude envelope sustain level: The level which is reached after attack / decay, being sustained until the offset.
  *
@@ -957,6 +969,7 @@ export const { decay, dec } = registerControl('decay', 'dec');
  *
  */
 export const { sustain, sus } = registerControl('sustain', 'sus');
+
 /**
  * Amplitude envelope release time: The time it takes after the offset to go from sustain level to zero.
  *
@@ -972,6 +985,7 @@ export const { sustain, sus } = registerControl('sustain', 'sus');
  */
 export const { release, rel } = registerControl('release', 'rel');
 export const { hold } = registerControl('hold');
+
 // TODO: in tidal, it seems to be normalized
 /**
  * Sets the center frequency of the **b**and-**p**ass **f**ilter. When using mininotation, you
@@ -980,6 +994,8 @@ export const { hold } = registerControl('hold');
  * @name bpf
  * @tags filter, superdough
  * @param {number | Pattern} frequency center frequency
+ * @param {number} frequency.q q-factor (resonance)
+ * @param {number} frequency.env modulation depth
  * @synonyms bandf, bp
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -988,6 +1004,7 @@ export const { hold } = registerControl('hold');
  *
  */
 export const { bandf, bpf, bp } = registerControl(['bandf', 'bandq', 'bpenv'], 'bpf', 'bp');
+
 // TODO: in tidal, it seems to be normalized
 /**
  * Sets the **b**and-**p**ass **q**-factor (resonance).
@@ -1002,9 +1019,8 @@ export const { bandf, bpf, bp } = registerControl(['bandf', 'bandq', 'bpenv'], '
  * s("bd sd [~ bd] sd").bpf(500).bpq("<0 1 2 3>")
  *
  */
-// currently an alias of 'bandq' https://codeberg.org/uzu/strudel/issues/496
-// ['bpq'],
 export const { bandq, bpq } = registerControl('bandq', 'bpq');
+
 /**
  * A pattern of numbers from 0 to 1. Skips the beginning of each sample, e.g. `0.25` to cut off the first quarter from each sample.
  *
@@ -1019,6 +1035,7 @@ export const { bandq, bpq } = registerControl('bandq', 'bpq');
  *
  */
 export const { begin } = registerControl('begin');
+
 /**
  * The same as .begin, but cuts off the end off each sample.
  *
@@ -1032,6 +1049,7 @@ export const { begin } = registerControl('begin');
  *
  */
 export const { end } = registerControl('end');
+
 /**
  * Loops the sample.
  * Note that the tempo of the loop is not synced with the cycle tempo.
@@ -1047,6 +1065,7 @@ export const { end } = registerControl('end');
  *
  */
 export const { loop } = registerControl('loop');
+
 /**
  * Begin to loop at a specific point in the sample (inbetween `begin` and `end`).
  * Note that the loop point must be inbetween `begin` and `end`, and before `loopEnd`!
@@ -1063,6 +1082,7 @@ export const { loop } = registerControl('loop');
  * .loopBegin("<0 .125 .25>")._scope()
  */
 export const { loopBegin, loopb } = registerControl('loopBegin', 'loopb');
+
 /**
  *
  * End the looping section at a specific point in the sample (inbetween `begin` and `end`).
@@ -1079,6 +1099,7 @@ export const { loopBegin, loopb } = registerControl('loopBegin', 'loopb');
  * .loopEnd("<1 .75 .5 .25>")._scope()
  */
 export const { loopEnd, loope } = registerControl('loopEnd', 'loope');
+
 /**
  * Bit crusher effect.
  *
@@ -1091,8 +1112,8 @@ export const { loopEnd, loope } = registerControl('loopEnd', 'loope');
  * s("<bd sd>,hh*3").fast(2).crush("<16 8 7 6 5 4 3 2>")
  *
  */
-// ['clhatdecay'],
 export const { crush } = registerControl('crush');
+
 /**
  * Fake-resampling for lowering the sample rate. Caution: This effect seems to only work in chromium based browsers
  *
@@ -1114,6 +1135,9 @@ export const { coarse } = registerControl('coarse');
  * @tags amplitude, lfo, superdough
  * @synonyms trem
  * @param {number | Pattern} speed modulation speed in HZ
+ * @param {number} speed.depth depth of amplitude modulation
+ * @param {number} speed.skew between 0 and 1, the shape of the waveform
+ * @param {number} speed.phase the offset in cycles of the modulation
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -1129,6 +1153,9 @@ export const { tremolo, trem } = registerControl(['tremolo', 'tremolodepth', 'tr
  * @tags amplitude, lfo, superdough
  * @synonyms tremsync
  * @param {number | Pattern} cycles modulation speed in cycles
+ * @param {number} cycles.depth depth of amplitude modulation
+ * @param {number} cycles.skew between 0 and 1, the shape of the waveform
+ * @param {number} cycles.phase the offset in cycles of the modulation
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -1198,6 +1225,7 @@ export const { tremolophase } = registerControl('tremolophase', 'tremphase');
  *
  */
 export const { tremoloshape } = registerControl('tremoloshape', 'tremshape');
+
 /**
  * Filter overdrive for supported filter types
  *
@@ -1364,6 +1392,8 @@ export const { channels, ch } = registerControl('channels', 'ch');
  * @name pw
  * @tags superdough
  * @param {number | Pattern} pulsewidth
+ * @param {number} pulsewidth.rate lfo rate
+ * @param {number} pulsewidth.sweep lfo sweep
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -1409,6 +1439,9 @@ export const { pwsweep } = registerControl('pwsweep', 'pws');
  * @tags superdough
  * @synonyms ph
  * @param {number | Pattern} speed speed of modulation
+ * @param {number} speed.depth number between 0 and 1
+ * @param {number} speed.center center frequency in HZ
+ * @param {number} speed.sweep most useful values are between 0 and 4000
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -1482,6 +1515,7 @@ export const { phaserdepth, phd, phasdp } = registerControl('phaserdepth', 'phd'
  * @returns {Pattern}
  */
 export const { channel } = registerControl('channel');
+
 /**
  * In the style of classic drum-machines, `cut` will stop a playing sample as soon as another samples with in same cutgroup is to be played. An example would be an open hi-hat followed by a closed one, essentially muting the open.
  *
@@ -1495,6 +1529,7 @@ export const { channel } = registerControl('channel');
  *
  */
 export const { cut } = registerControl('cut');
+
 /**
  * Similar to 'cut', but notes that begin at the same time don't cut eachother off.
  *
@@ -1504,7 +1539,8 @@ export const { cut } = registerControl('cut');
  * @example
  * chord("C G").voicing().s("piano").scut(1)
  */
-export const { scut, stackcut } = registerControl('scut', 'stackCut');
+export const { scut, stackcut } = registerControl('scut', 'stackcut');
+
 /**
  * Applies the cutoff frequency of the **l**ow-**p**ass **f**ilter.
  *
@@ -1513,6 +1549,8 @@ export const { scut, stackcut } = registerControl('scut', 'stackCut');
  * @name lpf
  * @tags filter, superdough
  * @param {number | Pattern} frequency audible between 0 and 20000
+ * @param {number} frequency.q q-factor (resonance)
+ * @param {number} frequency.env envelope modulation depth
  * @synonyms cutoff, ctf, lp
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -1540,6 +1578,7 @@ export const { cutoff, ctf, lpf, lp } = registerControl(['cutoff', 'resonance', 
  * .lpenv("<4 2 1 0 -1 -2 -4>/4")
  */
 export const { lpenv, lpe } = registerControl('lpenv', 'lpe');
+
 /**
  * Sets the highpass filter envelope modulation depth.
  * @name hpenv
@@ -1556,6 +1595,7 @@ export const { lpenv, lpe } = registerControl('lpenv', 'lpe');
  * .hpenv("<4 2 1 0 -1 -2 -4>/4")
  */
 export const { hpenv, hpe } = registerControl('hpenv', 'hpe');
+
 /**
  * Sets the bandpass filter envelope modulation depth.
  * @name bpenv
@@ -1572,6 +1612,7 @@ export const { hpenv, hpe } = registerControl('hpenv', 'hpe');
  * .bpenv("<4 2 1 0 -1 -2 -4>/4")
  */
 export const { bpenv, bpe } = registerControl('bpenv', 'bpe');
+
 /**
  * Sets the attack duration for the lowpass filter envelope.
  * @name lpattack
@@ -1588,6 +1629,7 @@ export const { bpenv, bpe } = registerControl('bpenv', 'bpe');
  * .lpenv(4)
  */
 export const { lpattack, lpa } = registerControl('lpattack', 'lpa');
+
 /**
  * Sets the attack duration for the highpass filter envelope.
  * @name hpattack
@@ -1604,6 +1646,7 @@ export const { lpattack, lpa } = registerControl('lpattack', 'lpa');
  * .hpenv(4)
  */
 export const { hpattack, hpa } = registerControl('hpattack', 'hpa');
+
 /**
  * Sets the attack duration for the bandpass filter envelope.
  * @name bpattack
@@ -1620,6 +1663,7 @@ export const { hpattack, hpa } = registerControl('hpattack', 'hpa');
  * .bpenv(4)
  */
 export const { bpattack, bpa } = registerControl('bpattack', 'bpa');
+
 /**
  * Sets the decay duration for the lowpass filter envelope.
  * @name lpdecay
@@ -1636,6 +1680,7 @@ export const { bpattack, bpa } = registerControl('bpattack', 'bpa');
  * .lpenv(4)
  */
 export const { lpdecay, lpd } = registerControl('lpdecay', 'lpd');
+
 /**
  * Sets the decay duration for the highpass filter envelope.
  * @name hpdecay
@@ -1653,6 +1698,7 @@ export const { lpdecay, lpd } = registerControl('lpdecay', 'lpd');
  * .hpenv(4)
  */
 export const { hpdecay, hpd } = registerControl('hpdecay', 'hpd');
+
 /**
  * Sets the decay duration for the bandpass filter envelope.
  * @name bpdecay
@@ -1670,6 +1716,7 @@ export const { hpdecay, hpd } = registerControl('hpdecay', 'hpd');
  * .bpenv(4)
  */
 export const { bpdecay, bpd } = registerControl('bpdecay', 'bpd');
+
 /**
  * Sets the sustain amplitude for the lowpass filter envelope.
  * @name lpsustain
@@ -1687,6 +1734,7 @@ export const { bpdecay, bpd } = registerControl('bpdecay', 'bpd');
  * .lpenv(4)
  */
 export const { lpsustain, lps } = registerControl('lpsustain', 'lps');
+
 /**
  * Sets the sustain amplitude for the highpass filter envelope.
  * @name hpsustain
@@ -1704,6 +1752,7 @@ export const { lpsustain, lps } = registerControl('lpsustain', 'lps');
  * .hpenv(4)
  */
 export const { hpsustain, hps } = registerControl('hpsustain', 'hps');
+
 /**
  * Sets the sustain amplitude for the bandpass filter envelope.
  * @name bpsustain
@@ -1721,6 +1770,7 @@ export const { hpsustain, hps } = registerControl('hpsustain', 'hps');
  * .bpenv(4)
  */
 export const { bpsustain, bps } = registerControl('bpsustain', 'bps');
+
 /**
  * Sets the release time for the lowpass filter envelope.
  * @name lprelease
@@ -1739,6 +1789,7 @@ export const { bpsustain, bps } = registerControl('bpsustain', 'bps');
  * .release(.5)
  */
 export const { lprelease, lpr } = registerControl('lprelease', 'lpr');
+
 /**
  * Sets the release time for the highpass filter envelope.
  * @name hprelease
@@ -1757,6 +1808,7 @@ export const { lprelease, lpr } = registerControl('lprelease', 'lpr');
  * .release(.5)
  */
 export const { hprelease, hpr } = registerControl('hprelease', 'hpr');
+
 /**
  * Sets the release time for the bandpass filter envelope.
  * @name bprelease
@@ -1775,6 +1827,7 @@ export const { hprelease, hpr } = registerControl('hprelease', 'hpr');
  * .release(.5)
  */
 export const { bprelease, bpr } = registerControl('bprelease', 'bpr');
+
 /**
  * Sets the filter type. The ladder filter is more aggressive. More types might be added in the future.
  * @name ftype
@@ -1805,6 +1858,7 @@ export const { ftype } = registerControl('ftype');
  * .lpenv(8).fanchor("<0 .5 1>")
  */
 export const { fanchor } = registerControl('fanchor');
+
 /**
  * Applies the cutoff frequency of the **h**igh-**p**ass **f**ilter.
  *
@@ -1813,6 +1867,8 @@ export const { fanchor } = registerControl('fanchor');
  * @name hpf
  * @tags filter, superdough
  * @param {number | Pattern} frequency audible between 0 and 20000
+ * @param {number} frequency.q q-factor (resonance)
+ * @param {number} frequency.env envelope modulation depth
  * @synonyms hp, hcutoff
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -1822,8 +1878,7 @@ export const { fanchor } = registerControl('fanchor');
  * s("bd sd [~ bd] sd,hh*8").hpf("<2000 2000:25>")
  *
  */
-// currently an alias of 'hcutoff' https://codeberg.org/uzu/strudel/issues/496
-// ['hpf'],
+export const { hcutoff, hpf, hp } = registerControl(['hcutoff', 'hresonance', 'hpenv'], 'hpf', 'hp');
 
 /**
  * Rate of the LFO for the lowpass filter
@@ -1957,7 +2012,6 @@ export const { bpdepth } = registerControl('bpdepth');
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).bpdepthfrequency("<200 500 100 0>")
  */
-
 export const { bpdepthfrequency, bpdepthfreq } = registerControl('bpdepthfrequency', 'bpdepthfreq');
 
 /**
@@ -2038,7 +2092,6 @@ export const { hpdepth } = registerControl('hpdepth');
  * @example
  * note("<c c c# c c c4>*16").s("sawtooth").lpf(600).hpdepthfrequency("<200 500 100 0>")
  */
-
 export const { hpdepthfrequency, hpdepthfreq } = registerControl('hpdepthfrequency', 'hpdepthfreq');
 
 /**
@@ -2080,7 +2133,8 @@ export const { hpskew } = registerControl('hpskew');
  * @name vib
  * @tags pitch, lfo, superdough
  * @synonyms vibrato, v
- * @param {number | Pattern} frequency of the vibrato in hertz
+ * @param {number | Pattern} frequency frequency of vibrato in HZ
+ * @param {number} frequency.mod depth of vibrato (in semitones)
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2094,6 +2148,7 @@ export const { hpskew } = registerControl('hpskew');
  * ._scope()
  */
 export const { vib, vibrato, v } = registerControl(['vib', 'vibmod'], 'vibrato', 'v');
+
 /**
  * Adds pink noise to the mix
  *
@@ -2106,13 +2161,15 @@ export const { vib, vibrato, v } = registerControl(['vib', 'vibmod'], 'vibrato',
  * sound("<white pink brown>/2")
  */
 export const { noise } = registerControl('noise');
+
 /**
  * Sets the vibrato depth in semitones. Only has an effect if `vibrato` | `vib` | `v` is is also set
  *
  * @name vibmod
  * @tags pitch, lfo, superdough
  * @synonyms vmod
- * @param {number | Pattern} depth of vibrato (in semitones)
+ * @param {number | Pattern} depth depth of vibrato (in semitones)
+ * @param {number} depth.frequency frequency of vibrato in HZ
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2126,7 +2183,7 @@ export const { noise } = registerControl('noise');
  * ._scope()
  */
 export const { vibmod, vmod } = registerControl(['vibmod', 'vib'], 'vmod');
-export const { hcutoff, hpf, hp } = registerControl(['hcutoff', 'hresonance', 'hpenv'], 'hpf', 'hp');
+
 /**
  * Controls the **h**igh-**p**ass **q**-value.
  *
@@ -2141,6 +2198,7 @@ export const { hcutoff, hpf, hp } = registerControl(['hcutoff', 'hresonance', 'h
  *
  */
 export const { hresonance, hpq } = registerControl('hresonance', 'hpq');
+
 /**
  * Controls the **l**ow-**p**ass **q**-value.
  *
@@ -2154,8 +2212,8 @@ export const { hresonance, hpq } = registerControl('hresonance', 'hpq');
  * s("bd sd [~ bd] sd,hh*8").lpf(2000).lpq("<0 10 20 30>")
  *
  */
-// currently an alias of 'resonance' https://codeberg.org/uzu/strudel/issues/496
 export const { resonance, lpq } = registerControl('resonance', 'lpq');
+
 /**
  * DJ filter, below 0.5 is low pass filter, above is high pass filter.
  *
@@ -2169,18 +2227,18 @@ export const { resonance, lpq } = registerControl('resonance', 'lpq');
  *
  */
 export const { djf } = registerControl('djf');
-// ['cutoffegint'],
-// TODO: does not seem to work
+
 /**
  * Sets the level of the delay signal.
  *
  * When using mininotation, you can also optionally add the 'delaytime' and 'delayfeedback' parameter,
  * separated by ':'.
  *
- *
  * @name delay
  * @tags orbit, superdough
  * @param {number | Pattern} level between 0 and 1
+ * @param {number} level.time delay time in seconds
+ * @param {number} level.feedback delay feedback between 0 and 1
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2190,6 +2248,7 @@ export const { djf } = registerControl('djf');
  *
  */
 export const { delay } = registerControl(['delay', 'delaytime', 'delayfeedback']);
+
 /**
  * Sets the level of the signal that is fed back into the delay.
  * Caution: Values >= 1 will result in a signal that gets louder and louder! Don't do it
@@ -2252,8 +2311,8 @@ export const { delaysync } = registerControl('delaysync', 'delays');
  *
  *
  */
-
 export const { lock } = registerControl('lock');
+
 /**
  * Set detune for stacked voices of supported oscillators.
  *
@@ -2268,6 +2327,7 @@ export const { lock } = registerControl('lock');
  *
  */
 export const { detune, det } = registerControl('detune', 'det');
+
 /**
  * Set number of stacked voices for supported oscillators.
  *
@@ -2295,6 +2355,7 @@ export const { unison } = registerControl('unison');
  *
  */
 export const { spread } = registerControl('spread');
+
 /**
  * Set dryness of reverb. See `room` and `size` for more information about reverb.
  *
@@ -2308,6 +2369,7 @@ export const { spread } = registerControl('spread');
  *
  */
 export const { dry } = registerControl('dry');
+
 /**
  * Used when using `begin`/`end` or `chop`/`striate` and friends, to change the fade out time of the 'grain' envelope.
  *
@@ -2323,6 +2385,7 @@ export const { dry } = registerControl('dry');
  */
 export const { fadeTime, fadeOutTime } = registerControl('fadeTime', 'fadeOutTime');
 export const { fadeInTime } = registerControl('fadeInTime');
+
 /**
  * Set frequency of sound.
  *
@@ -2338,7 +2401,7 @@ export const { fadeInTime } = registerControl('fadeInTime');
  *
  */
 export const { freq } = registerControl('freq');
-// pitch envelope
+
 /**
  * Attack time of pitch envelope.
  *
@@ -2367,8 +2430,10 @@ export const { pattack, patt } = registerControl('pattack', 'patt');
  *
  */
 export const { pdecay, pdec } = registerControl('pdecay', 'pdec');
+
 // TODO: how to use psustain?!
 export const { psustain, psus } = registerControl('psustain', 'psus');
+
 /**
  * Release time of pitch envelope
  *
@@ -2385,6 +2450,7 @@ export const { psustain, psus } = registerControl('psustain', 'psus');
  *
  */
 export const { prelease, prel } = registerControl('prelease', 'prel');
+
 /**
  * Amount of pitch envelope. Negative values will flip the envelope.
  * If you don't set other pitch envelope controls, `pattack:.2` will be the default.
@@ -2400,6 +2466,7 @@ export const { prelease, prel } = registerControl('prelease', 'prel');
  *
  */
 export const { penv } = registerControl('penv');
+
 /**
  * Curve of envelope. Defaults to linear. exponential is good for kicks
  *
@@ -2416,6 +2483,7 @@ export const { penv } = registerControl('penv');
  *
  */
 export const { pcurve } = registerControl('pcurve');
+
 /**
  * Sets the range anchor of the envelope:
  * - anchor 0: range = [note, note + penv]
@@ -2432,6 +2500,7 @@ export const { pcurve } = registerControl('pcurve');
  *
  */
 export const { panchor } = registerControl('panchor');
+
 // TODO: https://tidalcycles.org/docs/configuration/MIDIOSC/control-voltage/#gate
 export const { gate, gat } = registerControl('gate', 'gat');
 // ['hatgrain'],
@@ -2457,6 +2526,7 @@ export const { gate, gat } = registerControl('gate', 'gat');
  *
  */
 export const { leslie } = registerControl('leslie');
+
 /**
  * Rate of modulation / rotation for leslie effect
  *
@@ -2472,6 +2542,7 @@ export const { leslie } = registerControl('leslie');
  */
 // TODO: the rate seems to "lag" (in the example, 1 will be fast)
 export const { lrate } = registerControl('lrate');
+
 /**
  * Physical size of the cabinet in meters. Be careful, it might be slightly larger than your computer. Affects the Doppler amount (pitch warble)
  *
@@ -2486,6 +2557,7 @@ export const { lrate } = registerControl('lrate');
  *
  */
 export const { lsize } = registerControl('lsize');
+
 /**
  * Sets the displayed text for an event on the pianoroll
  *
@@ -2497,18 +2569,7 @@ export const { lsize } = registerControl('lsize');
  */
 export const { activeLabel } = registerControl('activeLabel');
 export const { label } = registerControl(['label', 'activeLabel']);
-// ['lfo'],
-// ['lfocutoffint'],
-// ['lfodelay'],
-// ['lfoint'],
-// ['lfopitchint'],
-// ['lfoshape'],
-// ['lfosync'],
-// ['lhitom'],
-// ['lkick'],
-// ['llotom'],
-// ['lophat'],
-// ['lsnare'],
+
 // TODO: what is this? not found in tidal doc
 export const { degree } = registerControl('degree');
 // TODO: what is this? not found in tidal doc
@@ -2539,8 +2600,6 @@ export const { nudge } = registerControl('nudge');
  */
 export const { octave, oct } = registerControl('octave', 'oct');
 
-// ['ophatdecay'],
-// TODO: example
 /**
  * An `orbit` is a global parameter context for patterns. Patterns with the same orbit will share the same global effects.
  *
@@ -2589,6 +2648,7 @@ export const { busgain, bgain } = registerControl('busgain', 'bgain');
 export const { overgain } = registerControl('overgain');
 // TODO: what is this? not found in tidal doc. Similar to above, but limited to 1
 export const { overshape } = registerControl('overshape');
+
 /**
  * Sets position in stereo.
  *
@@ -2604,6 +2664,7 @@ export const { overshape } = registerControl('overshape');
  *
  */
 export const { pan } = registerControl('pan');
+
 /**
  * Controls how much multichannel output is fanned out
  *
@@ -2617,6 +2678,7 @@ export const { pan } = registerControl('pan');
  *
  */
 export const { panspan } = registerControl('panspan');
+
 /**
  * Controls how much multichannel output is spread
  *
@@ -2632,10 +2694,6 @@ export const { panspan } = registerControl('panspan');
 export const { pansplay } = registerControl('pansplay');
 export const { panwidth } = registerControl('panwidth');
 export const { panorient } = registerControl('panorient');
-// ['pitch1'],
-// ['pitch2'],
-// ['pitch3'],
-// ['portamento'],
 
 // TODO: slide param for certain synths
 export const { slide } = registerControl('slide');
@@ -2656,6 +2714,7 @@ export const { voice } = registerControl('voice');
  * chord("<Am C D F Am E Am E>").voicing()
  **/
 export const { chord } = registerControl('chord');
+
 /**
  * Which dictionary to use for the voicings. This falls back to the default dictionary if not provided
  *
@@ -2674,6 +2733,7 @@ chord("<Am C D F Am E Am E>")
 .voicing().room(.5)
  **/
 export const { dictionary, dict } = registerControl('dictionary', 'dict');
+
 /** The top note to align the voicing to. Defaults to c5
  *
  * @name anchor
@@ -2687,6 +2747,7 @@ export const { dictionary, dict } = registerControl('dictionary', 'dict');
  * n("0 .. 7").anchor("<c4 g4 c5 g5>").scale("<C:major F:minor>")
  **/
 export const { anchor } = registerControl('anchor');
+
 /**
  * Sets how the voicing is offset from the anchored position
  *
@@ -2699,6 +2760,7 @@ export const { anchor } = registerControl('anchor');
  * chord("<Am C D F Am E Am E>").offset("<0 1 2 3 4 5>") // alter the voicing each time
  **/
 export const { offset } = registerControl('offset');
+
 /**
  * How many octaves are voicing steps spread apart, defaults to 1
  *
@@ -2711,6 +2773,7 @@ export const { offset } = registerControl('offset');
  * chord("<Am C D F Am E Am E>").octaves("<2 4>").voicing()
  **/
 export const { octaves } = registerControl('octaves');
+
 /**
  *  How the voicing is aligned to the anchor
  *   - `below`: top note <= anchor
@@ -2724,6 +2787,7 @@ export const { octaves } = registerControl('octaves');
  * @name mode
  * @tags tonal
  * @param {string | Pattern} modeName one of {below | above | duck | root | oldabove | oldroot}
+ * @param {string} modeName.anchor the note to align the voicing or scale to
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2740,6 +2804,7 @@ export const { mode } = registerControl(['mode', 'anchor']);
  * @name room
  * @tags orbit, superdough
  * @param {number | Pattern} level
+ * @param {number} level.size
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2749,6 +2814,7 @@ export const { mode } = registerControl(['mode', 'anchor']);
  *
  */
 export const { room } = registerControl(['room', 'size']);
+
 /**
  * Reverb lowpass starting frequency (in hertz).
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
@@ -2765,6 +2831,7 @@ export const { room } = registerControl(['room', 'size']);
  * s("bd sd [~ bd] sd").room(0.5).rlp(5000)
  */
 export const { roomlp, rlp } = registerControl('roomlp', 'rlp');
+
 /**
  * Reverb lowpass frequency at -60dB (in hertz).
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
@@ -2782,6 +2849,7 @@ export const { roomlp, rlp } = registerControl('roomlp', 'rlp');
  *
  */
 export const { roomdim, rdim } = registerControl('roomdim', 'rdim');
+
 /**
  * Reverb fade time (in seconds).
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
@@ -2799,11 +2867,13 @@ export const { roomdim, rdim } = registerControl('roomdim', 'rdim');
  *
  */
 export const { roomfade, rfade } = registerControl('roomfade', 'rfade');
+
 /**
  * Sets the sample to use as an impulse response for the reverb.
  * @name iresponse
  * @tags orbit, superdough
  * @param {string | Pattern} sample to use as an impulse response
+ * @param {number} sample.i selects the given degree
  * @synonyms ir
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -2841,9 +2911,13 @@ export const { irspeed } = registerControl('irspeed');
  *
  */
 export const { irbegin } = registerControl('irbegin');
+
 /**
  * Sets the room size of the reverb, see `room`.
  * When this property is changed, the reverb will be recaculated, so only change this sparsely..
+ *
+ * Note: roomsize applies to the orbit as a whole. If multiple patterns share the same orbit,
+ * they will also share the same roomsize.
  *
  * @name roomsize
  * @tags orbit, superdough
@@ -2857,14 +2931,8 @@ export const { irbegin } = registerControl('irbegin');
  * s("bd sd [~ bd] sd").room(.8).rsize(4)
  *
  */
-// TODO: find out why :
-// s("bd sd [~ bd] sd").room(.8).roomsize("<0 .2 .4 .6 .8 [1,0]>").osc()
-// .. does not work. Is it because room is only one effect?
 export const { roomsize, size, sz, rsize } = registerControl('roomsize', 'size', 'sz', 'rsize');
-// ['sagogo'],
-// ['sclap'],
-// ['sclaves'],
-// ['scrash'],
+
 /**
  * (Deprecated) Wave shaping distortion. WARNING: can suddenly get unpredictably loud.
  * Please use distort instead, which has a more predictable response curve
@@ -2874,6 +2942,7 @@ export const { roomsize, size, sz, rsize } = registerControl('roomsize', 'size',
  * @name shape
  * @tags distortion, superdough
  * @param {number | Pattern} distortion between 0 and 1
+ * @param {number} distortion.volume
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2881,6 +2950,7 @@ export const { roomsize, size, sz, rsize } = registerControl('roomsize', 'size',
  *
  */
 export const { shape } = registerControl(['shape', 'shapevol']);
+
 /**
  * Wave shaping distortion. CAUTION: it can get loud.
  * Second option in optional array syntax (ex: ".9:.5") applies a postgain to the output. Third option sets the waveshaping type.
@@ -2890,8 +2960,8 @@ export const { shape } = registerControl(['shape', 'shapevol']);
  * @tags distortion, superdough
  * @synonyms dist
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
- * @param {number | string | Pattern} type type of distortion to apply
+ * @param {number} distortion.volume linear postgain of the distortion
+ * @param {number | string} distortion.type type of distortion to apply
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2944,6 +3014,11 @@ export const { distorttype } = registerControl('distorttype', 'disttype');
  *
  * @name compressor
  * @tags superdough
+ * @param {number | Pattern} compressor
+ * @param {number} compressor.ratio
+ * @param {number} compressor.knee
+ * @param {number} compressor.attack
+ * @param {number} compressor.release
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -2962,6 +3037,7 @@ export const { compressorKnee } = registerControl('compressorKnee');
 export const { compressorRatio } = registerControl('compressorRatio');
 export const { compressorAttack } = registerControl('compressorAttack');
 export const { compressorRelease } = registerControl('compressorRelease');
+
 /**
  * Changes the speed of sample playback, i.e. a cheap way of changing pitch.
  *
@@ -2995,6 +3071,7 @@ export const { speed } = registerControl('speed');
  *
  */
 export const { stretch } = registerControl('stretch');
+
 /**
  * Used in conjunction with `speed`, accepts values of "r" (rate, default behavior), "c" (cycles), or "s" (seconds). Using `unit "c"` means `speed` will be interpreted in units of cycles, e.g. `speed "1"` means samples will be stretched to fill a cycle. Using `unit "s"` means the playback speed will be adjusted so that the duration is the number of seconds specified by `speed`.
  *
@@ -3008,8 +3085,8 @@ export const { stretch } = registerControl('stretch');
  * @superdirtOnly
  *
  */
-
 export const { unit } = registerControl('unit');
+
 /**
  * Made by Calum Gunn. Reminiscent of some weird mixture of filter, ring-modulator and pitch-shifter. The SuperCollider manual defines Squiz as:
  *
@@ -3026,18 +3103,7 @@ export const { unit } = registerControl('unit');
  *
  */
 export const { squiz } = registerControl('squiz');
-// TODO: what is this? not found in tidal doc
-// ['stutterdepth'],
-// TODO: what is this? not found in tidal doc
-// ['stuttertime'],
-// TODO: what is this? not found in tidal doc
-// ['timescale'],
-// TODO: what is this? not found in tidal doc
-// ['timescalewin'],
-// ['tomdecay'],
-// ['vcfegint'],
-// ['vcoegint'],
-// TODO: Use a rest (~) to override the effect <- vowel
+
 /**
  *
  * Formant filter to make things sound like vowels.
@@ -3055,6 +3121,7 @@ export const { squiz } = registerControl('squiz');
  *
  */
 export const { vowel } = registerControl('vowel');
+
 /* // TODO: find out how it works
  * Made by Calum Gunn. Divides an audio stream into tiny segments, using the signal's zero-crossings as segment boundaries, and discards a fraction of them. Takes a number between 1 and 100, denoted the percentage of segments to drop. The SuperCollider manual describes the Waveloss effect this way:
  *
@@ -3066,6 +3133,7 @@ export const { vowel } = registerControl('vowel');
  * @name waveloss
  */
 export const { waveloss } = registerControl('waveloss');
+
 /**
  * crackle noise density
  *
@@ -3079,7 +3147,7 @@ export const { waveloss } = registerControl('waveloss');
  *
  */
 export const { density } = registerControl('density');
-// ['modwheel'],
+
 export const { expression } = registerControl('expression');
 export const { sustainpedal } = registerControl('sustainpedal');
 
@@ -3118,6 +3186,7 @@ export const { songPtr } = registerControl('songPtr');
 export const { uid } = registerControl('uid');
 export const { val } = registerControl('val');
 export const { cps } = registerControl('cps');
+
 /**
  * Multiplies the duration with the given number. Also cuts samples off at the end if they exceed the duration.
  *
@@ -3173,7 +3242,7 @@ export const { zzfx } = registerControl('zzfx');
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
-export const { color, colour } = registerControl(['color', 'colour']);
+export const { color, colour } = registerControl('color', 'colour');
 
 // TODO: slice / splice https://www.youtube.com/watch?v=hKhPdO0RKDQ&list=PL2lW1zNIIwj3bDkh-Y3LUGDuRcoUigoDs&index=13
 /**
@@ -3203,6 +3272,7 @@ export const adsr = register('adsr', (adsr, pat) => {
   const [attack, decay, sustain, release] = adsr;
   return pat.set({ attack, decay, sustain, release });
 });
+
 /**
  * AD envelope: Combination of Attack and Decay.
  *
@@ -3220,6 +3290,7 @@ export const ad = register('ad', (ad, pat) => {
   const [attack, decay = attack] = ad;
   return pat.attack(attack).decay(decay);
 });
+
 /**
  * DS envelope: Combination of Decay and Sustain.
  *
@@ -3237,6 +3308,7 @@ export const ds = register('ds', (ds, pat) => {
   const [decay, sustain = 0] = ds;
   return pat.set({ decay, sustain });
 });
+
 /**
  * AR envelope: Combination of Attack and Release.
  *
@@ -3325,6 +3397,7 @@ export const control = register('control', (args, pat) => {
  * @returns {Pattern}
  */
 export const { ccn } = registerControl('ccn');
+
 /**
  * MIDI control value: Sends a MIDI control change message.
  *
@@ -3349,6 +3422,7 @@ export const { ctlNum } = registerControl('ctlNum');
  * note("c4").nrpnn("1:8").nrpv("123").midichan(1).midi()
  */
 export const { nrpnn } = registerControl('nrpnn');
+
 /**
  * MIDI NRPN non-registered parameter value: Sends a MIDI NRPN non-registered parameter value message.
  * @name nrpv
@@ -3391,6 +3465,7 @@ export const sysex = register('sysex', (args, pat) => {
   const [id, data] = args;
   return pat.sysexid(id).sysexdata(data);
 });
+
 /**
  * MIDI sysex ID: Sends a MIDI sysex identifier message.
  * @name sysexid
@@ -3402,6 +3477,7 @@ export const sysex = register('sysex', (args, pat) => {
  * note("c4").sysexid("0x77").sysexdata("0x01:0x02:0x03:0x04").midichan(1).midi()
  */
 export const { sysexid } = registerControl('sysexid');
+
 /**
  * MIDI sysex data: Sends a MIDI sysex message.
  * @name sysexdata
@@ -3425,6 +3501,7 @@ export const { sysexdata } = registerControl('sysexdata');
  * note("c4").midibend(sine.slow(4).range(-0.4,0.4)).midi()
  */
 export const { midibend } = registerControl('midibend');
+
 /**
  * MIDI key after touch: Sends a MIDI key after touch message.
  * @name miditouch
@@ -3480,7 +3557,7 @@ export const getControlName = (alias) => {
  *
  * @name as
  * @tags combiners
- * @param {string | Array} mapping the control names that are set
+ * @param {string | Array | Pattern} mapping the control names that are set
  * @memberof Pattern.prototype
  * @example
  * "c:.5 a:1 f:.25 e:.8".as("note:clip")
@@ -3506,6 +3583,8 @@ export const as = register('as', (mapping, pat) => {
  * in the optional array syntax ex: "0.5:2", the second value controls the speed of playback
  * @name scrub
  * @tags samples
+ * @param {number | Pattern} begin value between 0 and 1 signifying the start position
+ * @param {number} begin.speed playback speed of the sample
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -3515,7 +3594,6 @@ export const as = register('as', (mapping, pat) => {
  * samples('github:yaxu/clean-breaks/main');
  * s("amen/4").fit().scrub("{0@3 0@2 4@3}%8".div(16))
  */
-
 export const scrub = register(
   'scrub',
   (beginPat, pat) => {
@@ -3792,7 +3870,7 @@ Pattern.prototype.bmod = function (config, id) {
  * @name transient
  * @tags superdough
  * @param {number | Pattern} attack Emphasis on transients; between -1 (deaccentuate) and 1 (accentuate)
- * @param {number | Pattern} sustain Emphasis on the sustains; between -1 (deaccentuate) and 1 (accentuate)
+ * @param {number} attack.sustain Emphasis on the sustains; between -1 (deaccentuate) and 1 (accentuate)
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -4028,7 +4106,6 @@ export const { loopAt, loopat } = register(['loopAt', 'loopat'], function (facto
  * samples('github:tidalcycles/dirt-samples')
  * s("breaks125").fit().slice([0,.25,.5,.75], "0 1 1 <2 3>")
  */
-
 export const slice = register(
   'slice',
   function (npat, ipat, opat) {
@@ -4058,7 +4135,6 @@ export const slice = register(
  * s("breaks165")
  * .splice(8,  "0 1 [2 3 0]@2 3 0@2 7")
  */
-
 export const splice = register(
   'splice',
   function (npat, ipat, opat) {
@@ -4172,7 +4248,7 @@ const _distortWithAlg = function (name) {
  * @name soft
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const soft = _distortWithAlg('soft');
@@ -4183,7 +4259,7 @@ export const soft = _distortWithAlg('soft');
  * @name hard
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const hard = _distortWithAlg('hard');
@@ -4194,7 +4270,7 @@ export const hard = _distortWithAlg('hard');
  * @name cubic
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const cubic = _distortWithAlg('cubic');
@@ -4205,7 +4281,7 @@ export const cubic = _distortWithAlg('cubic');
  * @name diode
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const diode = _distortWithAlg('diode');
@@ -4216,7 +4292,7 @@ export const diode = _distortWithAlg('diode');
  * @name asym
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const asym = _distortWithAlg('asym');
@@ -4227,7 +4303,7 @@ export const asym = _distortWithAlg('asym');
  * @name fold
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const fold = _distortWithAlg('fold');
@@ -4238,7 +4314,7 @@ export const fold = _distortWithAlg('fold');
  * @name sinefold
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const sinefold = _distortWithAlg('sinefold');
@@ -4249,7 +4325,7 @@ export const sinefold = _distortWithAlg('sinefold');
  * @name chebyshev
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
- * @param {number | Pattern} volume linear postgain of the distortion
+ * @param {number} distortion.volume linear postgain of the distortion
  *
  */
 export const chebyshev = _distortWithAlg('chebyshev');
