@@ -161,6 +161,8 @@ export function registerMultiControl(names, maxControls, ...aliases) {
  * @name s
  * @tags superdough, samples
  * @param {string | Pattern} sound The sound / pattern of sounds to pick
+ * @param {number} sound.n sound / sample index
+ * @param {number} sound.gain sound / sample gain
  * @synonyms sound
  * @memberof Pattern.prototype
  * @returns {Pattern}
