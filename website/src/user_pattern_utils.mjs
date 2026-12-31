@@ -186,20 +186,53 @@ export const createPatternID = () => {
   return nanoid(12);
 };
 
+function parseAndValidatePatterns(obj) {
+  const patterns = parseJSON(obj);
+  if (typeof patterns !== 'object') {
+    throw new Error('Patterns could not be parsed');
+  }
+  for (const [id, pattern] of Object.entries(patterns)) {
+    if (!userPattern.isValidID(id)) {
+      throw new Error(`Pattern has an invalid id: "${id}"`);
+    }
+    if (typeof pattern !== 'object') {
+      throw new Error(`Pattern must be an object, but got "${typeof pattern}"`);
+    }
+    if (id !== pattern.id) {
+      throw new Error(`Pattern key and id do not match: "${id}" !== "${pattern.id}"`);
+    }
+    if (typeof pattern.code !== 'string') {
+      throw new Error(`Pattern code must be a string, but got "${typeof pattern.code}"`);
+    }
+    if (pattern.created_at !== undefined && typeof pattern.created_at !== 'number') {
+      throw new Error(`Pattern created_at must be a number, but got "${typeof pattern.created_at}"`);
+    }
+    if (pattern.collection !== undefined && typeof pattern.collection !== 'string') {
+      throw new Error(`Pattern collection must be a string, but got "${typeof pattern.collection}"`);
+    }
+  }
+  return patterns;
+}
+
 export async function importPatterns(fileList) {
   const files = Array.from(fileList);
-  await Promise.all(
-    files.map(async (file, i) => {
-      const content = await file.text();
-      if (file.type === 'application/json') {
-        const userPatterns = userPattern.getAll();
-        setUserPatterns({ ...userPatterns, ...parseJSON(content) });
-      } else if (['text/x-markdown', 'text/plain'].includes(file.type)) {
-        const id = file.name.replace(/\.[^/.]+$/, '');
-        userPattern.update(id, { code: content });
-      }
-    }),
-  );
+  try {
+    await Promise.all(
+      files.map(async (file, i) => {
+        const content = await file.text();
+        if (file.type === 'application/json') {
+          const userPatterns = userPattern.getAll();
+          setUserPatterns({ ...userPatterns, ...parseAndValidatePatterns(content) });
+        } else if (['text/x-markdown', 'text/plain'].includes(file.type)) {
+          const id = file.name.replace(/\.[^/.]+$/, '');
+          userPattern.update(id, { id, code: content });
+        }
+      }),
+    );
+  } catch (e) {
+    logger(`[import] Error: ${e.message}`);
+    return;
+  }
   logger(`import done!`);
 }
 
